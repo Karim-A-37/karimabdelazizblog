@@ -29,7 +29,7 @@
     <loc>https://karimabdelazizblog.tech/posts/ejpt/day-4/port-scanning/</loc>
     <lastmod>2026-06-04T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optmization/</loc>
+    <loc>https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/</loc>
     <lastmod>2026-06-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/</loc>
@@ -38,7 +38,13 @@
     <loc>https://karimabdelazizblog.tech/posts/ejpt/</loc>
     <lastmod>2026-08-27T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://karimabdelazizblog.tech/tags/ejpt/</loc>
+    <lastmod>2026-08-27T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://karimabdelazizblog.tech/series/ejpt/</loc>
+    <lastmod>2026-08-27T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://karimabdelazizblog.tech/tags/enumeration/</loc>
     <lastmod>2026-08-27T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://karimabdelazizblog.tech/</loc>
@@ -49,6 +55,21 @@
   </url><url>
     <loc>https://karimabdelazizblog.tech/series/</loc>
     <lastmod>2026-08-27T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://karimabdelazizblog.tech/tags/</loc>
+    <lastmod>2026-08-27T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://karimabdelazizblog.tech/tags/week-1/</loc>
+    <lastmod>2026-08-27T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://karimabdelazizblog.tech/tags/scanning-optimization/</loc>
+    <lastmod>2026-06-13T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://karimabdelazizblog.tech/tags/port-scanning/</loc>
+    <lastmod>2026-06-04T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://karimabdelazizblog.tech/tags/host-discovery/</loc>
+    <lastmod>2026-05-30T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://karimabdelazizblog.tech/tags/ai/</loc>
     <lastmod>2026-05-25T00:00:00+00:00</lastmod>
@@ -71,9 +92,6 @@
     <loc>https://karimabdelazizblog.tech/projects/</loc>
     <lastmod>2026-05-25T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://karimabdelazizblog.tech/tags/</loc>
-    <lastmod>2026-05-25T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://karimabdelazizblog.tech/series/wazuh/</loc>
     <lastmod>2026-05-25T00:00:00+00:00</lastmod>
   </url><url>
@@ -83,8 +101,8 @@
     <loc>https://karimabdelazizblog.tech/projects/wazuh/</loc>
     <lastmod>2026-05-25T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://karimabdelazizblog.tech/tags/ejpt/</loc>
-    <lastmod>2026-05-08T00:00:00+00:00</lastmod>
+    <loc>https://karimabdelazizblog.tech/tags/networking/</loc>
+    <lastmod>2026-05-14T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://karimabdelazizblog.tech/tags/recon/</loc>
     <lastmod>2026-05-08T00:00:00+00:00</lastmod>

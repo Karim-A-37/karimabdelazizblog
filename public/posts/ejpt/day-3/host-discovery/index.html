@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta name="robots" content="index, follow">
 <title>Host Discovery | Karim&#39;s Blog</title>
-<meta name="keywords" content="">
+<meta name="keywords" content="ejpt, week-1, host-discovery">
 <meta name="description" content="Session Goals
 
 What do you want to be able to DO by the end of this session?
@@ -26,7 +26,7 @@ What it is:
 Network mapping encapsulates active recon techniques to draw a blueprint of the live hosts or devices on the network, it is the process of discovering live hosts to map the network architecture, by discovering different elements">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/posts/ejpt/day-3/host-discovery/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.3bca3365f397894de4c28fe640fa0529afc45267ad07fcd793aeb174836751e3.css" integrity="sha256-O8ozZfOXiU3kwo/mQPoFKa/EUmetB/zXk66xdINnUeM=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.99f524f5935321fda6cd893b11ea2c20d609f16cac0c7496833f2e2aaa233854.css" integrity="sha256-mfUk9ZNTIf2mzYk7EeosINYJ8WysDHSWgz8uKqojOFQ=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -63,13 +63,16 @@ Concept 1: [Network Mapping] What it is: Network mapping encapsulates active rec
     <meta property="article:section" content="posts">
     <meta property="article:published_time" content="2026-05-30T00:00:00+00:00">
     <meta property="article:modified_time" content="2026-05-30T00:00:00+00:00">
+    <meta property="article:tag" content="Ejpt">
+    <meta property="article:tag" content="Week-1">
+    <meta property="article:tag" content="Host-Discovery">
       <meta property="og:image" content="https://karimabdelazizblog.tech/images/og-default.png">
       <meta property="og:see_also" content="https://karimabdelazizblog.tech/posts/ejpt/day-0/introduction-to-information-gathering/">
       <meta property="og:see_also" content="https://karimabdelazizblog.tech/posts/ejpt/day-1/active-reconnaissance/">
       <meta property="og:see_also" content="https://karimabdelazizblog.tech/posts/ejpt/day-1/passive-reconnaissance/">
       <meta property="og:see_also" content="https://karimabdelazizblog.tech/posts/ejpt/day-2/network-primer/">
       <meta property="og:see_also" content="https://karimabdelazizblog.tech/posts/ejpt/day-4/port-scanning/">
-      <meta property="og:see_also" content="https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optmization/">
+      <meta property="og:see_also" content="https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://karimabdelazizblog.tech/images/og-default.png">
@@ -113,10 +116,10 @@ Concept 1: [Network Mapping] What it is: Network mapping encapsulates active rec
   "name": "Host Discovery",
   "description": "Session Goals What do you want to be able to DO by the end of this session?\nNetwork Mapping ✅ 2026-05-30 Ping Sweeps ✅ 2026-05-30 Host Discovery ✅ 2026-05-30 Concepts Learned The Concepts i have learned in this session\nConcept 1: [Network Mapping] What it is: Network mapping encapsulates active recon techniques to draw a blueprint of the live hosts or devices on the network, it is the process of discovering live hosts to map the network architecture, by discovering different elements\n",
   "keywords": [
-    
+    "ejpt", "week-1", "host-discovery"
   ],
-  "articleBody": "Session Goals What do you want to be able to DO by the end of this session?\nNetwork Mapping ✅ 2026-05-30 Ping Sweeps ✅ 2026-05-30 Host Discovery ✅ 2026-05-30 Concepts Learned The Concepts i have learned in this session\nConcept 1: [Network Mapping] What it is: Network mapping encapsulates active recon techniques to draw a blueprint of the live hosts or devices on the network, it is the process of discovering live hosts to map the network architecture, by discovering different elements\nConcept 2: [Host Discovery Techniques] What it is: it is the process to detect the live host on specific network CIDR or scan specific IP to see it is live or not to map the network of live hosts, there are different techniques for host discovery:\nping sweeps –» ICMP echo requests, it is blocked via windows by default ARP scanning –» identify hosts only on local network by sending broadcasted message to get IPs of devices using MAC , if the device sends back its IP so it is live TCP SYN ping –» it is half open connection by send SYN packet and if host respond with SYN ACK so it is life and source will send RST packet, it is in Nmap called stealth scan UDP ping –» uses UDP packets to target host to see if it is live or not TCP ACK ping and SYN ACK ping if RST packet received then the host is live Concept 3: [Ping Sweeps] What it is: it is host discovery techniques it is using ICMP echo request or ping messages to see if the target is reachable if we receive response then it is live if not then it is not live or it is blocked or network congestion or temporary unavailability, windows by default block ICMP echo request, the two ICMP messages are:\nICMP echo request –» type : 8 , code : 0 ICMP echo response –» type : 0 , code : 0 type –» represent the purpose of the ICMP function code –» additional information related to message type there are two utilities used for doing ICMP echo requests or ping messages: ping –» it is utility based on ICMP echo requests that sends them and wait for reply fping –» it is the same function of ping but differs from it that we can specify any number of targets we can do ping sweeps with namp with -sn option Concept 4: [-sn option] What it is: for ping sweeps by using it, it disable port scan and do host discovery only, it consist of three techniques of host discovery\nICMP echo request + TCP SYN(443 port) + TCP ACK(80 port) if we are in local network Nmap will use ARP in ping use (–send-ip) to override ARP in local network and use other requests like ICMP Concept 5: [-iL option] What it is: is used to make Nmap take IPs from a text file instead of writing IP Concept 6: [TCP SYN Ping] What it is: it is half open connection scan, so we send TCP packet with SYN flag only is set to port(80 the default, we can specify any other port or range of ports) and if it is opened the host will send SYN ACK packet then the we will send back RST packet to reset the connection, if it is closed host will send RST packet directly, in Nmap we use this by (-PS) option and (S stands for SYN), the connection is being half open because it isn’t sending the final ACK because we need to discover only if the host is live or not\nConcept 7: [TCP ACK Ping] What it is: it sends TCP packet with ACK flag only is set to port 80 the default and we can specify any other port or range of ports, if this is closed or firewall block ACK it will not respond to the request, and if it is opened it will return RST packet if there is no portable three way handshake which RST packet defines that the target is online, in Nmap we use this by (-PA) option (A stands for ACK) it has limitation which some networks or targets may block packet with ACK flag set.\nConcept 8: [ICMP Ping echo request only] What it is: it send ICMP echo request(type:8,code:0) which is internet control message protocol packet to the target if target is reachable and firewall allows this type of packets not blocked it will respond with ICMP reply(type:0,code:0), in Nmap we use this by (-PE) option (E stands for Echo).\nConcept 10: [-Pn] What it is: The -Pn option in Nmap disables the host discovery phase and instructs Nmap to assume that the target host is online. This is particularly useful when scanning systems that block ICMP ping requests or other discovery probes, such as Windows hosts protected by a firewall. By skipping host discovery, Nmap proceeds directly to port scanning, allowing it to identify open ports and services even when the target does not respond to ping. As a result, -Pn helps ensure that potentially reachable hosts are not missed during a scan.\n⚙️ Tools Used The Tools i have used during this session\nNmap Nmap stands for Network Mapper, which is tool dedicated for network analysis and for our use in this session we will use it for host discovery which uses:\nARP –\u003e uses for local networks only and it is the default when scan local network ICMP –\u003e ICMP echo requests or ping requests TCP/UDP probes it is used for port scanning and OS detection and services versions detection, we will discuss later. ⚙️ Commands Learned The commands i have learned during this session\nping utility 1# ping utility is used to send ICMP echo request and wait for reply 2ping google.com 3 4# to specify the number of the requests being sent(-c in linux and -n for windows) 5#for linux 6ping -c 5 google.com 7 8#for windows 9ping -n 5 google.com for Linux for windows\nfping utility 1# the of ping but it differes that we can target multiple targets and it doesnot wait for reply 2fping -a -g 142.251.208.0/24 3# -a for showing live hosts 4# -g for generate target list to secify subnet or network CIDR 3. namp for ping sweeps\n1# -sn 2nmap -sn 142.251.208.238 1# this target is windows system so it is blocking our ping request 2nmap -sn 10.5.22.188 1# to override arp if i scan local network 2nmap -sn 10.10.44.0/24 --send-ip 4. IPs inside file\n1# to take target IPs as file 2nmap -sn -iL IPs.txt 5. using TCP SYN Ping\n1# -PS overrides on -sn , and uses only TCP SYN ping on default port 80 2nmap -sn -PS 10.5.22.188 1# we can change the port to any othr ports or range of ports as following 2nmap -sn -PS1-1000 10.5.22.188 Using TCP ACK Ping 1# -PS overrides on -sn , and uses only TCP ACK ping on default port 80 2nmap -sn -PA1-1000 10.5.22.188 ICMP echo request only 1# uses to send ICMP echo request and waiting for reply it it is replying with ICMP reply so it is online, if there is no reply then it is offline 2nmap -sn -PE 10.5.22.188 1# --send-ip --\u003e it is overriding on ARP in local network to use ICMP echo requests 2nmap -sn -PE 10.10.44.0/24 --send-ip skipping host scanning and ping discovery 1# to skip ping discovery if the target is windows which block ping requests by default 2nmap -sn -Pn 10.5.22.188 the full test architecture 1# full test architecture of using nmap 2nmap -sn -v -T4 10.5.22.188 -PS -PU 3# -sn --\u003e no port scanning, host discovery only 4# -v --\u003e verposity, contorl deteails of output that appear of the screen 5# -T4 --\u003e the speed or numbers of packets send [1 --\u003e slowest, 5 --\u003e fastest] 6# -PS --\u003e TCP SYN Ping scan 7# -PU --\u003e UDP scan , to scan services that are running via UDP to see if there any response which means it is reachable ✅ End-of-Session Self Test Answer without looking at your notes\nCan I explain today’s main concept in one sentence? ✅ 2026-05-30 Can I run the key commands from memory? ✅ 2026-05-30 Can I reproduce the lab attack chain without help? ✅ 2026-05-30 Honest rating of today’s session: [ ] 🔴 Struggling | [ ] 🟡 Getting it | [x] 🟢 Solid\n📌 Tags #ejpt #week-1 #host-discovery\n",
-  "wordCount" : "1414",
+  "articleBody": "Session Goals What do you want to be able to DO by the end of this session?\nNetwork Mapping ✅ 2026-05-30 Ping Sweeps ✅ 2026-05-30 Host Discovery ✅ 2026-05-30 Concepts Learned The Concepts i have learned in this session\nConcept 1: [Network Mapping] What it is: Network mapping encapsulates active recon techniques to draw a blueprint of the live hosts or devices on the network, it is the process of discovering live hosts to map the network architecture, by discovering different elements\nConcept 2: [Host Discovery Techniques] What it is: it is the process to detect the live host on specific network CIDR or scan specific IP to see it is live or not to map the network of live hosts, there are different techniques for host discovery:\nping sweeps –» ICMP echo requests, it is blocked via windows by default ARP scanning –» identify hosts only on local network by sending broadcasted message to get IPs of devices using MAC , if the device sends back its IP so it is live TCP SYN ping –» it is half open connection by send SYN packet and if host respond with SYN ACK so it is life and source will send RST packet, it is in Nmap called stealth scan UDP ping –» uses UDP packets to target host to see if it is live or not TCP ACK ping and SYN ACK ping if RST packet received then the host is live Concept 3: [Ping Sweeps] What it is: it is host discovery techniques it is using ICMP echo request or ping messages to see if the target is reachable if we receive response then it is live if not then it is not live or it is blocked or network congestion or temporary unavailability, windows by default block ICMP echo request, the two ICMP messages are:\nICMP echo request –» type : 8 , code : 0 ICMP echo response –» type : 0 , code : 0 type –» represent the purpose of the ICMP function code –» additional information related to message type there are two utilities used for doing ICMP echo requests or ping messages: ping –» it is utility based on ICMP echo requests that sends them and wait for reply fping –» it is the same function of ping but differs from it that we can specify any number of targets we can do ping sweeps with namp with -sn option Concept 4: [-sn option] What it is: for ping sweeps by using it, it disable port scan and do host discovery only, it consist of three techniques of host discovery\nICMP echo request + TCP SYN(443 port) + TCP ACK(80 port) if we are in local network Nmap will use ARP in ping use (–send-ip) to override ARP in local network and use other requests like ICMP Concept 5: [-iL option] What it is: is used to make Nmap take IPs from a text file instead of writing IP\nConcept 6: [TCP SYN Ping] What it is: it is half open connection scan, so we send TCP packet with SYN flag only is set to port(80 the default, we can specify any other port or range of ports) and if it is opened the host will send SYN ACK packet then the we will send back RST packet to reset the connection, if it is closed host will send RST packet directly, in Nmap we use this by (-PS) option and (S stands for SYN), the connection is being half open because it isn’t sending the final ACK because we need to discover only if the host is live or not\nConcept 7: [TCP ACK Ping] What it is: it sends TCP packet with ACK flag only is set to port 80 the default and we can specify any other port or range of ports, if this is closed or firewall block ACK it will not respond to the request, and if it is opened it will return RST packet if there is no portable three way handshake which RST packet defines that the target is online, in Nmap we use this by (-PA) option (A stands for ACK) it has limitation which some networks or targets may block packet with ACK flag set.\nConcept 8: [ICMP Ping echo request only] What it is: it send ICMP echo request(type:8,code:0) which is internet control message protocol packet to the target if target is reachable and firewall allows this type of packets not blocked it will respond with ICMP reply(type:0,code:0), in Nmap we use this by (-PE) option (E stands for Echo).\nConcept 10: [-Pn] What it is: The -Pn option in Nmap disables the host discovery phase and instructs Nmap to assume that the target host is online. This is particularly useful when scanning systems that block ICMP ping requests or other discovery probes, such as Windows hosts protected by a firewall. By skipping host discovery, Nmap proceeds directly to port scanning, allowing it to identify open ports and services even when the target does not respond to ping. As a result, -Pn helps ensure that potentially reachable hosts are not missed during a scan.\n⚙️ Tools Used The Tools i have used during this session\nNmap Nmap stands for Network Mapper, which is tool dedicated for network analysis and for our use in this session we will use it for host discovery which uses:\nARP –\u003e uses for local networks only and it is the default when scan local network ICMP –\u003e ICMP echo requests or ping requests TCP/UDP probes it is used for port scanning and OS detection and services versions detection, we will discuss later. ⚙️ Commands Learned The commands i have learned during this session\nping utility 1# ping utility is used to send ICMP echo request and wait for reply 2ping google.com 3 4# to specify the number of the requests being sent(-c in linux and -n for windows) 5#for linux 6ping -c 5 google.com 7 8#for windows 9ping -n 5 google.com for Linux\nfor windows\nfping utility 1# the of ping but it differes that we can target multiple targets and it doesnot wait for reply 2fping -a -g 142.251.208.0/24 3# -a for showing live hosts 4# -g for generate target list to secify subnet or network CIDR namp for ping sweeps 1# -sn 2nmap -sn 142.251.208.238 1# this target is windows system so it is blocking our ping request 2nmap -sn 10.5.22.188 1# to override arp if i scan local network 2nmap -sn 10.10.44.0/24 --send-ip IPs inside file 1# to take target IPs as file 2nmap -sn -iL IPs.txt using TCP SYN Ping 1# -PS overrides on -sn , and uses only TCP SYN ping on default port 80 2nmap -sn -PS 10.5.22.188 1# we can change the port to any othr ports or range of ports as following 2nmap -sn -PS1-1000 10.5.22.188 Using TCP ACK Ping 1# -PS overrides on -sn , and uses only TCP ACK ping on default port 80 2nmap -sn -PA1-1000 10.5.22.188 ICMP echo request only 1# uses to send ICMP echo request and waiting for reply it it is replying with ICMP reply so it is online, if there is no reply then it is offline 2nmap -sn -PE 10.5.22.188 1# --send-ip --\u003e it is overriding on ARP in local network to use ICMP echo requests 2nmap -sn -PE 10.10.44.0/24 --send-ip skipping host scanning and ping discovery 1# to skip ping discovery if the target is windows which block ping requests by default 2nmap -sn -Pn 10.5.22.188 the full test architecture 1# full test architecture of using nmap 2nmap -sn -v -T4 10.5.22.188 -PS -PU 3# -sn --\u003e no port scanning, host discovery only 4# -v --\u003e verposity, contorl deteails of output that appear of the screen 5# -T4 --\u003e the speed or numbers of packets send [1 --\u003e slowest, 5 --\u003e fastest] 6# -PS --\u003e TCP SYN Ping scan 7# -PU --\u003e UDP scan , to scan services that are running via UDP to see if there any response which means it is reachable ✅ End-of-Session Self Test Answer without looking at your notes\nCan I explain today’s main concept in one sentence? ✅ 2026-05-30 Can I run the key commands from memory? ✅ 2026-05-30 Can I reproduce the lab attack chain without help? ✅ 2026-05-30 Honest rating of today’s session: [ ] 🔴 Struggling | [ ] 🟡 Getting it | [x] 🟢 Solid\n📌 Tags #ejpt #week-1 #host-discovery\n",
+  "wordCount" : "1411",
   "inLanguage": "en",
   "image": "https://karimabdelazizblog.tech/images/og-default.png","datePublished": "2026-05-30T00:00:00Z",
   "dateModified": "2026-05-30T00:00:00Z",
@@ -247,7 +250,15 @@ Concept 1: [Network Mapping] What it is: Network mapping encapsulates active rec
             <li>
                 <a href="#concept-3-ping-sweeps" aria-label="Concept 3: [Ping Sweeps]">Concept 3: [Ping Sweeps]</a></li>
             <li>
-                <a href="#concept-4--sn-option" aria-label="Concept 4: [-sn option]">Concept 4: [-sn option]</a></li>
+                <a href="#concept-4--sn-option" aria-label="Concept 4: [-sn option]">Concept 4: [-sn option]</a></li></ul>
+            </li>
+            <li>
+                <a href="#icmp-echo-request--tcp-syn443-port--tcp-ack80-port" aria-label="ICMP echo request &#43; TCP SYN(443 port) &#43; TCP ACK(80 port)">ICMP echo request + TCP SYN(443 port) + TCP ACK(80 port)</a></li>
+            <li>
+                <a href="#if-we-are-in-local-network-nmap-will-use-arp-in-ping" aria-label="if we are in local network Nmap will use ARP in ping">if we are in local network Nmap will use ARP in ping</a></li>
+            <li>
+                <a href="#use-send-ip-to-override-arp-in-local-network-and-use-other-requests-like-icmp" aria-label="use (&ndash;send-ip) to override ARP in local network and use other requests like ICMP">use (&ndash;send-ip) to override ARP in local network and use other requests like ICMP</a><ul>
+                    
             <li>
                 <a href="#concept-5--il-option" aria-label="Concept 5: [-iL option]">Concept 5: [-iL option]</a></li>
             <li>
@@ -925,35 +936,36 @@ it is host discovery techniques it is using ICMP echo request or ping messages t
 there are two utilities used for doing ICMP echo requests or ping messages:</li>
 <li>ping &ndash;&raquo; it is utility based on ICMP echo requests that sends them and wait for reply</li>
 <li>fping &ndash;&raquo; it is the same function of ping but differs from it that we can specify any number of targets</li>
-<li>we can do ping sweeps with namp with -sn option
-<img alt="ping-sweeps-visual" loading="lazy" src="/images/ejpt/day-3/host-discovery/ping-sweeps-visual.png"></li>
+<li>we can do ping sweeps with namp with -sn option</li>
 </ul>
+<p><img alt="ping-sweeps-visual" loading="lazy" src="/images/ejpt/day-3/host-discovery/ping-sweeps-visual.png"></p>
 <hr>
 <h3 id="concept-4--sn-option">Concept 4: [-sn option]<a hidden class="anchor" aria-hidden="true" href="#concept-4--sn-option">#</a></h3>
 <p><strong>What it is:</strong>
 for ping sweeps by using it, it disable port scan and do host discovery only, it consist of three techniques of host discovery</p>
 <ul>
-<li>ICMP echo request + TCP SYN(443 port) + TCP ACK(80 port)
-<ul>
-<li><img alt="-sn" loading="lazy" src="/images/ejpt/day-3/host-discovery/sn.png"></li>
-</ul>
-</li>
-<li>if we are in local network Nmap will use ARP in ping
-<ul>
-<li><img alt="nmap-sn-arp-localnetwork" loading="lazy" src="/images/ejpt/day-3/host-discovery/nmap-sn-arp-localnetwork.png"></li>
-</ul>
-</li>
-<li>use (&ndash;send-ip) to override ARP in local network and use other requests like ICMP
-<ul>
-<li><img alt="local-network-sn-use-icmp-by&ndash;send-ip-to-override-on-arp" loading="lazy" src="/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp.png"></li>
-</ul>
+<li>
+<h2 id="icmp-echo-request--tcp-syn443-port--tcp-ack80-port">ICMP echo request + TCP SYN(443 port) + TCP ACK(80 port)<a hidden class="anchor" aria-hidden="true" href="#icmp-echo-request--tcp-syn443-port--tcp-ack80-port">#</a></h2>
 </li>
 </ul>
+<p><img alt="sn" loading="lazy" src="/images/ejpt/day-3/host-discovery/sn.png"></p>
+<ul>
+<li>
+<h2 id="if-we-are-in-local-network-nmap-will-use-arp-in-ping">if we are in local network Nmap will use ARP in ping<a hidden class="anchor" aria-hidden="true" href="#if-we-are-in-local-network-nmap-will-use-arp-in-ping">#</a></h2>
+</li>
+</ul>
+<p><img alt="nmap-sn-arp-localnetwork" loading="lazy" src="/images/ejpt/day-3/host-discovery/nmap-sn-arp-localnetwork.png"></p>
+<ul>
+<li>
+<h2 id="use-send-ip-to-override-arp-in-local-network-and-use-other-requests-like-icmp">use (&ndash;send-ip) to override ARP in local network and use other requests like ICMP<a hidden class="anchor" aria-hidden="true" href="#use-send-ip-to-override-arp-in-local-network-and-use-other-requests-like-icmp">#</a></h2>
+</li>
+</ul>
+<p><img alt="local-network-sn-use-icmp-by-send-ip-to-override-on-arp" loading="lazy" src="/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp.png"></p>
 <hr>
 <h3 id="concept-5--il-option">Concept 5: [-iL option]<a hidden class="anchor" aria-hidden="true" href="#concept-5--il-option">#</a></h3>
 <p><strong>What it is:</strong>
-is used to make Nmap take IPs from a text file instead of writing IP
-<img alt="-iL-to-put-ips-into-file" loading="lazy" src="/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file.png"></p>
+is used to make Nmap take IPs from a text file instead of writing IP</p>
+<p><img alt="il-to-put-ips-into-file" loading="lazy" src="/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file.png"></p>
 <hr>
 <h3 id="concept-6-tcp-syn-ping">Concept 6: [TCP SYN Ping]<a hidden class="anchor" aria-hidden="true" href="#concept-6-tcp-syn-ping">#</a></h3>
 <p><strong>What it is:</strong>
@@ -1000,8 +1012,10 @@ it is used for port scanning and OS detection and services versions detection, w
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">7</span><span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">8</span><span><span style="color:#75715e">#for windows</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">9</span><span>ping -n <span style="color:#ae81ff">5</span> google.com
-</span></span></code></pre></div><p>for Linux<img alt="ping-linux" loading="lazy" src="/images/ejpt/day-3/host-discovery/ping-linux.png">
-for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-discovery/ping-windows.png"></p>
+</span></span></code></pre></div><p>for Linux</p>
+<p><img alt="ping-linux" loading="lazy" src="/images/ejpt/day-3/host-discovery/ping-linux.png"></p>
+<p>for windows</p>
+<p><img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-discovery/ping-windows.png"></p>
 <ol start="2">
 <li>fping utility</li>
 </ol>
@@ -1009,57 +1023,63 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>fping -a -g 142.251.208.0/24
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">3</span><span><span style="color:#75715e"># -a for showing live hosts</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">4</span><span><span style="color:#75715e"># -g for generate target list to secify subnet or network CIDR</span>
-</span></span></code></pre></div><p><img alt="fping-with-g" loading="lazy" src="/images/ejpt/day-3/host-discovery/fping-with-g.png">
-<img alt="fping-without-g" loading="lazy" src="/images/ejpt/day-3/host-discovery/fping-without-g.png">
-3. namp for ping sweeps</p>
+</span></span></code></pre></div><p><img alt="fping-with-g" loading="lazy" src="/images/ejpt/day-3/host-discovery/fping-with-g.png"></p>
+<p><img alt="fping-without-g" loading="lazy" src="/images/ejpt/day-3/host-discovery/fping-without-g.png"></p>
+<ol start="3">
+<li>namp for ping sweeps</li>
+</ol>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># -sn</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn 142.251.208.238
 </span></span></code></pre></div><p><img alt="nmap-sn-linux" loading="lazy" src="/images/ejpt/day-3/host-discovery/nmap-sn-linux.png"></p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># this target is windows system so it is blocking our ping request</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn 10.5.22.188
-</span></span></code></pre></div><p><img alt="-sn&ndash;nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/sn-nmap.png"></p>
+</span></span></code></pre></div><p><img alt="sn-nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/sn-nmap.png"></p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># to override arp if i scan local network</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn 10.10.44.0/24 --send-ip
-</span></span></code></pre></div><p><img alt="local-network-sn-use-icmp-by&ndash;send-ip-to-override-on-arp&ndash;nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp-nmap.png">
-<img alt="local-network-sn-use-icmp-by&ndash;send-ip-to-override-on-arp 1" loading="lazy" src="/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp-1.png">
-4. IPs inside file</p>
+</span></span></code></pre></div><p><img alt="local-network-sn-use-icmp-by-send-ip-to-override-on-arp-nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp-nmap.png"></p>
+<p><img alt="local-network-sn-use-icmp-by-send-ip-to-override-on-arp-1" loading="lazy" src="/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp-1.png"></p>
+<ol start="4">
+<li>IPs inside file</li>
+</ol>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># to take target IPs as file</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn -iL IPs.txt
-</span></span></code></pre></div><p><img alt="-iL-to-put-ips-into-file&ndash;nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file-nmap.png">
-<img alt="-iL-to-put-ips-into-file&ndash;wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file-wireshark.png">
-5. using TCP SYN Ping</p>
+</span></span></code></pre></div><p><img alt="il-to-put-ips-into-file-nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file-nmap.png"></p>
+<p><img alt="il-to-put-ips-into-file-wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file-wireshark.png"></p>
+<ol start="5">
+<li>using TCP SYN Ping</li>
+</ol>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># -PS overrides on -sn , and uses only TCP SYN ping on default port 80</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn -PS 10.5.22.188
-</span></span></code></pre></div><p><img alt="-ps&ndash;nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/ps-nmap.png">
-<img alt="-ps&ndash;wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/ps-wireshark.png"></p>
+</span></span></code></pre></div><p><img alt="ps-nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/ps-nmap.png"></p>
+<p><img alt="ps-wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/ps-wireshark.png"></p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># we can change the port to any othr ports or range of ports as following</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn -PS1-1000 10.5.22.188
-</span></span></code></pre></div><p><img alt="-ps&ndash;nmap-different-ports" loading="lazy" src="/images/ejpt/day-3/host-discovery/ps-nmap-different-ports.png">
-<img alt="-ps&ndash;wireshark-different-ports" loading="lazy" src="/images/ejpt/day-3/host-discovery/ps-wireshark-different-ports.png"></p>
+</span></span></code></pre></div><p><img alt="ps-nmap-different-ports" loading="lazy" src="/images/ejpt/day-3/host-discovery/ps-nmap-different-ports.png"></p>
+<p><img alt="ps-wireshark-different-ports" loading="lazy" src="/images/ejpt/day-3/host-discovery/ps-wireshark-different-ports.png"></p>
 <ol start="6">
 <li>Using TCP ACK Ping</li>
 </ol>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># -PS overrides on -sn , and uses only TCP ACK ping on default port 80</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn -PA1-1000 10.5.22.188
-</span></span></code></pre></div><p><img alt="-pa&ndash;nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/pa-nmap.png">
-<img alt="-pa&ndash;wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/pa-wireshark.png"></p>
+</span></span></code></pre></div><p><img alt="pa-nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/pa-nmap.png"></p>
+<p><img alt="pa-wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/pa-wireshark.png"></p>
 <ol start="7">
 <li>ICMP echo request only</li>
 </ol>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># uses to send ICMP echo request and waiting for reply it it is replying with ICMP reply so it is online, if there is no reply then it is offline</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn -PE 10.5.22.188
-</span></span></code></pre></div><p><img alt="-pe&ndash;nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/pe-nmap.png">
-<img alt="-pe&ndash;wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/pe-wireshark.png"></p>
+</span></span></code></pre></div><p><img alt="pe-nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/pe-nmap.png"></p>
+<p><img alt="pe-wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/pe-wireshark.png"></p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># --send-ip --&gt; it is overriding on ARP in local network to use ICMP echo requests</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn -PE 10.10.44.0/24 --send-ip
-</span></span></code></pre></div><p><img alt="-pe&ndash;nmap&ndash;send-ip" loading="lazy" src="/images/ejpt/day-3/host-discovery/pe-nmap-send-ip.png">
-<img alt="-pe&ndash;wireshark&ndash;send-ip 1" loading="lazy" src="/images/ejpt/day-3/host-discovery/pe-wireshark-send-ip-1.png"></p>
+</span></span></code></pre></div><p><img alt="pe-nmap-send-ip" loading="lazy" src="/images/ejpt/day-3/host-discovery/pe-nmap-send-ip.png"></p>
+<p><img alt="pe-wireshark-send-ip-1" loading="lazy" src="/images/ejpt/day-3/host-discovery/pe-wireshark-send-ip-1.png"></p>
 <ol start="8">
 <li>skipping host scanning and ping discovery</li>
 </ol>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">1</span><span><span style="color:#75715e"># to skip ping discovery if the target is windows which block ping requests by default</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">2</span><span>nmap -sn -Pn 10.5.22.188
-</span></span></code></pre></div><p><img alt="-pn&ndash;nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/pn-nmap.png"></p>
+</span></span></code></pre></div><p><img alt="pn-nmap" loading="lazy" src="/images/ejpt/day-3/host-discovery/pn-nmap.png"></p>
 <ol start="9">
 <li>the full test architecture</li>
 </ol>
@@ -1070,8 +1090,8 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">5</span><span><span style="color:#75715e"># -T4 --&gt; the speed or numbers of packets send [1 --&gt; slowest, 5 --&gt; fastest]</span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">6</span><span><span style="color:#75715e"># -PS --&gt; TCP SYN Ping scan </span>
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">7</span><span><span style="color:#75715e"># -PU --&gt; UDP scan , to scan services that are running via UDP to see if there any response which means it is reachable</span>
-</span></span></code></pre></div><p><img alt="full-flow" loading="lazy" src="/images/ejpt/day-3/host-discovery/full-flow.png">
-<img alt="full-flow-wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/full-flow-wireshark.png"></p>
+</span></span></code></pre></div><p><img alt="full-flow" loading="lazy" src="/images/ejpt/day-3/host-discovery/full-flow.png"></p>
+<p><img alt="full-flow-wireshark" loading="lazy" src="/images/ejpt/day-3/host-discovery/full-flow-wireshark.png"></p>
 <hr>
 <h2 id="-end-of-session-self-test">✅ End-of-Session Self Test<a hidden class="anchor" aria-hidden="true" href="#-end-of-session-self-test">#</a></h2>
 <blockquote>
@@ -1115,7 +1135,7 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
         <a href="/posts/ejpt/day-4/port-scanning/">Port Scanning</a>
       </li><li class="series-nav__item">
         <span class="series-nav__num">7</span>
-        <a href="/posts/ejpt/day-5/scanning-optmization/">Scanning Optmization</a>
+        <a href="/posts/ejpt/day-5/scanning-optimization/">Scanning Optimization</a>
       </li><li class="series-nav__item">
         <span class="series-nav__num">8</span>
         <a href="/posts/ejpt/day-6/enumeration/">Enumeration</a>
@@ -1129,23 +1149,15 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
       </a></div>
   </div><footer class="post-footer">
     <ul class="post-tags">
+      <li><a href="https://karimabdelazizblog.tech/tags/ejpt/">Ejpt</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/week-1/">Week-1</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/host-discovery/">Host-Discovery</a></li>
     </ul>
-<nav class="paginav">
-  <a class="prev" href="https://karimabdelazizblog.tech/posts/ejpt/day-2/network-primer/">
-    <span class="title">« Prev</span>
-    <span>Network Primer</span>
-  </a>
-  <a class="next" href="https://karimabdelazizblog.tech/posts/ejpt/day-4/port-scanning/">
-    <span class="title">Next »</span>
-    <span>Port Scanning</span>
-  </a>
-</nav>
-
 
 <ul class="share-buttons">
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Security Blog on x"
-            href="https://x.com/intent/tweet/?text=Host%20Discovery%20%7c%20Karim%27s%20Security%20Blog&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f&amp;hashtags=">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Blog on x"
+            href="https://x.com/intent/tweet/?text=Host%20Discovery%20%7c%20Karim%27s%20Blog&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f&amp;hashtags=ejpt%2cweek-1%2chost-discovery">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
@@ -1153,8 +1165,8 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Security Blog on linkedin"
-            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f&amp;title=Host%20Discovery%20%7c%20Karim%27s%20Security%20Blog&amp;summary=Host%20Discovery%20%7c%20Karim%27s%20Security%20Blog&amp;source=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Blog on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f&amp;title=Host%20Discovery%20%7c%20Karim%27s%20Blog&amp;summary=Host%20Discovery%20%7c%20Karim%27s%20Blog&amp;source=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
@@ -1162,8 +1174,8 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Security Blog on reddit"
-            href="https://reddit.com/submit?url=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f&title=Host%20Discovery%20%7c%20Karim%27s%20Security%20Blog">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Blog on reddit"
+            href="https://reddit.com/submit?url=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f&title=Host%20Discovery%20%7c%20Karim%27s%20Blog">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-3.446,265.638c0,-22.964 -18.616,-41.58 -41.58,-41.58c-11.211,0 -21.361,4.457 -28.841,11.666c-28.424,-20.508 -67.586,-33.757 -111.204,-35.278l18.941,-89.121l61.884,13.157c0.756,15.734 13.642,28.29 29.56,28.29c16.407,0 29.706,-13.299 29.706,-29.701c0,-16.403 -13.299,-29.702 -29.706,-29.702c-11.666,0 -21.657,6.792 -26.515,16.578l-69.105,-14.69c-1.922,-0.418 -3.939,-0.042 -5.585,1.036c-1.658,1.073 -2.811,2.761 -3.224,4.686l-21.152,99.438c-44.258,1.228 -84.046,14.494 -112.837,35.232c-7.468,-7.164 -17.589,-11.591 -28.757,-11.591c-22.965,0 -41.585,18.616 -41.585,41.58c0,16.896 10.095,31.41 24.568,37.918c-0.639,4.135 -0.99,8.328 -0.99,12.576c0,63.977 74.469,115.836 166.33,115.836c91.861,0 166.334,-51.859 166.334,-115.836c0,-4.218 -0.347,-8.387 -0.977,-12.493c14.564,-6.47 24.735,-21.034 24.735,-38.001Zm-119.474,108.193c-20.27,20.241 -59.115,21.816 -70.534,21.816c-11.428,0 -50.277,-1.575 -70.522,-21.82c-3.007,-3.008 -3.007,-7.882 0,-10.889c3.003,-2.999 7.882,-3.003 10.885,0c12.777,12.781 40.11,17.317 59.637,17.317c19.522,0 46.86,-4.536 59.657,-17.321c3.016,-2.999 7.886,-2.995 10.885,0.008c3.008,3.011 3.003,7.882 -0.008,10.889Zm-5.23,-48.781c-16.373,0 -29.701,-13.324 -29.701,-29.698c0,-16.381 13.328,-29.714 29.701,-29.714c16.378,0 29.706,13.333 29.706,29.714c0,16.374 -13.328,29.698 -29.706,29.698Zm-160.386,-29.702c0,-16.381 13.328,-29.71 29.714,-29.71c16.369,0 29.689,13.329 29.689,29.71c0,16.373 -13.32,29.693 -29.689,29.693c-16.386,0 -29.714,-13.32 -29.714,-29.693Z" />
@@ -1171,7 +1183,7 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Security Blog on facebook"
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Blog on facebook"
             href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
@@ -1180,8 +1192,8 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Security Blog on whatsapp"
-            href="https://api.whatsapp.com/send?text=Host%20Discovery%20%7c%20Karim%27s%20Security%20Blog%20-%20https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Blog on whatsapp"
+            href="https://api.whatsapp.com/send?text=Host%20Discovery%20%7c%20Karim%27s%20Blog%20-%20https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
             <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-58.673,127.703c-33.842,-33.881 -78.847,-52.548 -126.798,-52.568c-98.799,0 -179.21,80.405 -179.249,179.234c-0.013,31.593 8.241,62.428 23.927,89.612l-25.429,92.884l95.021,-24.925c26.181,14.28 55.659,21.807 85.658,21.816l0.074,0c98.789,0 179.206,-80.413 179.247,-179.243c0.018,-47.895 -18.61,-92.93 -52.451,-126.81Zm-126.797,275.782l-0.06,0c-26.734,-0.01 -52.954,-7.193 -75.828,-20.767l-5.441,-3.229l-56.386,14.792l15.05,-54.977l-3.542,-5.637c-14.913,-23.72 -22.791,-51.136 -22.779,-79.287c0.033,-82.142 66.867,-148.971 149.046,-148.971c39.793,0.014 77.199,15.531 105.329,43.692c28.128,28.16 43.609,65.592 43.594,105.4c-0.034,82.149 -66.866,148.983 -148.983,148.984Zm81.721,-111.581c-4.479,-2.242 -26.499,-13.075 -30.604,-14.571c-4.105,-1.495 -7.091,-2.241 -10.077,2.241c-2.986,4.483 -11.569,14.572 -14.182,17.562c-2.612,2.988 -5.225,3.364 -9.703,1.12c-4.479,-2.241 -18.91,-6.97 -36.017,-22.23c-13.314,-11.876 -22.304,-26.542 -24.916,-31.026c-2.612,-4.484 -0.279,-6.908 1.963,-9.14c2.016,-2.007 4.48,-5.232 6.719,-7.847c2.24,-2.615 2.986,-4.484 4.479,-7.472c1.493,-2.99 0.747,-5.604 -0.374,-7.846c-1.119,-2.241 -10.077,-24.288 -13.809,-33.256c-3.635,-8.733 -7.327,-7.55 -10.077,-7.688c-2.609,-0.13 -5.598,-0.158 -8.583,-0.158c-2.986,0 -7.839,1.121 -11.944,5.604c-4.105,4.484 -15.675,15.32 -15.675,37.364c0,22.046 16.048,43.342 18.287,46.332c2.24,2.99 31.582,48.227 76.511,67.627c10.685,4.615 19.028,7.371 25.533,9.434c10.728,3.41 20.492,2.929 28.209,1.775c8.605,-1.285 26.499,-10.833 30.231,-21.295c3.732,-10.464 3.732,-19.431 2.612,-21.298c-1.119,-1.869 -4.105,-2.99 -8.583,-5.232Z" />
@@ -1189,8 +1201,8 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Security Blog on telegram"
-            href="https://telegram.me/share/url?text=Host%20Discovery%20%7c%20Karim%27s%20Security%20Blog&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Blog on telegram"
+            href="https://telegram.me/share/url?text=Host%20Discovery%20%7c%20Karim%27s%20Blog&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
             <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
                 <path
                     d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
@@ -1198,8 +1210,8 @@ for windows<img alt="ping-windows" loading="lazy" src="/images/ejpt/day-3/host-d
         </a>
     </li>
     <li>
-        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Security Blog on ycombinator"
-            href="https://news.ycombinator.com/submitlink?t=Host%20Discovery%20%7c%20Karim%27s%20Security%20Blog&u=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Host Discovery | Karim&#39;s Blog on ycombinator"
+            href="https://news.ycombinator.com/submitlink?t=Host%20Discovery%20%7c%20Karim%27s%20Blog&u=https%3a%2f%2fkarimabdelazizblog.tech%2fposts%2fejpt%2fday-3%2fhost-discovery%2f">
             <svg version="1.1" xml:space="preserve" width="30px" height="30px" viewBox="0 0 512 512" fill="currentColor"
                 xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
                 <path

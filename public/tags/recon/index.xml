@@ -32,11 +32,11 @@
       <description>&lt;h1 id=&#34;passive-reconnaissance&#34;&gt;Passive Reconnaissance&lt;/h1&gt;
 &lt;p&gt;As we know passive recon is collecting information without direct interacting with target, in passive we are trying to know the target very well and our boundaries and the meaningful data that will other steps of penetration testing efficiently.&lt;/p&gt;
 &lt;h2 id=&#34;1-host-tool--ip-lookup&#34;&gt;1. Host Tool — IP Lookup&lt;/h2&gt;
-&lt;p&gt;The first thing we can do is trying to get the IP address of website using tool called (&lt;strong&gt;==host==&lt;/strong&gt;)&lt;/p&gt;
+&lt;p&gt;The first thing we can do is trying to get the IP address of website using tool called (&lt;strong&gt;&lt;mark class=&#34;obs-hl&#34;&gt;host&lt;/mark&gt;&lt;/strong&gt;)&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;host tool&lt;/strong&gt; → DNS lookup utility, we use to convert names into IPs and vice versa&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;img alt=&#34;host tool&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-1/active-reconnaissance/host-tool.png&#34;&gt;&lt;/p&gt;</description>
+&lt;p&gt;&lt;img alt=&#34;host-tool&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-1/passive-reconnaissance/host-tool.png&#34;&gt;&lt;/p&gt;</description>
     </item>
   </channel>
 </rss>

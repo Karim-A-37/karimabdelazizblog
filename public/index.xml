@@ -18,17 +18,40 @@
       <link>https://karimabdelazizblog.tech/posts/ejpt/day-0/introduction-to-information-gathering/</link>
       <pubDate>Fri, 01 May 2026 00:00:00 +0000</pubDate>
       <guid>https://karimabdelazizblog.tech/posts/ejpt/day-0/introduction-to-information-gathering/</guid>
-      <description>&lt;hr&gt;
-&lt;h1 id=&#34;information-gathering-reconnaissance&#34;&gt;Information Gathering (Reconnaissance)&lt;/h1&gt;
-&lt;p&gt;Reconnaissance is the first phase in penetration testing operation and is to collect or gather information that is public available (passive reconnaissance) or private (active reconnaissance) about organization or individual or system or website and so on (information about our target)&lt;/p&gt;
-&lt;h2 id=&#34;types-of-reconnaissance&#34;&gt;Types of Reconnaissance&lt;/h2&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;Passive information gathering&lt;/strong&gt; → collect information that is public available without any active engaging with the target (IP and DNS information - Domain names - web technologies - subdomains and so on)&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Active information gathering&lt;/strong&gt; → collecting information that isn&amp;rsquo;t public available with active engaging with the target (need authorization from target) (port scanning - information about internal network infrastructure - enumeration of gathered information)&lt;/li&gt;
-&lt;/ol&gt;
-&lt;hr&gt;
-&lt;h2 id=&#34;target-scoping-in-scope---out-scope&#34;&gt;Target Scoping (In-Scope - Out-Scope)&lt;/h2&gt;
-&lt;p&gt;Target scoping is the process of defining what systems, apps and networks are allowed to test or not to test, it is the rules of engaging (what am i allowed to collect information about?), during reconnaissance the target is defined via one of those ways:&lt;/p&gt;</description>
+      <description>&lt;h2 id=&#34;target-scoping-in-scope---out-scope&#34;&gt;Target Scoping (In-Scope - Out-Scope)&lt;/h2&gt;
+&lt;p&gt;Target scoping is the process of defining what systems, apps and networks are allowed to test or not to test, it is the rules of engaging (what am i allowed to collect information about?), during reconnaissance the target is defined via one of those ways:&lt;/p&gt;
+&lt;table&gt;
+  &lt;thead&gt;
+      &lt;tr&gt;
+          &lt;th&gt;Type&lt;/th&gt;
+          &lt;th&gt;Description&lt;/th&gt;
+          &lt;th&gt;Example&lt;/th&gt;
+      &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+      &lt;tr&gt;
+          &lt;td&gt;&lt;strong&gt;Domain based target&lt;/strong&gt;&lt;/td&gt;
+          &lt;td&gt;may include primary domain or subdomain&lt;/td&gt;
+          &lt;td&gt;&lt;code&gt;example.com&lt;/code&gt; or &lt;code&gt;admin.example.com&lt;/code&gt;&lt;/td&gt;
+      &lt;/tr&gt;
+      &lt;tr&gt;
+          &lt;td&gt;&lt;strong&gt;IP based target&lt;/strong&gt;&lt;/td&gt;
+          &lt;td&gt;common in internal or lab environments&lt;/td&gt;
+          &lt;td&gt;single IP &lt;code&gt;192.168.1.1&lt;/code&gt; or network range &lt;code&gt;192.168.1.0/24&lt;/code&gt;&lt;/td&gt;
+      &lt;/tr&gt;
+      &lt;tr&gt;
+          &lt;td&gt;&lt;strong&gt;Application based target&lt;/strong&gt;&lt;/td&gt;
+          &lt;td&gt;focus on app only not the entire server&lt;/td&gt;
+          &lt;td&gt;web app or login portal or specific API endpoint&lt;/td&gt;
+      &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;in-scope-vs-out-scope&#34;&gt;In-Scope vs Out-Scope&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;In Scope&lt;/strong&gt; → assets i allowed to (collect info from - scan - enumerate)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Out Scope&lt;/strong&gt; → assets i am not allowed to test or interact with (third party services - external domains not listed in scope - systems owned by other organization)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;img alt=&#34;scope&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-0/introduction-to-information-gathering/scope.png&#34;&gt;&lt;/p&gt;</description>
     </item>
     <item>
       <title>Lab 1 - Wazuh &#43; Suricata IDS Setup</title>
@@ -70,11 +93,11 @@
       <description>&lt;h1 id=&#34;passive-reconnaissance&#34;&gt;Passive Reconnaissance&lt;/h1&gt;
 &lt;p&gt;As we know passive recon is collecting information without direct interacting with target, in passive we are trying to know the target very well and our boundaries and the meaningful data that will other steps of penetration testing efficiently.&lt;/p&gt;
 &lt;h2 id=&#34;1-host-tool--ip-lookup&#34;&gt;1. Host Tool — IP Lookup&lt;/h2&gt;
-&lt;p&gt;The first thing we can do is trying to get the IP address of website using tool called (&lt;strong&gt;==host==&lt;/strong&gt;)&lt;/p&gt;
+&lt;p&gt;The first thing we can do is trying to get the IP address of website using tool called (&lt;strong&gt;&lt;mark class=&#34;obs-hl&#34;&gt;host&lt;/mark&gt;&lt;/strong&gt;)&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;host tool&lt;/strong&gt; → DNS lookup utility, we use to convert names into IPs and vice versa&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;&lt;img alt=&#34;host tool&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-1/active-reconnaissance/host-tool.png&#34;&gt;&lt;/p&gt;</description>
+&lt;p&gt;&lt;img alt=&#34;host-tool&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-1/passive-reconnaissance/host-tool.png&#34;&gt;&lt;/p&gt;</description>
     </item>
     <item>
       <title>Network Primer</title>
@@ -145,49 +168,42 @@ Network mapping encapsulates active recon techniques to draw a blueprint of the 
 in port scanning we try to discover which ports are open, closed or filtered TCP or UDP in the target system, and each one is going to give us information about what target are doing:&lt;/p&gt;</description>
     </item>
     <item>
-      <title>Scanning Optmization</title>
-      <link>https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optmization/</link>
+      <title>Scanning Optimization</title>
+      <link>https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/</link>
       <pubDate>Sat, 13 Jun 2026 00:00:00 +0000</pubDate>
-      <guid>https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optmization/</guid>
-      <description>&lt;hr&gt;
-&lt;h2 id=&#34;session-goals&#34;&gt;Session Goals&lt;/h2&gt;
-&lt;blockquote&gt;
-&lt;p&gt;In this session we will discuss how to optimize our scan and also how to use the different techniques to evade IDS and detect Firewalls&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;hr&gt;
-&lt;h2 id=&#34;concepts-learned&#34;&gt;Concepts Learned&lt;/h2&gt;
+      <guid>https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/</guid>
+      <description>&lt;h2 id=&#34;concepts-learned&#34;&gt;Concepts Learned&lt;/h2&gt;
 &lt;blockquote&gt;
 &lt;p&gt;The Concepts i have learned in this session&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;h3 id=&#34;concept-1-firewall-detection&#34;&gt;Concept 1: [Firewall Detection]&lt;/h3&gt;
 &lt;p&gt;&lt;strong&gt;What it is:&lt;/strong&gt;
-Firewalls are considered filters of any type of server if we need to filter ping requests(ICMP echo requests) we need to create rule and put it inside the firewall and based on that rule it will decide to pass the packet or drop(filter) it.
-&lt;img alt=&#34;firewall-explanantion&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-5/scanning-optmization/firewall-explanantion.png&#34;&gt;
-so we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following
-&lt;img alt=&#34;ack-firewall&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-5/scanning-optmization/ack-firewall.png&#34;&gt;
-for using this option like the following
-&lt;img alt=&#34;-sA-for-firewall&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-5/scanning-optmization/sa-for-firewall.png&#34;&gt;
-as we can see in the previous image we see it says 100 unfiltered from this we say that there is no firewall or it exist but doesn&amp;rsquo;t filter on the specific ports we scanned which are most 100 famous ports using option (-F), also as we can see if we capture the process using Wireshark as following image we can see that it uses packets with ACK flag is set to detect if it filter packets or not
-&lt;img alt=&#34;firewall-detection-sA-wireshark-2&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-5/scanning-optmization/firewall-detection-sa-wireshark-2.png&#34;&gt;&lt;/p&gt;</description>
+Firewalls are considered filters of any type of server if we need to filter ping requests(ICMP echo requests) we need to create rule and put it inside the firewall and based on that rule it will decide to pass the packet or drop(filter) it.&lt;/p&gt;
+&lt;p&gt;&lt;img alt=&#34;firewall-explanantion&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-5/scanning-optimization/firewall-explanantion.png&#34;&gt;&lt;/p&gt;
+&lt;p&gt;so we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following&lt;/p&gt;</description>
     </item>
     <item>
       <title>Enumeration</title>
       <link>https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/</link>
       <pubDate>Thu, 27 Aug 2026 00:00:00 +0000</pubDate>
       <guid>https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/</guid>
-      <description>&lt;hr&gt;
-&lt;h2 id=&#34;session-goals&#34;&gt;Session Goals&lt;/h2&gt;
-&lt;blockquote&gt;
-&lt;p&gt;Inside this session we will practicing Enumeration on different services like FTP, SMB, Web server, MYSQL, SSH and SMTP&lt;/p&gt;
-&lt;/blockquote&gt;
-&lt;hr&gt;
-&lt;h2 id=&#34;concepts-learned&#34;&gt;Concepts Learned&lt;/h2&gt;
+      <description>&lt;h2 id=&#34;concepts-learned&#34;&gt;Concepts Learned&lt;/h2&gt;
 &lt;blockquote&gt;
 &lt;p&gt;The Concepts i have learned at this session&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;h3 id=&#34;concept-1-enumeration&#34;&gt;Concept 1: [Enumeration]&lt;/h3&gt;
 &lt;p&gt;&lt;strong&gt;What it is:&lt;/strong&gt;
-Enumeration is active process of gathering detailed information about specific target or service, it is the process of querying the target system by interacting with it to get more information that  might be useful for other steps of the penetration testing process, there are three types of Enumeration:&lt;/p&gt;</description>
+Enumeration is active process of gathering detailed information about specific target or service, it is the process of querying the target system by interacting with it to get more information that  might be useful for other steps of the penetration testing process, there are three types of Enumeration:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Network Enumeration &amp;ndash;&amp;raquo; trying to find number of active hosts and IPs by using scanning protocols like ICMP and SNMP and their applications&lt;/li&gt;
+&lt;li&gt;Service Enumeration &amp;ndash;&amp;raquo; trying to find or discover the running services and the open ports and their configurations and versions exist on the target system&lt;/li&gt;
+&lt;li&gt;User Enumeration &amp;ndash;&amp;raquo; trying to get the usernames of accounts exist on the target system&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h3 id=&#34;concept-2-ftp-enumeration&#34;&gt;Concept 2: [FTP Enumeration]&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;What it is:&lt;/strong&gt;
+FTP(File Transfer Protocol on port 21 TCP) is a protocol used to transfer files from one host to another one, by Enumerating FTP we try to get more information that could be later exploit to get advantage on the FTP server so we can get credentials so we can login with them.
+To do this we will use auxiliary modules inside Metasploit:&lt;/p&gt;</description>
     </item>
     <item>
       <title>About Me</title>

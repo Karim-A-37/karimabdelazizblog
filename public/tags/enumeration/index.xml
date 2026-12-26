@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Enumeration on Karim&#39;s Blog</title>
+    <link>https://karimabdelazizblog.tech/tags/enumeration/</link>
+    <description>Recent content in Enumeration on Karim&#39;s Blog</description>
+    <image>
+      <title>Karim&#39;s Blog</title>
+      <url>https://karimabdelazizblog.tech/images/og-default.png</url>
+      <link>https://karimabdelazizblog.tech/images/og-default.png</link>
+    </image>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 27 Aug 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://karimabdelazizblog.tech/tags/enumeration/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Enumeration</title>
+      <link>https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/</link>
+      <pubDate>Thu, 27 Aug 2026 00:00:00 +0000</pubDate>
+      <guid>https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/</guid>
+      <description>&lt;h2 id=&#34;concepts-learned&#34;&gt;Concepts Learned&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;The Concepts i have learned at this session&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;concept-1-enumeration&#34;&gt;Concept 1: [Enumeration]&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;What it is:&lt;/strong&gt;
+Enumeration is active process of gathering detailed information about specific target or service, it is the process of querying the target system by interacting with it to get more information that  might be useful for other steps of the penetration testing process, there are three types of Enumeration:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Network Enumeration &amp;ndash;&amp;raquo; trying to find number of active hosts and IPs by using scanning protocols like ICMP and SNMP and their applications&lt;/li&gt;
+&lt;li&gt;Service Enumeration &amp;ndash;&amp;raquo; trying to find or discover the running services and the open ports and their configurations and versions exist on the target system&lt;/li&gt;
+&lt;li&gt;User Enumeration &amp;ndash;&amp;raquo; trying to get the usernames of accounts exist on the target system&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h3 id=&#34;concept-2-ftp-enumeration&#34;&gt;Concept 2: [FTP Enumeration]&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;What it is:&lt;/strong&gt;
+FTP(File Transfer Protocol on port 21 TCP) is a protocol used to transfer files from one host to another one, by Enumerating FTP we try to get more information that could be later exploit to get advantage on the FTP server so we can get credentials so we can login with them.
+To do this we will use auxiliary modules inside Metasploit:&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Host-Discovery on Karim&#39;s Blog</title>
+    <link>https://karimabdelazizblog.tech/tags/host-discovery/</link>
+    <description>Recent content in Host-Discovery on Karim&#39;s Blog</description>
+    <image>
+      <title>Karim&#39;s Blog</title>
+      <url>https://karimabdelazizblog.tech/images/og-default.png</url>
+      <link>https://karimabdelazizblog.tech/images/og-default.png</link>
+    </image>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 30 May 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://karimabdelazizblog.tech/tags/host-discovery/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Host Discovery</title>
+      <link>https://karimabdelazizblog.tech/posts/ejpt/day-3/host-discovery/</link>
+      <pubDate>Sat, 30 May 2026 00:00:00 +0000</pubDate>
+      <guid>https://karimabdelazizblog.tech/posts/ejpt/day-3/host-discovery/</guid>
+      <description>&lt;h2 id=&#34;session-goals&#34;&gt;Session Goals&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;What do you want to be able to DO by the end of this session?&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;input checked=&#34;&#34; disabled=&#34;&#34; type=&#34;checkbox&#34;&gt; Network Mapping ✅ 2026-05-30&lt;/li&gt;
+&lt;li&gt;&lt;input checked=&#34;&#34; disabled=&#34;&#34; type=&#34;checkbox&#34;&gt; Ping Sweeps ✅ 2026-05-30&lt;/li&gt;
+&lt;li&gt;&lt;input checked=&#34;&#34; disabled=&#34;&#34; type=&#34;checkbox&#34;&gt; Host Discovery ✅ 2026-05-30&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;concepts-learned&#34;&gt;Concepts Learned&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;The Concepts i have learned in this session&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;concept-1-network-mapping&#34;&gt;Concept 1: [Network Mapping]&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;What it is:&lt;/strong&gt;
+Network mapping encapsulates active recon techniques to draw a blueprint of the live hosts or devices on the network, it is the process of discovering live hosts to map the network architecture, by discovering different elements&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

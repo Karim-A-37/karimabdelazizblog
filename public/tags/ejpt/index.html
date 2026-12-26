@@ -10,7 +10,7 @@
 <meta name="description" content="Security notes, CTF writeups, and projects by Karim Abdelaziz">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/tags/ejpt/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.3bca3365f397894de4c28fe640fa0529afc45267ad07fcd793aeb174836751e3.css" integrity="sha256-O8ozZfOXiU3kwo/mQPoFKa/EUmetB/zXk66xdINnUeM=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.99f524f5935321fda6cd893b11ea2c20d609f16cac0c7496833f2e2aaa233854.css" integrity="sha256-mfUk9ZNTIf2mzYk7EeosINYJ8WysDHSWgz8uKqojOFQ=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -152,12 +152,77 @@
   </header>
   <div class="entry-content">
     <p>Passive Reconnaissance As we know passive recon is collecting information without direct interacting with target, in passive we are trying to know the target very well and our boundaries and the meaningful data that will other steps of penetration testing efficiently.
-1. Host Tool — IP Lookup The first thing we can do is trying to get the IP address of website using tool called (==host==)
+1. Host Tool — IP Lookup The first thing we can do is trying to get the IP address of website using tool called (host)
 host tool → DNS lookup utility, we use to convert names into IPs and vice versa ...</p>
   </div>
   <footer class="entry-footer"><span title='2026-05-01 00:00:00 +0000 UTC'>May 1, 2026</span>&nbsp;·&nbsp;<span>25 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
   <a class="entry-link" aria-label="post link to Passive Reconnaissance" href="https://karimabdelazizblog.tech/posts/ejpt/day-1/passive-reconnaissance/"></a>
 </article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Network Primer
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>Session Goals What do you want to be able to DO by the end of this session?
+Network Fundamentals ✅ 2026-05-14 Network Layer and how it works ✅ 2026-05-14 TCP Layer and how it works ✅ 2026-05-14 Concepts Learned Concept 1: [Protocol] What it is: protocol is set of rules the hosts use to connect or communicate with each other, each protocol represent specific service, written as set of rules Why it matters in a pentest: it is important to understand protocols because they are the milestones of communications between any hosts
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2026-05-14 00:00:00 +0000 UTC'>May 14, 2026</span>&nbsp;·&nbsp;<span>8 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
+  <a class="entry-link" aria-label="post link to Network Primer" href="https://karimabdelazizblog.tech/posts/ejpt/day-2/network-primer/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Host Discovery
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>Session Goals What do you want to be able to DO by the end of this session?
+Network Mapping ✅ 2026-05-30 Ping Sweeps ✅ 2026-05-30 Host Discovery ✅ 2026-05-30 Concepts Learned The Concepts i have learned in this session
+Concept 1: [Network Mapping] What it is: Network mapping encapsulates active recon techniques to draw a blueprint of the live hosts or devices on the network, it is the process of discovering live hosts to map the network architecture, by discovering different elements
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2026-05-30 00:00:00 +0000 UTC'>May 30, 2026</span>&nbsp;·&nbsp;<span>7 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
+  <a class="entry-link" aria-label="post link to Host Discovery" href="https://karimabdelazizblog.tech/posts/ejpt/day-3/host-discovery/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Port Scanning
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>Session Goals What do you want to be able to DO by the end of this session?
+Port Scanning ✅ 2026-06-03 Services versions and Operating Systems detection ✅ 2026-06-03 Nmap Scripting Engine (NSE) ✅ 2026-06-03 Concepts Learned The Concepts i have learned in this session
+Concept 1: [Port Scanning] What it is: in port scanning we try to discover which ports are open, closed or filtered TCP or UDP in the target system, and each one is going to give us information about what target are doing:
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2026-06-04 00:00:00 +0000 UTC'>June 4, 2026</span>&nbsp;·&nbsp;<span>7 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
+  <a class="entry-link" aria-label="post link to Port Scanning" href="https://karimabdelazizblog.tech/posts/ejpt/day-4/port-scanning/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Scanning Optimization
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>Concepts Learned The Concepts i have learned in this session
+Concept 1: [Firewall Detection] What it is: Firewalls are considered filters of any type of server if we need to filter ping requests(ICMP echo requests) we need to create rule and put it inside the firewall and based on that rule it will decide to pass the packet or drop(filter) it.
+so we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2026-06-13 00:00:00 +0000 UTC'>June 13, 2026</span>&nbsp;·&nbsp;<span>5 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
+  <a class="entry-link" aria-label="post link to Scanning Optimization" href="https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/"></a>
+</article>
+<footer class="page-footer">
+  <nav class="pagination">
+    <a class="next" href="https://karimabdelazizblog.tech/tags/ejpt/page/2/">Next&nbsp;&nbsp;»
+    </a>
+  </nav>
+</footer>
     </main>
     
 <footer class="footer">

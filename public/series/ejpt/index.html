@@ -10,7 +10,7 @@
 <meta name="description" content="Security notes, CTF writeups, and projects by Karim Abdelaziz">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/series/ejpt/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.3bca3365f397894de4c28fe640fa0529afc45267ad07fcd793aeb174836751e3.css" integrity="sha256-O8ozZfOXiU3kwo/mQPoFKa/EUmetB/zXk66xdINnUeM=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.99f524f5935321fda6cd893b11ea2c20d609f16cac0c7496833f2e2aaa233854.css" integrity="sha256-mfUk9ZNTIf2mzYk7EeosINYJ8WysDHSWgz8uKqojOFQ=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -137,9 +137,8 @@
     </h2>
   </header>
   <div class="entry-content">
-    <p> Information Gathering (Reconnaissance) Reconnaissance is the first phase in penetration testing operation and is to collect or gather information that is public available (passive reconnaissance) or private (active reconnaissance) about organization or individual or system or website and so on (information about our target)
-Types of Reconnaissance Passive information gathering → collect information that is public available without any active engaging with the target (IP and DNS information - Domain names - web technologies - subdomains and so on) Active information gathering → collecting information that isn’t public available with active engaging with the target (need authorization from target) (port scanning - information about internal network infrastructure - enumeration of gathered information) Target Scoping (In-Scope - Out-Scope) Target scoping is the process of defining what systems, apps and networks are allowed to test or not to test, it is the rules of engaging (what am i allowed to collect information about?), during reconnaissance the target is defined via one of those ways:
-...</p>
+    <p>Target Scoping (In-Scope - Out-Scope) Target scoping is the process of defining what systems, apps and networks are allowed to test or not to test, it is the rules of engaging (what am i allowed to collect information about?), during reconnaissance the target is defined via one of those ways:
+Type Description Example Domain based target may include primary domain or subdomain example.com or admin.example.com IP based target common in internal or lab environments single IP 192.168.1.1 or network range 192.168.1.0/24 Application based target focus on app only not the entire server web app or login portal or specific API endpoint In-Scope vs Out-Scope In Scope → assets i allowed to (collect info from - scan - enumerate) Out Scope → assets i am not allowed to test or interact with (third party services - external domains not listed in scope - systems owned by other organization) ...</p>
   </div>
   <footer class="entry-footer"><span title='2026-05-01 00:00:00 +0000 UTC'>May 1, 2026</span>&nbsp;·&nbsp;<span>4 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
   <a class="entry-link" aria-label="post link to Introduction to information gathering" href="https://karimabdelazizblog.tech/posts/ejpt/day-0/introduction-to-information-gathering/"></a>
@@ -166,7 +165,7 @@ Types of Reconnaissance Passive information gathering → collect information th
   </header>
   <div class="entry-content">
     <p>Passive Reconnaissance As we know passive recon is collecting information without direct interacting with target, in passive we are trying to know the target very well and our boundaries and the meaningful data that will other steps of penetration testing efficiently.
-1. Host Tool — IP Lookup The first thing we can do is trying to get the IP address of website using tool called (==host==)
+1. Host Tool — IP Lookup The first thing we can do is trying to get the IP address of website using tool called (host)
 host tool → DNS lookup utility, we use to convert names into IPs and vice versa ...</p>
   </div>
   <footer class="entry-footer"><span title='2026-05-01 00:00:00 +0000 UTC'>May 1, 2026</span>&nbsp;·&nbsp;<span>25 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
@@ -216,35 +215,12 @@ Concept 1: [Port Scanning] What it is: in port scanning we try to discover which
   <footer class="entry-footer"><span title='2026-06-04 00:00:00 +0000 UTC'>June 4, 2026</span>&nbsp;·&nbsp;<span>7 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
   <a class="entry-link" aria-label="post link to Port Scanning" href="https://karimabdelazizblog.tech/posts/ejpt/day-4/port-scanning/"></a>
 </article>
-
-<article class="post-entry tag-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">Scanning Optmization
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p> Session Goals In this session we will discuss how to optimize our scan and also how to use the different techniques to evade IDS and detect Firewalls
-Concepts Learned The Concepts i have learned in this session
-Concept 1: [Firewall Detection] What it is: Firewalls are considered filters of any type of server if we need to filter ping requests(ICMP echo requests) we need to create rule and put it inside the firewall and based on that rule it will decide to pass the packet or drop(filter) it. so we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following for using this option like the following as we can see in the previous image we see it says 100 unfiltered from this we say that there is no firewall or it exist but doesn’t filter on the specific ports we scanned which are most 100 famous ports using option (-F), also as we can see if we capture the process using Wireshark as following image we can see that it uses packets with ACK flag is set to detect if it filter packets or not ...</p>
-  </div>
-  <footer class="entry-footer"><span title='2026-06-13 00:00:00 +0000 UTC'>June 13, 2026</span>&nbsp;·&nbsp;<span>5 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
-  <a class="entry-link" aria-label="post link to Scanning Optmization" href="https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optmization/"></a>
-</article>
-
-<article class="post-entry tag-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">Enumeration
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p> Session Goals Inside this session we will practicing Enumeration on different services like FTP, SMB, Web server, MYSQL, SSH and SMTP
-Concepts Learned The Concepts i have learned at this session
-Concept 1: [Enumeration] What it is: Enumeration is active process of gathering detailed information about specific target or service, it is the process of querying the target system by interacting with it to get more information that might be useful for other steps of the penetration testing process, there are three types of Enumeration:
-...</p>
-  </div>
-  <footer class="entry-footer"><span title='2026-08-27 00:00:00 +0000 UTC'>August 27, 2026</span>&nbsp;·&nbsp;<span>14 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
-  <a class="entry-link" aria-label="post link to Enumeration" href="https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/"></a>
-</article>
+<footer class="page-footer">
+  <nav class="pagination">
+    <a class="next" href="https://karimabdelazizblog.tech/series/ejpt/page/2/">Next&nbsp;&nbsp;»
+    </a>
+  </nav>
+</footer>
     </main>
     
 <footer class="footer">

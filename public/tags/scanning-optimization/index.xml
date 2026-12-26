@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Scanning-Optimization on Karim&#39;s Blog</title>
+    <link>https://karimabdelazizblog.tech/tags/scanning-optimization/</link>
+    <description>Recent content in Scanning-Optimization on Karim&#39;s Blog</description>
+    <image>
+      <title>Karim&#39;s Blog</title>
+      <url>https://karimabdelazizblog.tech/images/og-default.png</url>
+      <link>https://karimabdelazizblog.tech/images/og-default.png</link>
+    </image>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 13 Jun 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://karimabdelazizblog.tech/tags/scanning-optimization/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Scanning Optimization</title>
+      <link>https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/</link>
+      <pubDate>Sat, 13 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/</guid>
+      <description>&lt;h2 id=&#34;concepts-learned&#34;&gt;Concepts Learned&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;The Concepts i have learned in this session&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;concept-1-firewall-detection&#34;&gt;Concept 1: [Firewall Detection]&lt;/h3&gt;
+&lt;p&gt;&lt;strong&gt;What it is:&lt;/strong&gt;
+Firewalls are considered filters of any type of server if we need to filter ping requests(ICMP echo requests) we need to create rule and put it inside the firewall and based on that rule it will decide to pass the packet or drop(filter) it.&lt;/p&gt;
+&lt;p&gt;&lt;img alt=&#34;firewall-explanantion&#34; loading=&#34;lazy&#34; src=&#34;https://karimabdelazizblog.tech/images/ejpt/day-5/scanning-optimization/firewall-explanantion.png&#34;&gt;&lt;/p&gt;
+&lt;p&gt;so we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>
