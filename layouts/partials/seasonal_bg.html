@@ -231,21 +231,24 @@
     ctx.lineCap = 'round';
 
     if (p.variant === 1) {
-      // Faceted 4-point diamond frost crystal
+      // 6-pointed Hexagonal Crystal Snowflake
       ctx.lineWidth = Math.max(0.9, r * 0.12);
       ctx.beginPath();
-      ctx.moveTo(0, -r);
-      ctx.lineTo(r * 0.42, 0);
-      ctx.lineTo(0, r);
-      ctx.lineTo(-r * 0.42, 0);
-      ctx.closePath();
-      ctx.moveTo(-r * 0.72, 0);
-      ctx.lineTo(r * 0.72, 0);
-      ctx.moveTo(0, -r * 0.48);
-      ctx.lineTo(r * 0.2, 0);
-      ctx.lineTo(0, r * 0.48);
-      ctx.lineTo(-r * 0.2, 0);
-      ctx.closePath();
+      for (var j = 0; j < 6; j++) {
+        var ang = (Math.PI / 3) * j;
+        var ca = Math.cos(ang), sa = Math.sin(ang);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(ca * r, sa * r);
+        var nextAng = (Math.PI / 3) * ((j + 1) % 6);
+        ctx.moveTo(ca * r * 0.34, sa * r * 0.34);
+        ctx.lineTo(Math.cos(nextAng) * r * 0.34, Math.sin(nextAng) * r * 0.34);
+        var tx = ca * r * 0.72, ty = sa * r * 0.72;
+        var cLen = r * 0.24;
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + Math.cos(ang + Math.PI * 0.28) * cLen, ty + Math.sin(ang + Math.PI * 0.28) * cLen);
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + Math.cos(ang - Math.PI * 0.28) * cLen, ty + Math.sin(ang - Math.PI * 0.28) * cLen);
+      }
       ctx.stroke();
     } else {
       // 6-pointed branching snowflake

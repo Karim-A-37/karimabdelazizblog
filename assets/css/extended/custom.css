@@ -1612,14 +1612,14 @@ h1.paper-title {
 #cc-hud {
   display: flex;
   flex-direction: column;
-  gap: 0.12rem;
-  max-width: 235px;
-  padding: 0.36rem 0.62rem 0.4rem;
+  gap: 0.16rem;
+  max-width: 285px;
+  padding: 0.42rem 0.68rem 0.46rem;
   border-radius: 8px;
-  background: rgba(12, 17, 15, 0.92);
+  background: rgba(12, 17, 15, 0.94);
   border: 1px solid rgba(34, 197, 94, 0.38);
   border-left: 2.5px solid #22c55e;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   opacity: 0;
@@ -1652,13 +1652,37 @@ h1.paper-title {
   font-size: 0.72rem;
   font-weight: 500;
   color: #e2e8f0;
-  line-height: 1.3;
-  white-space: nowrap;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
 }
 [data-theme="light"] .cc-hud__sub {
   color: #0f172a;
+}
+.cc-hud__chips {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.16rem;
+}
+.cc-hud__chip {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.58rem;
+  font-weight: 600;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #86efac;
+  white-space: nowrap;
+}
+[data-theme="light"] .cc-hud__chip {
+  background: rgba(22, 163, 74, 0.1);
+  border-color: rgba(22, 163, 74, 0.28);
+  color: #15803d;
 }
 
 .cc-spark {
