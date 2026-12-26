@@ -1,4 +1,4 @@
-{{- /* Automatic Seasonal Background + Top-Left Mini Gargantua Black Hole (Flop) + Top-Right Sun/Moon Arc (Sun Burns Snow) */ -}}
+{{- /* Automatic Seasonal Background + Top-Left Mini Gargantua Black Hole + Top-Right Sun/Moon Arc */ -}}
 <canvas id="seasonal-bg" aria-hidden="true"></canvas>
 
 <script>
@@ -19,7 +19,8 @@
   var particles = [];
   var bhSparks = [];
   var burnEffects = [];
-  var count = window.innerWidth < 768 ? 11 : 20;
+  var moonEffects = [];
+  var count = window.innerWidth < 768 ? 12 : 24;
   var rafId = null;
 
   var isReadingPage = false;
@@ -135,25 +136,51 @@
       else if (!randomY && side === 'right' && rPick < 0.22) x = W - 165 + Math.random() * 145;
       else x = Math.random() * (W + 100) - 50;
     }
+
+    var variant = 0;
+    if (activeSeason === 'spring') variant = Math.random() < 0.42 ? 0 : 1;
+    else if (activeSeason === 'summer') variant = Math.random() < 0.45 ? 0 : 1;
+    else variant = Math.random() < 0.65 ? 0 : 1;
+
     var isSummer = activeSeason === 'summer';
+    var vx = (activeSeason === 'spring' && variant === 0)
+      ? (Math.random() < 0.5 ? -0.45 : 0.45) + (Math.random() - 0.5) * 0.25
+      : (isSummer && variant === 0)
+        ? (Math.random() < 0.5 ? -0.65 : 0.65)
+        : (-0.25 + Math.random() * 0.5);
+
+    var vy = isSummer
+      ? (variant === 0 ? (-0.12 + (Math.random() - 0.5) * 0.32) : -(0.28 + Math.random() * 0.42))
+      : (activeSeason === 'spring' && variant === 0)
+        ? (0.22 + Math.random() * 0.32)
+        : (0.38 + Math.random() * 0.55);
+
     return {
       side: side,
+      variant: variant,
       x: x,
-      y: randomY ? Math.random() * H : (isSummer ? H + 20 : -20 - Math.random() * 55),
-      size: 5 + Math.random() * 6,
-      vx: -0.25 + Math.random() * 0.5,
-      vy: isSummer ? -(0.22 + Math.random() * 0.38) : (0.38 + Math.random() * 0.55),
+      y: randomY ? Math.random() * H : (isSummer ? H + 24 : -24 - Math.random() * 55),
+      size: (activeSeason === 'spring' && variant === 0)
+        ? 6.5 + Math.random() * 4.5
+        : (isSummer ? 6.5 + Math.random() * 4.5 : 5 + Math.random() * 6),
+      vx: vx,
+      vy: vy,
       angle: Math.random() * TAU,
-      spin: (Math.random() - 0.5) * 0.014,
-      swayFreq: 0.006 + Math.random() * 0.01,
-      swayAmp: 0.25 + Math.random() * 0.45,
+      spin: (activeSeason === 'spring' && variant === 0) || (isSummer && variant === 0)
+        ? (Math.random() - 0.5) * 0.008
+        : (Math.random() - 0.5) * 0.015,
+      swayFreq: 0.008 + Math.random() * 0.012,
+      swayAmp: (activeSeason === 'spring' && variant === 0) || (isSummer && variant === 0)
+        ? 0.45 + Math.random() * 0.65
+        : 0.25 + Math.random() * 0.45,
       phase: Math.random() * TAU,
       flip: Math.random() * Math.PI,
-      alpha: 0.20 + Math.random() * 0.22,
+      alpha: 0.26 + Math.random() * 0.28,
       colorIdx: Math.floor(Math.random() * 3),
       flop: 0,
       flopAngle: 0,
-      burn: 0
+      burn: 0,
+      moon: 0
     };
   }
 
@@ -170,96 +197,254 @@
     if (p.burn > 0.05) {
       var shrink = Math.max(0.35, 1 - p.burn * 0.55);
       ctx.scale(shrink, shrink);
+    } else if (p.moon > 0.08) {
+      var lunarPulse = 1 + p.moon * 0.14;
+      ctx.scale(lunarPulse, lunarPulse);
     }
   }
 
-  function drawWinterSnowflake(p, isLight) {
-    var r = p.size;
-    var stroke;
-    if (p.burn > 0.12) {
-      stroke = p.burn > 0.55 ? 'rgba(249, 115, 22, 0.85)' : 'rgba(251, 191, 36, 0.75)';
-    } else if (p.flop > 0.35) {
-      stroke = 'rgba(74, 222, 128, ' + Math.min(0.85, p.alpha + p.flop * 0.45).toFixed(2) + ')';
-    } else {
-      var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
-      stroke = 'rgba(' + rgb + ', ' + p.alpha.toFixed(2) + ')';
+  function getCelestialTint(p, isLight) {
+    if (p.burn > 0.14) {
+      return p.burn > 0.55 ? 'rgba(249, 115, 22, 0.88)' : 'rgba(251, 191, 36, 0.78)';
     }
+    if (p.moon > 0.16) {
+      var ma = Math.min(0.88, p.alpha + p.moon * 0.46).toFixed(2);
+      return isLight ? 'rgba(59, 130, 246, ' + ma + ')' : 'rgba(191, 219, 254, ' + ma + ')';
+    }
+    if (p.flop > 0.32) {
+      var fa = Math.min(0.88, p.alpha + p.flop * 0.45).toFixed(2);
+      return 'rgba(74, 222, 128, ' + fa + ')';
+    }
+    return null;
+  }
+
+  function drawWinterParticle(p, isLight) {
+    var r = p.size;
+    var tint = getCelestialTint(p, isLight);
+    var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
+    var stroke = tint || ('rgba(' + rgb + ', ' + p.alpha.toFixed(2) + ')');
 
     ctx.save();
     ctx.translate(p.x, p.y);
     applyFlopTransform(p);
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = Math.max(0.9, r * 0.12);
     ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (var i = 0; i < 6; i++) {
-      var a = (Math.PI / 3) * i;
-      var cos = Math.cos(a), sin = Math.sin(a);
-      ctx.moveTo(0, 0);
-      ctx.lineTo(cos * r, sin * r);
-      var bx = cos * r * 0.55, by = sin * r * 0.55;
-      var bLen = r * 0.34;
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(a + Math.PI * 0.28) * bLen, by + Math.sin(a + Math.PI * 0.28) * bLen);
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(a - Math.PI * 0.28) * bLen, by + Math.sin(a - Math.PI * 0.28) * bLen);
+
+    if (p.variant === 1) {
+      // Faceted 4-point diamond frost crystal
+      ctx.lineWidth = Math.max(0.9, r * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r * 0.42, 0);
+      ctx.lineTo(0, r);
+      ctx.lineTo(-r * 0.42, 0);
+      ctx.closePath();
+      ctx.moveTo(-r * 0.72, 0);
+      ctx.lineTo(r * 0.72, 0);
+      ctx.moveTo(0, -r * 0.48);
+      ctx.lineTo(r * 0.2, 0);
+      ctx.lineTo(0, r * 0.48);
+      ctx.lineTo(-r * 0.2, 0);
+      ctx.closePath();
+      ctx.stroke();
+    } else {
+      // 6-pointed branching snowflake
+      ctx.lineWidth = Math.max(0.9, r * 0.12);
+      ctx.beginPath();
+      for (var i = 0; i < 6; i++) {
+        var a = (Math.PI / 3) * i;
+        var cos = Math.cos(a), sin = Math.sin(a);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * r, sin * r);
+        var bx = cos * r * 0.55, by = sin * r * 0.55;
+        var bLen = r * 0.34;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + Math.PI * 0.28) * bLen, by + Math.sin(a + Math.PI * 0.28) * bLen);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - Math.PI * 0.28) * bLen, by + Math.sin(a - Math.PI * 0.28) * bLen);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
     ctx.restore();
   }
 
-  function drawSpringSakura(p, isLight) {
+  function drawSpringParticle(p, isLight) {
     var s = p.size;
-    var darkPal = ['rgba(249, 168, 212, 0.28)', 'rgba(244, 114, 182, 0.24)', 'rgba(251, 207, 232, 0.22)'];
-    var lightPal = ['rgba(219, 39, 119, 0.20)', 'rgba(236, 72, 153, 0.18)', 'rgba(190, 24, 93, 0.16)'];
-    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    var tint = getCelestialTint(p, isLight);
     ctx.save();
     ctx.translate(p.x, p.y);
     applyFlopTransform(p);
-    ctx.scale(1, scaleY);
-    ctx.fillStyle = p.burn > 0.25 ? 'rgba(249, 115, 22, 0.7)' : (isLight ? lightPal : darkPal)[p.colorIdx];
-    ctx.beginPath();
-    ctx.moveTo(0, s * 0.6);
-    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
-    ctx.lineTo(0, -s * 0.38);
-    ctx.lineTo(s * 0.16, -s * 0.62);
-    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
-    ctx.closePath();
-    ctx.fill();
+
+    if (p.variant === 0) {
+      // Animated fluttering butterfly
+      var wingFlap = 0.24 + 0.76 * Math.abs(Math.sin(p.flip * 3.2));
+      var bDarkPal = ['rgba(74, 222, 128, 0.55)', 'rgba(244, 114, 182, 0.52)', 'rgba(192, 132, 252, 0.50)'];
+      var bLightPal = ['rgba(22, 163, 74, 0.45)', 'rgba(219, 39, 119, 0.42)', 'rgba(147, 51, 234, 0.40)'];
+      var wingCol = tint || (isLight ? bLightPal : bDarkPal)[p.colorIdx];
+
+      ctx.save();
+      ctx.scale(wingFlap, 1);
+      ctx.fillStyle = wingCol;
+      for (var dir = -1; dir <= 1; dir += 2) {
+        // Forewing
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.15);
+        ctx.bezierCurveTo(dir * s * 0.95, -s * 0.95, dir * s * 1.15, -s * 0.1, dir * s * 0.15, s * 0.15);
+        ctx.closePath();
+        ctx.fill();
+        // Hindwing
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.08);
+        ctx.bezierCurveTo(dir * s * 0.8, s * 0.2, dir * s * 0.7, s * 0.9, dir * s * 0.08, s * 0.55);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Body & V-antennae
+      ctx.strokeStyle = tint || (isLight ? 'rgba(15, 23, 42, 0.58)' : 'rgba(226, 232, 240, 0.65)');
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.42);
+      ctx.lineTo(0, s * 0.46);
+      ctx.moveTo(0, -s * 0.42);
+      ctx.lineTo(-s * 0.22, -s * 0.68);
+      ctx.moveTo(0, -s * 0.42);
+      ctx.lineTo(s * 0.22, -s * 0.68);
+      ctx.stroke();
+    } else {
+      // Notched sakura petal
+      var darkPal = ['rgba(249, 168, 212, 0.34)', 'rgba(244, 114, 182, 0.30)', 'rgba(251, 207, 232, 0.28)'];
+      var lightPal = ['rgba(219, 39, 119, 0.26)', 'rgba(236, 72, 153, 0.24)', 'rgba(190, 24, 93, 0.22)'];
+      var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+      ctx.scale(1, scaleY);
+      ctx.fillStyle = tint || (isLight ? lightPal : darkPal)[p.colorIdx];
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.6);
+      ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+      ctx.lineTo(0, -s * 0.38);
+      ctx.lineTo(s * 0.16, -s * 0.62);
+      ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
   }
 
-  function drawSummerFirefly(p, isLight) {
-    var glow = 0.35 + 0.65 * Math.abs(Math.sin(p.phase * 1.4));
-    var r = p.size * 0.9;
-    var rgb = p.burn > 0.25 ? '251, 146, 60' : (isLight ? '22, 163, 74' : '163, 230, 53');
+  function drawSummerParticle(p, isLight) {
+    var s = p.size;
+    var tint = getCelestialTint(p, isLight);
     ctx.save();
     ctx.translate(p.x, p.y);
     applyFlopTransform(p);
-    var grad = ctx.createRadialGradient(0, 0, 0.5, 0, 0, r * 1.4);
-    grad.addColorStop(0, 'rgba(' + rgb + ', ' + (glow * 0.65).toFixed(2) + ')');
-    grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 1.4, 0, TAU);
-    ctx.fill();
+
+    if (p.variant === 0) {
+      // Gliding summer dragonfly (iridescent body + 4 shimmering wings)
+      var wingBuzz = 0.62 + 0.38 * Math.abs(Math.sin(p.flip * 7.5));
+      var bodyDark = ['rgba(52, 211, 153, 0.72)', 'rgba(250, 204, 21, 0.68)', 'rgba(56, 189, 248, 0.68)'];
+      var bodyLight = ['rgba(5, 150, 105, 0.68)', 'rgba(202, 138, 4, 0.64)', 'rgba(2, 132, 199, 0.64)'];
+      var bodyCol = tint || (isLight ? bodyLight : bodyDark)[p.colorIdx];
+      var wingCol = tint || (isLight ? 'rgba(51, 65, 85, 0.26)' : 'rgba(226, 232, 240, 0.34)');
+
+      ctx.fillStyle = wingCol;
+      ctx.save();
+      ctx.scale(1, wingBuzz);
+      for (var dir = -1; dir <= 1; dir += 2) {
+        ctx.beginPath();
+        ctx.ellipse(dir * s * 0.56, -s * 0.16, s * 0.58, s * 0.16, dir * -0.18, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(dir * s * 0.46, s * 0.08, s * 0.46, s * 0.13, dir * 0.16, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = bodyCol;
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.52);
+      ctx.lineTo(0, s * 0.85);
+      ctx.stroke();
+
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath();
+      ctx.arc(0, -s * 0.46, 1.8, 0, TAU);
+      ctx.fill();
+    } else {
+      // Floating dandelion wish-seed (seed tip + stalk + airy parachute crown)
+      var seedCol = tint || (isLight ? 'rgba(71, 85, 105, 0.48)' : 'rgba(241, 245, 249, 0.52)');
+      var tipCol = tint || (isLight ? 'rgba(180, 83, 9, 0.62)' : 'rgba(253, 224, 71, 0.62)');
+
+      ctx.strokeStyle = seedCol;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.65);
+      ctx.lineTo(0, -s * 0.15);
+      for (var r = -2; r <= 2; r++) {
+        var rayAng = -Math.PI / 2 + r * 0.34;
+        ctx.moveTo(0, -s * 0.15);
+        ctx.lineTo(Math.cos(rayAng) * s * 0.62, -s * 0.15 + Math.sin(rayAng) * s * 0.62);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = tipCol;
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.72, 1.2, 2.3, 0, 0, TAU);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
-  function drawAutumnLeaf(p, isLight) {
+  function drawAutumnParticle(p, isLight) {
     var s = p.size * 1.05;
-    var darkPal = ['rgba(245, 158, 11, 0.30)', 'rgba(234, 88, 12, 0.26)', 'rgba(217, 119, 6, 0.28)'];
-    var lightPal = ['rgba(217, 119, 6, 0.24)', 'rgba(194, 65, 12, 0.22)', 'rgba(180, 83, 9, 0.22)'];
+    var tint = getCelestialTint(p, isLight);
+    var darkPal = ['rgba(245, 158, 11, 0.38)', 'rgba(234, 88, 12, 0.36)', 'rgba(239, 68, 68, 0.34)'];
+    var lightPal = ['rgba(217, 119, 6, 0.30)', 'rgba(194, 65, 12, 0.28)', 'rgba(185, 28, 28, 0.28)'];
+    var fill = tint || (isLight ? lightPal : darkPal)[p.colorIdx];
+
     ctx.save();
     ctx.translate(p.x, p.y);
     applyFlopTransform(p);
-    ctx.fillStyle = p.burn > 0.25 ? 'rgba(249, 115, 22, 0.75)' : (isLight ? lightPal : darkPal)[p.colorIdx];
-    ctx.beginPath();
-    ctx.moveTo(0, -s * 0.8);
-    ctx.quadraticCurveTo(s * 0.75, -s * 0.1, 0, s * 0.8);
-    ctx.quadraticCurveTo(-s * 0.75, -s * 0.1, 0, -s * 0.8);
-    ctx.closePath();
-    ctx.fill();
+    var scaleY = 0.62 + 0.38 * Math.abs(Math.cos(p.flip));
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = fill;
+
+    if (p.variant === 0) {
+      // 5-lobed maple leaf
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.92);
+      ctx.lineTo(s * 0.18, -s * 0.38);
+      ctx.lineTo(s * 0.78, -s * 0.52);
+      ctx.lineTo(s * 0.44, -s * 0.05);
+      ctx.lineTo(s * 0.88, s * 0.22);
+      ctx.lineTo(s * 0.24, s * 0.34);
+      ctx.lineTo(s * 0.36, s * 0.68);
+      ctx.lineTo(0, s * 0.52);
+      ctx.lineTo(-s * 0.36, s * 0.68);
+      ctx.lineTo(-s * 0.24, s * 0.34);
+      ctx.lineTo(-s * 0.88, s * 0.22);
+      ctx.lineTo(-s * 0.44, -s * 0.05);
+      ctx.lineTo(-s * 0.78, -s * 0.52);
+      ctx.lineTo(-s * 0.18, -s * 0.38);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = fill;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.52);
+      ctx.lineTo(0, s * 0.95);
+      ctx.stroke();
+    } else {
+      // Wind-swept golden oak leaf
+      ctx.beginPath();
+      ctx.moveTo(0, -s * 0.85);
+      ctx.quadraticCurveTo(s * 0.75, -s * 0.15, 0, s * 0.82);
+      ctx.quadraticCurveTo(-s * 0.75, -s * 0.15, 0, -s * 0.85);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -316,7 +501,6 @@
   }
 
   function drawMiniGargantua(a, isLight) {
-    // Soft light-green ambient radial arch (always visible; corner-anchored on mobile/narrow)
     var gx = a.showBodies ? a.bhX : 0;
     var gy = a.showBodies ? a.bhY : 0;
     var gr = a.showBodies ? 270 : (W < 640 ? 155 : 220);
@@ -515,6 +699,33 @@
     }
   }
 
+  function spawnMoonFrost(x, y) {
+    moonEffects.push({ kind: 'ring', x: x, y: y, r: 3, life: 1.0 });
+    for (var i = 0; i < 6; i++) {
+      var ang = Math.random() * TAU;
+      var spd = 0.45 + Math.random() * 1.25;
+      moonEffects.push({
+        kind: 'star',
+        x: x, y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.35,
+        size: 1.8 + Math.random() * 1.8,
+        life: 1.0
+      });
+    }
+    for (var m = 0; m < 3; m++) {
+      moonEffects.push({
+        kind: 'mist',
+        x: x + (Math.random() - 0.5) * 10,
+        y: y + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -(0.25 + Math.random() * 0.35),
+        r: 2.8 + Math.random() * 2.2,
+        life: 0.85
+      });
+    }
+  }
+
   function drawBurnEffects() {
     for (var i = burnEffects.length - 1; i >= 0; i--) {
       var fx = burnEffects[i];
@@ -545,6 +756,50 @@
         fx.life -= 0.03;
         if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
         ctx.fillStyle = 'rgba(226, 232, 240, ' + (fx.life * 0.35).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.r, 0, TAU);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawMoonEffects() {
+    for (var i = moonEffects.length - 1; i >= 0; i--) {
+      var fx = moonEffects[i];
+      if (fx.kind === 'ring') {
+        fx.r += 0.95;
+        fx.life -= 0.055;
+        if (fx.life <= 0) { moonEffects.splice(i, 1); continue; }
+        ctx.strokeStyle = 'rgba(191, 219, 254, ' + (fx.life * 0.72).toFixed(2) + ')';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.r, 0, TAU);
+        ctx.stroke();
+      } else if (fx.kind === 'star') {
+        fx.x += fx.vx;
+        fx.y += fx.vy;
+        fx.vx *= 0.97;
+        fx.vy *= 0.97;
+        fx.life -= 0.035;
+        if (fx.life <= 0) { moonEffects.splice(i, 1); continue; }
+        var s = fx.size * fx.life;
+        ctx.strokeStyle = fx.life > 0.5
+          ? 'rgba(224, 242, 254, ' + fx.life.toFixed(2) + ')'
+          : 'rgba(147, 197, 253, ' + fx.life.toFixed(2) + ')';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(fx.x - s, fx.y);
+        ctx.lineTo(fx.x + s, fx.y);
+        ctx.moveTo(fx.x, fx.y - s);
+        ctx.lineTo(fx.x, fx.y + s);
+        ctx.stroke();
+      } else {
+        fx.x += fx.vx;
+        fx.y += fx.vy;
+        fx.r += 0.12;
+        fx.life -= 0.025;
+        if (fx.life <= 0) { moonEffects.splice(i, 1); continue; }
+        ctx.fillStyle = 'rgba(191, 219, 254, ' + (fx.life * 0.28).toFixed(2) + ')';
         ctx.beginPath();
         ctx.arc(fx.x, fx.y, fx.r, 0, TAU);
         ctx.fill();
@@ -587,6 +842,7 @@
     var sunState = drawCelestialArc(anchors, isLight);
     drawMiniGargantua(anchors, isLight);
     drawBurnEffects();
+    drawMoonEffects();
 
     if (isReadingPage && leftLimit < 36) {
       rafId = requestAnimationFrame(tick);
@@ -595,6 +851,8 @@
 
     var heatR = 140;
     var burnCore = 38;
+    var moonR = 165;
+    var moonCore = 38;
 
     ctx.save();
     if (isReadingPage) {
@@ -645,21 +903,58 @@
         p.y += p.vy;
       }
 
-      // 2. Top-Right Sun burns & vaporizes nearby snow during daytime
-      if (sunState.active && sunState.isDay) {
-        var dSun = Math.hypot(p.x - sunState.bx, p.y - sunState.by);
-        if (dSun < heatR) {
-          p.burn = 1 - (dSun / heatR);
-          if (dSun < burnCore) {
-            spawnSunBurn(p.x, p.y);
-            particles[i] = makeParticle(false, p.side);
-            continue;
+      // 2. Top-Right Sun (daytime) or Moon (nighttime) physics on ALL seasonal elements
+      if (sunState.active) {
+        var cdx = sunState.bx - p.x;
+        var cdy = sunState.by - p.y;
+        var dCel = Math.hypot(cdx, cdy);
+
+        if (sunState.isDay) {
+          p.moon *= 0.85;
+          if (dCel < heatR) {
+            p.burn = 1 - (dCel / heatR);
+            if (dCel < burnCore) {
+              spawnSunBurn(p.x, p.y);
+              particles[i] = makeParticle(false, p.side);
+              continue;
+            }
+          } else {
+            p.burn *= 0.85;
           }
         } else {
           p.burn *= 0.85;
+          if (dCel < moonR) {
+            p.moon = 1 - (dCel / moonR);
+            var mux = cdx / (dCel || 1);
+            var muy = cdy / (dCel || 1);
+            var mtx = -muy;
+            var mty = mux;
+            var mInward = 0.55 + p.moon * 1.6;
+            var mSwirl = 0.45 + p.moon * 0.9;
+            p.x += mux * mInward + mtx * mSwirl;
+            p.y += muy * mInward + mty * mSwirl;
+            if (p.moon > 0.5 && Math.random() < 0.08) {
+              moonEffects.push({
+                kind: 'star',
+                x: p.x, y: p.y,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: -0.35,
+                size: 1.8,
+                life: 0.7
+              });
+            }
+            if (dCel < moonCore) {
+              spawnMoonFrost(p.x, p.y);
+              particles[i] = makeParticle(false, p.side);
+              continue;
+            }
+          } else {
+            p.moon *= 0.85;
+          }
         }
       } else {
         p.burn = 0;
+        p.moon = 0;
       }
 
       var outY = activeSeason === 'summer' ? (p.y < -30) : (p.y > H + 30);
@@ -671,10 +966,10 @@
         particles[i] = makeParticle(false, p.side);
       }
 
-      if (activeSeason === 'winter') drawWinterSnowflake(p, isLight);
-      else if (activeSeason === 'spring') drawSpringSakura(p, isLight);
-      else if (activeSeason === 'summer') drawSummerFirefly(p, isLight);
-      else drawAutumnLeaf(p, isLight);
+      if (activeSeason === 'winter') drawWinterParticle(p, isLight);
+      else if (activeSeason === 'spring') drawSpringParticle(p, isLight);
+      else if (activeSeason === 'summer') drawSummerParticle(p, isLight);
+      else drawAutumnParticle(p, isLight);
     }
     ctx.restore();
     rafId = requestAnimationFrame(tick);
