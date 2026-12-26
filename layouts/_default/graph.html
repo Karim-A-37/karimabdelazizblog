@@ -327,6 +327,29 @@
   color: #52525b;
   pointer-events: none;
 }
+
+/* ── Tablet & Phone Responsive Graph ───────────────────────── */
+@media (max-width: 1024px) {
+  .obsidian-graph-wrapper {
+    height: clamp(380px, 58vh, 520px);
+    touch-action: none;
+  }
+}
+@media (max-width: 640px) {
+  .graph-page-wrap { padding: 0 0.5rem 2rem; }
+  .graph-header { gap: 0.65rem; }
+  .graph-toolbar { width: 100%; flex-wrap: wrap; justify-content: space-between; }
+  .graph-search { flex: 1 1 150px; }
+  #graph-search { width: 100%; }
+  .obsidian-graph-wrapper {
+    height: clamp(320px, 56vh, 430px);
+    border-radius: 10px;
+    touch-action: none;
+  }
+  .graph-hint { display: none; }
+  .graph-legend { gap: 0.5rem; font-size: 0.64rem; left: 0.5rem; bottom: 0.5rem; padding: 0.3rem 0.55rem; }
+  .legend-item { font-size: 0.64rem; }
+}
 </style>
 
 <script>
@@ -531,10 +554,13 @@
   });
 
   // Viewport Transform (Zoom / Pan)
+  function defaultScale(w) {
+    return w < 640 ? 0.62 : (w < 1024 ? 0.78 : 0.95);
+  }
   var view = {
     x: 0,
     y: 0,
-    scale: 0.95
+    scale: defaultScale(width)
   };
 
   function resize() {
@@ -543,7 +569,7 @@
     height = container.clientHeight;
     canvas.width = width * dpr;
     canvas.height = height * dpr;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -894,9 +920,87 @@
 
   function updateTooltip(sx, sy) {
     var rect = container.getBoundingClientRect();
-    tooltip.style.left = (sx - rect.left) + 'px';
-    tooltip.style.top = (sy - rect.top) + 'px';
+    var lx = Math.max(90, Math.min(rect.width - 90, sx - rect.left));
+    var ly = Math.max(70, Math.min(rect.height - 20, sy - rect.top));
+    tooltip.style.left = lx + 'px';
+    tooltip.style.top = ly + 'px';
   }
+
+  // Touch support: 1-finger drag/pan/tap + 2-finger pinch zoom
+  var pinchDist = 0;
+  canvas.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 1) {
+      var t = e.touches[0];
+      clickStart.x = t.clientX;
+      clickStart.y = t.clientY;
+      var target = findNodeAt(t.clientX, t.clientY);
+      if (target) {
+        draggedNode = target;
+        hoveredNode = target;
+        simAlpha = Math.max(simAlpha, 0.35);
+      } else {
+        isPanning = true;
+        panStart.x = t.clientX - view.x;
+        panStart.y = t.clientY - view.y;
+      }
+    } else if (e.touches.length === 2) {
+      isPanning = false;
+      draggedNode = null;
+      pinchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+    if (e.touches.length === 1) {
+      var t = e.touches[0];
+      if (draggedNode) {
+        var pt = screenToWorld(t.clientX, t.clientY);
+        draggedNode.x = pt.x;
+        draggedNode.y = pt.y;
+        draggedNode.vx = 0;
+        draggedNode.vy = 0;
+        simAlpha = Math.max(simAlpha, 0.35);
+      } else if (isPanning) {
+        view.x = t.clientX - panStart.x;
+        view.y = t.clientY - panStart.y;
+      }
+    } else if (e.touches.length === 2 && pinchDist > 0) {
+      var newDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      var factor = newDist / pinchDist;
+      pinchDist = newDist;
+      var newScale = Math.max(0.3, Math.min(3.5, view.scale * factor));
+      var rect = canvas.getBoundingClientRect();
+      var midX = ((e.touches[0].clientX + e.touches[1].clientX) * 0.5) - rect.left;
+      var midY = ((e.touches[0].clientY + e.touches[1].clientY) * 0.5) - rect.top;
+      view.x = midX - (midX - view.x) * (newScale / view.scale);
+      view.y = midY - (midY - view.y) * (newScale / view.scale);
+      view.scale = newScale;
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', function (e) {
+    if (e.changedTouches.length === 1 && e.touches.length === 0) {
+      var t = e.changedTouches[0];
+      var dx = Math.abs(t.clientX - clickStart.x);
+      var dy = Math.abs(t.clientY - clickStart.y);
+      if (dx <= 6 && dy <= 6) {
+        var target = findNodeAt(t.clientX, t.clientY);
+        if (target && target.url) window.location.href = target.url;
+      }
+    }
+    if (draggedNode) simAlpha = 0.45;
+    draggedNode = null;
+    isPanning = false;
+    hoveredNode = null;
+    pinchDist = 0;
+  });
 
   // Search input
   searchInput.addEventListener('input', function (e) {
@@ -912,7 +1016,7 @@
     view.scale = Math.max(0.3, view.scale * 0.8);
   });
   document.getElementById('graph-btn-reset').addEventListener('click', function () {
-    view.scale = 0.95;
+    view.scale = defaultScale(width);
     view.x = (width * (1 - view.scale)) / 2;
     view.y = (height * (1 - view.scale)) / 2;
     nodes.forEach(function (n) {

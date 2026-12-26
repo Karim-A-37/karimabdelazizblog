@@ -131,6 +131,12 @@
   width: 100%;
   height: 100%;
   display: block;
+  touch-action: none;
+}
+@media (max-width: 1279px) {
+  .toc-graph-square-box {
+    max-width: min(260px, 100%);
+  }
 }
 
 .toc-graph-hint {
@@ -190,12 +196,20 @@
 
     var ctx = canvas.getContext('2d');
 
-    // Toggle Collapse
-    var isCollapsed = false;
+    // Toggle Collapse (start collapsed on phones so article text is immediately visible)
+    var isCollapsed = window.innerWidth < 768;
+    if (isCollapsed) {
+      bodyEl.style.display = 'none';
+      toggleBtn.textContent = '▸';
+    }
     toggleBtn.addEventListener('click', function () {
       isCollapsed = !isCollapsed;
       bodyEl.style.display = isCollapsed ? 'none' : 'block';
       toggleBtn.textContent = isCollapsed ? '▸' : '▾';
+      if (!isCollapsed) {
+        resizeCanvas();
+        simAlpha = 0.5;
+      }
     });
 
     // 1. Extract Headings from Table of Contents Links (or fallback to DOM headings)
@@ -575,7 +589,7 @@
       draggedNode = null;
     });
 
-    // Click on Header Square: Jump directly to that section in the note!
+    // Click & Touch on Header Square: Jump directly to that section in the note!
     canvas.addEventListener('click', function (e) {
       var dx = Math.abs(e.clientX - clickStart.x);
       var dy = Math.abs(e.clientY - clickStart.y);
@@ -584,6 +598,27 @@
       var target = findNode(e.clientX, e.clientY);
       if (target && target.shape === 'square' && target.targetEl) {
         target.targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    canvas.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 1) {
+        clickStart.x = e.touches[0].clientX;
+        clickStart.y = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', function (e) {
+      if (e.changedTouches.length === 1) {
+        var t = e.changedTouches[0];
+        var dx = Math.abs(t.clientX - clickStart.x);
+        var dy = Math.abs(t.clientY - clickStart.y);
+        if (dx <= 6 && dy <= 6) {
+          var target = findNode(t.clientX, t.clientY);
+          if (target && target.shape === 'square' && target.targetEl) {
+            target.targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
       }
     });
 
