@@ -267,7 +267,7 @@ CGPA **3.83 / 4.0 (Excellent with Honors)** · Courses: Network Security · Info
 ## 📄 Curriculum Vitae (1-Page ATS)
 
 <div style="margin:1rem 0 0.5rem">
-<a href="/files/karim-cv.pdf?v=3" target="_blank"
+<a href="/files/karim-cv.pdf?v=4" target="_blank"
    style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1.1rem;border-radius:8px;border:1.5px solid #22c55e;color:#22c55e;text-decoration:none;font-weight:600;font-size:0.9rem;transition:background 0.2s,color 0.2s"
    onmouseover="this.style.background='#22c55e';this.style.color='#06120a'"
    onmouseout="this.style.background='';this.style.color='#22c55e'">
@@ -276,12 +276,12 @@ CGPA **3.83 / 4.0 (Excellent with Honors)** · Courses: Network Security · Info
 </div>
 
 <div class="cv-iframe-container" style="width:100%;height:880px;border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative">
-  <iframe src="/files/karim-cv.pdf?v=3" style="width:100%;height:100%;border:none" title="Karim Abdelaziz 1-Page ATS CV"></iframe>
+  <iframe src="/files/karim-cv.pdf?v=4" style="width:100%;height:100%;border:none" title="Karim Abdelaziz 1-Page ATS CV"></iframe>
   <noscript>
-    <p style="text-align:center;padding:2rem">Your browser cannot display PDFs inline. <a href="/files/karim-cv.pdf?v=3">Click here to download</a>.</p>
+    <p style="text-align:center;padding:2rem">Your browser cannot display PDFs inline. <a href="/files/karim-cv.pdf?v=4">Click here to download</a>.</p>
   </noscript>
 </div>
 
 <p style="font-size:0.8rem;color:var(--secondary);margin-top:0.5rem;text-align:center">
-  📱 On mobile or PDF not loading? <a href="/files/karim-cv.pdf?v=3" target="_blank" style="color:#22c55e">Download directly →</a>
+  📱 On mobile or PDF not loading? <a href="/files/karim-cv.pdf?v=4" target="_blank" style="color:#22c55e">Download directly →</a>
 </p>

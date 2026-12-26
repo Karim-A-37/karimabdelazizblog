@@ -22,11 +22,10 @@
 ]
 </script>
 
-<!-- ── LEFT SIDEBAR: Interactive Calendar + Blog Overview ── -->
+<!-- ── LEFT SIDEBAR: Interactive Calendar + Knowledge Base ── -->
 <aside class="side-widgets side-widgets--left{{ if $isArticle }} side-widgets--article-left{{ end }}" aria-label="Blog Calendar and Quick Navigation">
   <div class="widget-card cal-widget">
     <div class="widget-card__header">
-      <span class="widget-dot"></span>
       <span>Publish Calendar</span>
     </div>
     <div class="cal-nav">
@@ -38,12 +37,11 @@
       <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
     </div>
     <div class="cal-grid" id="cal-grid"></div>
-    <div class="cal-detail" id="cal-detail">Click a highlighted day to view posts</div>
+    <div class="cal-detail" id="cal-detail">Select a highlighted day</div>
   </div>
 
   <div class="widget-card stats-widget">
     <div class="widget-card__header">
-      <span class="widget-dot"></span>
       <span>Knowledge Base</span>
     </div>
     <div class="stats-grid">
@@ -53,34 +51,42 @@
       <a href="/tags/" class="stat-box"><span class="stat-num">{{ $tagsCount }}</span><span class="stat-lbl">{{ if eq $tagsCount 1 }}Tag{{ else }}Tags{{ end }}</span></a>
     </div>
     <div class="widget-links">
-      <a href="/projects/wazuh/research-paper/">📄 Research Paper</a>
-      <a href="/graph/">🕸️ Knowledge Graph</a>
-      <a href="/certs/">🏅 Certifications</a>
-      <a href="/files/karim-cv.pdf?v=3" target="_blank">📎 1-Page ATS CV</a>
+      <a href="/projects/wazuh/research-paper/">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Research Paper</span>
+      </a>
+      <a href="/graph/">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><line x1="8" y1="7.5" x2="11" y2="15.8"/><line x1="16" y1="7.5" x2="13" y2="15.8"/><line x1="8.5" y1="6" x2="15.5" y2="6"/></svg>
+        <span>Knowledge Graph</span>
+      </a>
+      <a href="/certs/">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>Certifications</span>
+      </a>
+      <a href="/files/karim-cv.pdf?v=4" target="_blank">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>ATS Resume (PDF)</span>
+      </a>
     </div>
   </div>
 </aside>
 
 <!-- ── RIGHT SIDEBAR: Shown only on non-article pages (articles keep TOC + TOC Graph on the right) ── -->
 {{- if not $isArticle -}}
-<aside class="side-widgets side-widgets--right" aria-label="Profile and Topics">
-  <div class="widget-card profile-widget">
+<aside class="side-widgets side-widgets--right" aria-label="Featured Research and Topics">
+  <div class="widget-card featured-widget">
     <div class="widget-card__header">
-      <span class="widget-dot"></span>
-      <span>Profile Status</span>
+      <span>Featured Research</span>
     </div>
-    <div class="profile-widget__name">Karim Abdelaziz</div>
-    <div class="profile-widget__role">B.Sc. Cybersecurity · CGPA 3.83 (Honors)</div>
-    <div class="profile-widget__badge">● Open to Opportunities</div>
-    <div class="profile-widget__cta">
-      <a href="/about/" class="widget-btn">About Me</a>
-      <a href="/files/karim-cv.pdf?v=3" target="_blank" class="widget-btn widget-btn--primary">ATS CV</a>
-    </div>
+    <a href="/projects/wazuh/research-paper/" class="featured-paper-link">
+      <span class="featured-paper-link__tag">PREPRINT · SETCHAIN</span>
+      <span class="featured-paper-link__title">SIEM/XDR, 5-Layer AI &amp; Blockchain Threat Detection</span>
+      <span class="featured-paper-link__cta">Read Paper →</span>
+    </a>
   </div>
 
   <div class="widget-card topics-widget">
     <div class="widget-card__header">
-      <span class="widget-dot"></span>
       <span>Series &amp; Topics</span>
     </div>
     <div class="series-pills">

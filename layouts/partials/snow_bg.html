@@ -1,9 +1,9 @@
-{{- /* Subtle Drifting Green Sakura Petals Background (Side-only when reading an article) */ -}}
-<canvas id="sakura-bg" aria-hidden="true"></canvas>
+{{- /* 6-Pointed Hexagonal Snowflakes Background (White on Dark Theme, Black on Light Theme; Side-Only While Reading) */ -}}
+<canvas id="snow-bg" aria-hidden="true"></canvas>
 
 <script>
 (function () {
-  var canvas = document.getElementById('sakura-bg');
+  var canvas = document.getElementById('snow-bg');
   if (!canvas) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     canvas.style.display = 'none';
@@ -12,25 +12,12 @@
 
   var ctx = canvas.getContext('2d');
   var W = 0, H = 0;
-  var petals = [];
-  var count = window.innerWidth < 768 ? 9 : 16;
+  var flakes = [];
+  var count = window.innerWidth < 768 ? 10 : 18;
   var rafId = null;
 
   var isReadingPage = false;
   var leftLimit = 0, rightStart = 0;
-
-  var darkColors = [
-    'rgba(34, 197, 94, 0.28)',
-    'rgba(74, 222, 128, 0.22)',
-    'rgba(16, 185, 129, 0.24)',
-    'rgba(134, 239, 172, 0.18)'
-  ];
-  var lightColors = [
-    'rgba(22, 163, 74, 0.22)',
-    'rgba(16, 185, 129, 0.19)',
-    'rgba(34, 197, 94, 0.20)',
-    'rgba(21, 128, 61, 0.16)'
-  ];
 
   function updateGutters() {
     isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
@@ -60,7 +47,7 @@
     updateGutters();
   }
 
-  function makePetal(randomY, forcedSide) {
+  function makeFlake(randomY, forcedSide) {
     var side = forcedSide || (Math.random() < 0.5 ? 'left' : 'right');
     var x;
     if (isReadingPage && leftLimit >= 36) {
@@ -74,48 +61,59 @@
       side: side,
       x: x,
       y: randomY ? Math.random() * H : -25 - Math.random() * 60,
-      size: 6 + Math.random() * 6,
-      vx: -0.35 + Math.random() * 0.75,
-      vy: 0.45 + Math.random() * 0.65,
+      size: 5 + Math.random() * 6,
+      vx: -0.25 + Math.random() * 0.5,
+      vy: 0.35 + Math.random() * 0.55,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.022,
-      swayFreq: 0.008 + Math.random() * 0.012,
-      swayAmp: 0.35 + Math.random() * 0.55,
+      spin: (Math.random() - 0.5) * 0.012,
+      swayFreq: 0.006 + Math.random() * 0.01,
+      swayAmp: 0.25 + Math.random() * 0.4,
       phase: Math.random() * Math.PI * 2,
-      colorIdx: Math.floor(Math.random() * 4),
-      flip: Math.random() * Math.PI
+      alpha: 0.20 + Math.random() * 0.22
     };
   }
 
-  function drawSakuraPetal(p, color) {
-    var s = p.size;
-    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+  function drawHexSnowflake(f, rgb) {
+    var r = f.size;
     ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.angle);
-    ctx.scale(1, scaleY);
-    ctx.fillStyle = color;
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.angle);
+    ctx.strokeStyle = 'rgba(' + rgb + ', ' + f.alpha.toFixed(2) + ')';
+    ctx.lineWidth = Math.max(0.9, r * 0.12);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, s * 0.6);
-    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
-    ctx.lineTo(0, -s * 0.38);
-    ctx.lineTo(s * 0.16, -s * 0.62);
-    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
-    ctx.closePath();
-    ctx.fill();
+
+    // 6-fold symmetrical crystalline branches
+    for (var i = 0; i < 6; i++) {
+      var a = (Math.PI / 3) * i;
+      var cos = Math.cos(a), sin = Math.sin(a);
+      var ex = cos * r, ey = sin * r;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(ex, ey);
+
+      // Crystal V-barbs at 55% along each arm
+      var bx = cos * r * 0.55, by = sin * r * 0.55;
+      var bLen = r * 0.34;
+      var a1 = a + Math.PI * 0.28, a2 = a - Math.PI * 0.28;
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a1) * bLen, by + Math.sin(a1) * bLen);
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a2) * bLen, by + Math.sin(a2) * bLen);
+    }
+    ctx.stroke();
     ctx.restore();
   }
 
-  function initPetals() {
+  function initFlakes() {
     updateGutters();
-    petals = [];
-    for (var i = 0; i < count; i++) petals.push(makePetal(true, i % 2 === 0 ? 'left' : 'right'));
+    flakes = [];
+    for (var i = 0; i < count; i++) flakes.push(makeFlake(true, i % 2 === 0 ? 'left' : 'right'));
   }
 
   resize();
-  initPetals();
+  initFlakes();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPetals);
+    document.addEventListener('DOMContentLoaded', initFlakes);
   }
   window.addEventListener('resize', resize);
 
@@ -133,7 +131,7 @@
     }
 
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    var palette = isLight ? lightColors : darkColors;
+    var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
 
     ctx.save();
     if (isReadingPage) {
@@ -143,22 +141,21 @@
       ctx.clip();
     }
 
-    for (var i = 0; i < petals.length; i++) {
-      var p = petals[i];
-      p.phase += p.swayFreq;
-      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
-      p.y += p.vy;
-      p.angle += p.spin;
-      p.flip += 0.015;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.phase += f.swayFreq;
+      f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
+      f.y += f.vy;
+      f.angle += f.spin;
 
       var outOfSide = isReadingPage && (
-        (p.side === 'left' && p.x > leftLimit) ||
-        (p.side === 'right' && p.x < rightStart)
+        (f.side === 'left' && f.x > leftLimit) ||
+        (f.side === 'right' && f.x < rightStart)
       );
-      if (p.y > H + 30 || p.x < -80 || p.x > W + 80 || outOfSide) {
-        petals[i] = makePetal(false, p.side);
+      if (f.y > H + 30 || f.x < -80 || f.x > W + 80 || outOfSide) {
+        flakes[i] = makeFlake(false, f.side);
       }
-      drawSakuraPetal(p, palette[p.colorIdx]);
+      drawHexSnowflake(f, rgb);
     }
     ctx.restore();
     rafId = requestAnimationFrame(tick);
