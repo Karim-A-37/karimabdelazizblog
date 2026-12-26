@@ -516,7 +516,7 @@ code, pre, .graph-meta, .toc-graph-count {
   z-index: 0;
 }
 
-/* ── Auto-Typing Terminal Intro Overlay ─────────────────────── */
+/* ── Auto-Typing Terminal Intro + Black Hole Portal ────────── */
 #intro-slash-overlay {
   display: none;
   position: fixed;
@@ -526,8 +526,6 @@ code, pre, .graph-meta, .toc-graph-count {
   justify-content: center;
   padding: 1.25rem;
   background: #090b0f;
-  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
 }
 [data-theme="light"] #intro-slash-overlay {
   background: #f3f6f4;
@@ -535,12 +533,22 @@ code, pre, .graph-meta, .toc-graph-count {
 html.intro-pending #intro-slash-overlay {
   display: flex;
 }
-#intro-slash-overlay.is-exiting {
-  opacity: 0;
+#intro-slash-overlay.is-blackhole {
+  background: transparent !important;
   pointer-events: none;
+}
+#intro-bh-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .intro-term {
+  position: relative;
+  z-index: 2;
   width: 100%;
   max-width: 650px;
   border-radius: 12px;
@@ -548,12 +556,24 @@ html.intro-pending #intro-slash-overlay {
   background: #11151c;
   border: 1px solid rgba(34, 197, 94, 0.3);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 28px rgba(34, 197, 94, 0.12);
-  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
 }
-#intro-slash-overlay.is-exiting .intro-term {
-  opacity: 0;
-  transform: translateY(-16px) scale(0.965);
+.intro-term.is-sucked {
+  animation: term-blackhole-suck 0.72s cubic-bezier(0.55, 0.05, 0.78, 0.16) forwards;
+}
+@keyframes term-blackhole-suck {
+  0%   { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0px); }
+  45%  { transform: scale(0.52) rotate(28deg); opacity: 0.92; filter: blur(0.5px); }
+  80%  { transform: scale(0.12) rotate(110deg); opacity: 0.55; filter: blur(3px); }
+  100% { transform: scale(0) rotate(180deg); opacity: 0; filter: blur(7px); }
+}
+html.bh-reveal .main {
+  animation: bh-blog-emerge 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes bh-blog-emerge {
+  0%   { transform: scale(0.96); }
+  100% { transform: scale(1); }
 }
 [data-theme="light"] .intro-term {
   background: #ffffff;
