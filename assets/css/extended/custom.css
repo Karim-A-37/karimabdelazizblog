@@ -557,16 +557,16 @@ html.intro-pending #intro-slash-overlay {
   border: 1px solid rgba(34, 197, 94, 0.3);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 28px rgba(34, 197, 94, 0.12);
   transform-origin: center center;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 .intro-term.is-sucked {
-  animation: term-blackhole-suck 0.72s cubic-bezier(0.55, 0.05, 0.78, 0.16) forwards;
+  animation: term-blackhole-suck 0.82s cubic-bezier(0.55, 0.05, 0.78, 0.16) forwards;
 }
 @keyframes term-blackhole-suck {
-  0%   { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0px); }
-  45%  { transform: scale(0.52) rotate(28deg); opacity: 0.92; filter: blur(0.5px); }
-  80%  { transform: scale(0.12) rotate(110deg); opacity: 0.55; filter: blur(3px); }
-  100% { transform: scale(0) rotate(180deg); opacity: 0; filter: blur(7px); }
+  0%   { transform: scale(1) rotate(0deg); opacity: 1; }
+  45%  { transform: scale(0.52) rotate(28deg); opacity: 0.92; }
+  80%  { transform: scale(0.12) rotate(110deg); opacity: 0.55; }
+  100% { transform: scale(0) rotate(180deg); opacity: 0; }
 }
 html.bh-reveal .main {
   animation: bh-blog-emerge 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;

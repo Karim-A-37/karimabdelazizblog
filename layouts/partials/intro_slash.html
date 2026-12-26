@@ -1,4 +1,4 @@
-{{- /* Auto-Typing Cybersecurity Terminal Intro -> Black Hole Singularity Portal Transition */ -}}
+{{- /* Auto-Typing Cybersecurity Terminal Intro -> 60fps Gargantua Black & Emerald-Green Simulator */ -}}
 <div id="intro-slash-overlay" aria-hidden="true">
   <canvas id="intro-bh-canvas"></canvas>
   <div class="intro-term" id="intro-term-card" role="dialog" aria-label="Terminal Intro">
@@ -22,22 +22,34 @@
   var bodyEl = document.getElementById('intro-term-body');
   var skipBtn = document.getElementById('intro-skip-btn');
   var bhCanvas = document.getElementById('intro-bh-canvas');
-  if (!overlay || !bodyEl || !termCard || !bhCanvas) return;
+  if (!overlay || !bodyEl || !termCard || !bhCanvas) {
+    document.documentElement.classList.remove('intro-pending', 'bh-reveal');
+    if (overlay) overlay.style.display = 'none';
+    return;
+  }
 
   var timers = [];
+  var watchdogId = null;
   var collapsing = false;
   var dismissed = false;
   var rafId = null;
 
   function clearTimers() {
     while (timers.length) clearTimeout(timers.pop());
+    if (watchdogId) {
+      clearTimeout(watchdogId);
+      watchdogId = null;
+    }
   }
 
   function immediateDismiss() {
     dismissed = true;
     collapsing = false;
     clearTimers();
-    if (rafId) cancelAnimationFrame(rafId);
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
     document.documentElement.classList.remove('intro-pending', 'bh-reveal');
     overlay.classList.remove('is-blackhole');
@@ -45,136 +57,206 @@
     overlay.style.display = 'none';
   }
 
-  function startBlackHoleTransition() {
-    if (dismissed) return;
-    if (collapsing) {
+  // Guard against bfcache / tab-restore black screen
+  window.addEventListener('pageshow', function (e) {
+    try {
+      if (e.persisted || sessionStorage.getItem('karim_intro_done') === '1') {
+        if (!collapsing) immediateDismiss();
+      }
+    } catch (err) {
       immediateDismiss();
-      return;
     }
-    collapsing = true;
-    clearTimers();
-    try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+  });
 
-    var ctx = bhCanvas.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = window.innerWidth;
-    var H = window.innerHeight;
-    bhCanvas.width = W * dpr;
-    bhCanvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function buildGargantuaSprite(horizonR) {
+    var size = Math.ceil(horizonR * 8);
+    var sp = document.createElement('canvas');
+    sp.width = size;
+    sp.height = size;
+    var sctx = sp.getContext('2d');
+    var c = size * 0.5;
 
-    var cx = W * 0.5;
-    var cy = H * 0.5;
-    var maxRadius = Math.hypot(W, H) * 0.62;
-    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    var backdropColor = isLight ? '#f3f6f4' : '#090b0f';
-    var coreColor = isLight ? '#0f172a' : '#020406';
+    // Outer volumetric emerald nebula glow
+    var outer = sctx.createRadialGradient(c, c, horizonR * 0.9, c, c, horizonR * 3.8);
+    outer.addColorStop(0, 'rgba(167, 243, 208, 0.55)');
+    outer.addColorStop(0.22, 'rgba(34, 197, 94, 0.34)');
+    outer.addColorStop(0.55, 'rgba(16, 185, 129, 0.11)');
+    outer.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    sctx.fillStyle = outer;
+    sctx.beginPath();
+    sctx.arc(c, c, horizonR * 3.8, 0, Math.PI * 2);
+    sctx.fill();
 
-    // Paint exact backdrop on frame 0 before making CSS backdrop transparent (prevents 1-frame flash)
-    ctx.fillStyle = backdropColor;
-    ctx.fillRect(0, 0, W, H);
-    overlay.classList.add('is-blackhole');
-    termCard.classList.add('is-sucked');
-    document.documentElement.classList.add('bh-reveal');
-
-    // Accretion particles spiraling into the singularity
-    var swirl = [];
-    for (var i = 0; i < 65; i++) {
-      swirl.push({
-        angle: Math.random() * Math.PI * 2,
-        radius: 60 + Math.random() * (Math.min(W, H) * 0.36),
-        speed: 0.045 + Math.random() * 0.06,
-        size: 1.2 + Math.random() * 2.2,
-        alpha: 0.35 + Math.random() * 0.65
-      });
+    // Gravitationally lensed upper & lower arches (Gargantua signature)
+    sctx.save();
+    sctx.translate(c, c);
+    for (var k = 0; k < 4; k++) {
+      var lw = (4 - k) * (horizonR * 0.11);
+      var alpha = 0.14 + k * 0.12;
+      sctx.strokeStyle = k === 3 ? 'rgba(209, 250, 229, 0.72)' : 'rgba(34, 197, 94, ' + alpha + ')';
+      sctx.lineWidth = lw;
+      // Upper lensed arch
+      sctx.beginPath();
+      sctx.ellipse(0, -horizonR * 0.14, horizonR * 1.48, horizonR * 1.24, 0, Math.PI * 1.04, Math.PI * 1.96);
+      sctx.stroke();
+      // Lower lensed arch
+      sctx.beginPath();
+      sctx.ellipse(0, horizonR * 0.14, horizonR * 1.42, horizonR * 1.16, 0, Math.PI * 0.06, Math.PI * 0.94);
+      sctx.stroke();
     }
+    sctx.restore();
+    return sp;
+  }
 
-    var start = performance.now();
-    var collapseMs = 720;
-    var totalMs = 1520;
-
-    function easeInOutQuart(t) {
-      return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
-    }
-
-    function frame(now) {
+  function startBlackHoleTransition() {
+    try {
       if (dismissed) return;
-      var elapsed = now - start;
+      if (collapsing) {
+        immediateDismiss();
+        return;
+      }
+      collapsing = true;
+      clearTimers();
+      watchdogId = setTimeout(immediateDismiss, 3200);
+      try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
 
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.clearRect(0, 0, W, H);
+      var ctx = bhCanvas.getContext('2d');
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var W = window.innerWidth;
+      var H = window.innerHeight;
+      bhCanvas.width = W * dpr;
+      bhCanvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var cx = W * 0.5;
+      var cy = H * 0.5;
+      var horizonR = Math.max(46, Math.min(82, Math.min(W, H) * 0.11));
+      var rInner = horizonR * 1.18;
+      var rSpan = horizonR * 2.85;
+      var maxRadius = Math.hypot(W, H) * 0.62;
+      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      var backdropColor = isLight ? '#f3f6f4' : '#060908';
+      var tilt = -0.21; // -12 deg Gargantua tilt
+
+      var sprite = buildGargantuaSprite(horizonR);
+
+      // Keplerian accretion gas particles (550 particles, zero shadowBlur)
+      var gasParticles = [];
+      for (var i = 0; i < 550; i++) {
+        var r = rInner + Math.pow(Math.random(), 2) * rSpan;
+        var norm = (r - rInner) / rSpan;
+        var hue = Math.round(152 - norm * 16);
+        var light = Math.round(90 - norm * 52);
+        gasParticles.push({
+          r: r,
+          a: Math.random() * Math.PI * 2,
+          color: 'hsl(' + hue + ' 96% ' + light + '%)'
+        });
+      }
+
+      // Paint exact backdrop on frame 0 before making CSS backdrop transparent
       ctx.fillStyle = backdropColor;
       ctx.fillRect(0, 0, W, H);
+      overlay.classList.add('is-blackhole');
+      termCard.classList.add('is-sucked');
+      document.documentElement.classList.add('bh-reveal');
 
-      if (elapsed < collapseMs) {
-        // Phase A: Gravitational collapse into singularity
-        var p = elapsed / collapseMs;
-        var coreR = 4 + 22 * Math.pow(p, 0.7);
+      var start = performance.now();
+      var collapseMs = 900;
+      var totalMs = 1680;
 
-        // Swirling accretion particles pulled inward
-        for (var i = 0; i < swirl.length; i++) {
-          var s = swirl[i];
-          s.angle += s.speed * (1 + p * 2.4);
-          s.radius *= (0.975 - p * 0.025);
-          if (s.radius < coreR) s.radius = 80 + Math.random() * 140;
-          var px = cx + Math.cos(s.angle) * s.radius;
-          var py = cy + Math.sin(s.angle) * s.radius;
-          ctx.fillStyle = i % 3 === 0 ? 'rgba(134, 239, 172, ' + (s.alpha * p) + ')' : 'rgba(34, 197, 94, ' + (s.alpha * p) + ')';
-          ctx.beginPath();
-          ctx.arc(px, py, s.size, 0, Math.PI * 2);
-          ctx.fill();
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function drawGas(front, scale) {
+        for (var i = 0; i < gasParticles.length; i++) {
+          var p = gasParticles[i];
+          var s = Math.sin(p.a);
+          if ((s > 0) !== front) continue;
+          var rx = Math.cos(p.a) * p.r * scale;
+          var ry = s * p.r * 0.23 * scale;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(rx - 1.5, ry - 1, 3, 2);
+        }
+      }
+
+      function frame(now) {
+        if (dismissed) return;
+        var elapsed = now - start;
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = backdropColor;
+        ctx.fillRect(0, 0, W, H);
+
+        // Advance Keplerian orbital velocity
+        for (var i = 0; i < gasParticles.length; i++) {
+          var gp = gasParticles[i];
+          gp.a += 18 / Math.pow(gp.r, 1.5);
         }
 
-        // Photon ring + singularity core
-        var ringGrad = ctx.createRadialGradient(cx, cy, coreR * 0.7, cx, cy, coreR + 28 * p);
-        ringGrad.addColorStop(0, 'rgba(34, 197, 94, 0.85)');
-        ringGrad.addColorStop(0.5, 'rgba(74, 222, 128, 0.35)');
-        ringGrad.addColorStop(1, 'rgba(34, 197, 94, 0)');
-        ctx.fillStyle = ringGrad;
-        ctx.beginPath();
-        ctx.arc(cx, cy, coreR + 28 * p, 0, Math.PI * 2);
-        ctx.fill();
+        if (elapsed < collapseMs) {
+          var p = elapsed / collapseMs;
+          var bhScale = 0.35 + 0.65 * Math.min(1, p * 1.35);
+          var curR = horizonR * bhScale;
 
-        ctx.fillStyle = coreColor;
-        ctx.beginPath();
-        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Phase B: Event-horizon portal expands to unveil the live blog
-        var rp = Math.min(1, (elapsed - collapseMs) / (totalMs - collapseMs));
-        var portalR = maxRadius * easeInOutQuart(rp);
-
-        // Cut circular portal out of the backdrop to reveal real blog underneath
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.beginPath();
-        ctx.arc(cx, cy, portalR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Glowing emerald gravitational-lensing rim around the expanding portal
-        ctx.globalCompositeOperation = 'source-over';
-        var rimAlpha = Math.max(0, 1 - rp * 1.15);
-        if (rimAlpha > 0.01) {
           ctx.save();
-          ctx.globalAlpha = rimAlpha;
-          ctx.strokeStyle = '#22c55e';
-          ctx.lineWidth = Math.max(1.5, 6 * (1 - rp));
-          ctx.shadowColor = '#22c55e';
-          ctx.shadowBlur = 18;
+          ctx.translate(cx, cy);
+          ctx.rotate(tilt);
+
+          // 1. Pre-baked outer glow + lensed arches
+          var spSize = sprite.width * bhScale;
+          ctx.drawImage(sprite, -spSize * 0.5, -spSize * 0.5, spSize, spSize);
+
+          // 2. Back accretion disk
+          drawGas(false, bhScale);
+
+          // 3. Pure black event horizon sphere + crisp photon ring
+          ctx.fillStyle = '#000000';
+          ctx.strokeStyle = '#d1fae5';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, curR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 4. Front accretion disk blazing across the event horizon
+          drawGas(true, bhScale);
+
+          ctx.restore();
+        } else {
+          // Phase B: Event horizon portal expands cleanly to unveil the live blog
+          var rp = Math.min(1, (elapsed - collapseMs) / (totalMs - collapseMs));
+          var portalR = horizonR + (maxRadius - horizonR) * easeInOutCubic(rp);
+
+          ctx.globalCompositeOperation = 'destination-out';
           ctx.beginPath();
           ctx.arc(cx, cy, portalR, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+          ctx.fill();
+
+          ctx.globalCompositeOperation = 'source-over';
+          var rimAlpha = Math.max(0, 1 - rp * 1.15);
+          if (rimAlpha > 0.01) {
+            ctx.strokeStyle = 'rgba(74, 222, 128, ' + rimAlpha.toFixed(2) + ')';
+            ctx.lineWidth = Math.max(1.5, 5 * (1 - rp));
+            ctx.beginPath();
+            ctx.arc(cx, cy, portalR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        if (elapsed < totalMs) {
+          rafId = requestAnimationFrame(frame);
+        } else {
+          immediateDismiss();
         }
       }
 
-      if (elapsed < totalMs) {
-        rafId = requestAnimationFrame(frame);
-      } else {
-        immediateDismiss();
-      }
+      rafId = requestAnimationFrame(frame);
+    } catch (err) {
+      immediateDismiss();
     }
-
-    rafId = requestAnimationFrame(frame);
   }
 
   function onKey(e) {
@@ -185,91 +267,97 @@
   }
 
   function runTerminalIntro(forceReplay) {
-    if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
-      overlay.style.display = 'none';
-      return;
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      immediateDismiss();
-      return;
-    }
-
-    clearTimers();
-    if (rafId) cancelAnimationFrame(rafId);
-    collapsing = false;
-    dismissed = false;
-    document.documentElement.classList.add('intro-pending');
-    document.documentElement.classList.remove('bh-reveal');
-    overlay.classList.remove('is-blackhole');
-    termCard.classList.remove('is-sucked');
-    overlay.style.display = 'flex';
-    bodyEl.innerHTML = '';
-
-    var cursor = document.createElement('span');
-    cursor.className = 'intro-term__cursor';
-    cursor.textContent = '█';
-
-    function addPromptLine(cb, cmd) {
-      var line = document.createElement('div');
-      line.className = 'intro-term__line';
-      var prompt = document.createElement('span');
-      prompt.className = 'intro-term__prompt';
-      prompt.textContent = 'karim@sec-ops:~$ ';
-      var typed = document.createElement('span');
-      typed.className = 'intro-term__cmd';
-      line.appendChild(prompt);
-      line.appendChild(typed);
-      line.appendChild(cursor);
-      bodyEl.appendChild(line);
-
-      var idx = 0;
-      function typeChar() {
-        if (collapsing || dismissed) return;
-        if (idx < cmd.length) {
-          typed.textContent += cmd.charAt(idx++);
-          timers.push(setTimeout(typeChar, 24 + Math.random() * 18));
-        } else {
-          timers.push(setTimeout(cb, 130));
-        }
+    try {
+      if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
+        overlay.style.display = 'none';
+        return;
       }
-      timers.push(setTimeout(typeChar, 80));
-    }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        immediateDismiss();
+        return;
+      }
 
-    function addOutputLine(text, cls) {
-      var out = document.createElement('div');
-      out.className = 'intro-term__out' + (cls ? ' ' + cls : '');
-      out.textContent = text;
-      bodyEl.appendChild(out);
-    }
+      clearTimers();
+      if (rafId) cancelAnimationFrame(rafId);
+      collapsing = false;
+      dismissed = false;
+      watchdogId = setTimeout(immediateDismiss, 7000);
 
-    var profileLines = [
-      { text: 'degree   : B.Sc. Cybersecurity (CGPA 3.83 · Excellent with Honors)', cls: '' },
-      { text: 'focus    : Penetration Testing · SIEM/XDR · Threat Detection', cls: '' },
-      { text: 'research : SetChain (Wazuh + 5-Layer AI + Hyperledger Fabric)', cls: '' },
-      { text: 'certs    : CCNA Security · CCNAv7 · AWS Cloud Security', cls: '' },
-      { text: 'status   : [ONLINE] Open to Opportunities', cls: 'is-accent' }
-    ];
+      document.documentElement.classList.add('intro-pending');
+      document.documentElement.classList.remove('bh-reveal');
+      overlay.classList.remove('is-blackhole');
+      termCard.classList.remove('is-sucked');
+      overlay.style.display = 'flex';
+      bodyEl.innerHTML = '';
 
-    addPromptLine(function () {
-      addOutputLine('Karim Abdelaziz — Cybersecurity Engineer', 'is-strong');
-      addPromptLine(function () {
-        var i = 0;
-        function nextProfileLine() {
+      var cursor = document.createElement('span');
+      cursor.className = 'intro-term__cursor';
+      cursor.textContent = '█';
+
+      function addPromptLine(cb, cmd) {
+        var line = document.createElement('div');
+        line.className = 'intro-term__line';
+        var prompt = document.createElement('span');
+        prompt.className = 'intro-term__prompt';
+        prompt.textContent = 'karim@sec-ops:~$ ';
+        var typed = document.createElement('span');
+        typed.className = 'intro-term__cmd';
+        line.appendChild(prompt);
+        line.appendChild(typed);
+        line.appendChild(cursor);
+        bodyEl.appendChild(line);
+
+        var idx = 0;
+        function typeChar() {
           if (collapsing || dismissed) return;
-          if (i < profileLines.length) {
-            addOutputLine(profileLines[i].text, profileLines[i].cls);
-            i++;
-            timers.push(setTimeout(nextProfileLine, 90));
+          if (idx < cmd.length) {
+            typed.textContent += cmd.charAt(idx++);
+            timers.push(setTimeout(typeChar, 22 + Math.random() * 16));
           } else {
-            addPromptLine(function () {
-              addOutputLine('[+] Mounting knowledge base... OK', 'is-accent');
-              timers.push(setTimeout(startBlackHoleTransition, 520));
-            }, './launch_blog.sh');
+            timers.push(setTimeout(cb, 120));
           }
         }
-        nextProfileLine();
-      }, 'cat profile.conf');
-    }, 'whoami');
+        timers.push(setTimeout(typeChar, 70));
+      }
+
+      function addOutputLine(text, cls) {
+        var out = document.createElement('div');
+        out.className = 'intro-term__out' + (cls ? ' ' + cls : '');
+        out.textContent = text;
+        bodyEl.appendChild(out);
+      }
+
+      var profileLines = [
+        { text: 'degree   : B.Sc. Cybersecurity (CGPA 3.83 · Excellent with Honors)', cls: '' },
+        { text: 'focus    : Penetration Testing · SIEM/XDR · Threat Detection', cls: '' },
+        { text: 'research : SetChain (Wazuh + 5-Layer AI + Hyperledger Fabric)', cls: '' },
+        { text: 'certs    : CCNA Security · CCNAv7 · AWS Cloud Security', cls: '' },
+        { text: 'status   : [ONLINE] Open to Opportunities', cls: 'is-accent' }
+      ];
+
+      addPromptLine(function () {
+        addOutputLine('Karim Abdelaziz — Cybersecurity Engineer', 'is-strong');
+        addPromptLine(function () {
+          var i = 0;
+          function nextProfileLine() {
+            if (collapsing || dismissed) return;
+            if (i < profileLines.length) {
+              addOutputLine(profileLines[i].text, profileLines[i].cls);
+              i++;
+              timers.push(setTimeout(nextProfileLine, 85));
+            } else {
+              addPromptLine(function () {
+                addOutputLine('[+] Mounting knowledge base... OK', 'is-accent');
+                timers.push(setTimeout(startBlackHoleTransition, 480));
+              }, './launch_blog.sh');
+            }
+          }
+          nextProfileLine();
+        }, 'cat profile.conf');
+      }, 'whoami');
+    } catch (err) {
+      immediateDismiss();
+    }
   }
 
   if (skipBtn) skipBtn.addEventListener('click', startBlackHoleTransition);

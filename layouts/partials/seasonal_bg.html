@@ -1,4 +1,4 @@
-{{- /* Automatic Seasonal Background + Top-Left Mini Black Hole (Flop Physics) + Top-Right Sun/Moon Time Arc */ -}}
+{{- /* Automatic Seasonal Background + Top-Left Mini Gargantua Black Hole (Flop) + Top-Right Sun/Moon Arc (Sun Burns Snow) */ -}}
 <canvas id="seasonal-bg" aria-hidden="true"></canvas>
 
 <script>
@@ -14,13 +14,14 @@
   var W = 0, H = 0;
   var particles = [];
   var bhSparks = [];
-  var count = window.innerWidth < 768 ? 10 : 18;
+  var burnEffects = [];
+  var count = window.innerWidth < 768 ? 11 : 20;
   var rafId = null;
 
   var isReadingPage = false;
   var leftLimit = 0, rightStart = 0;
   var forcedHour = null;
-  var bhSpin = 0;
+  var rayTick = 0;
 
   function detectSeason() {
     var m = new Date().getMonth();
@@ -44,14 +45,67 @@
   function getCelestialAnchors() {
     if (W >= 1200) {
       return {
-        bhX: 48, bhY: 38, bhR: 13, pullR: 175,
+        bhX: 52, bhY: 42, bhR: 13, pullR: 185,
         arcX: W - 76, arcY: 58, arcR: 44
       };
     }
     return {
-      bhX: 30, bhY: 74, bhR: 9, pullR: 115,
+      bhX: 32, bhY: 74, bhR: 9, pullR: 120,
       arcX: W - 56, arcY: 92, arcR: 32
     };
+  }
+
+  // Pre-bake mini Gargantua glow + lensed arches once (zero per-frame shadowBlur)
+  function makeMiniBhSprite(bhR, isLight) {
+    var size = Math.ceil(bhR * 7);
+    var sp = document.createElement('canvas');
+    sp.width = size;
+    sp.height = size;
+    var sctx = sp.getContext('2d');
+    var c = size * 0.5;
+
+    var halo = sctx.createRadialGradient(c, c, bhR * 0.85, c, c, bhR * 3.4);
+    halo.addColorStop(0, isLight ? 'rgba(22, 163, 74, 0.45)' : 'rgba(167, 243, 208, 0.55)');
+    halo.addColorStop(0.28, isLight ? 'rgba(22, 163, 74, 0.22)' : 'rgba(34, 197, 94, 0.30)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    sctx.fillStyle = halo;
+    sctx.beginPath();
+    sctx.arc(c, c, bhR * 3.4, 0, Math.PI * 2);
+    sctx.fill();
+
+    sctx.save();
+    sctx.translate(c, c);
+    for (var k = 0; k < 2; k++) {
+      sctx.strokeStyle = k === 1 ? 'rgba(209, 250, 229, 0.72)' : (isLight ? 'rgba(22, 163, 74, 0.4)' : 'rgba(34, 197, 94, 0.45)');
+      sctx.lineWidth = k === 1 ? 1.4 : 2.6;
+      sctx.beginPath();
+      sctx.ellipse(0, -bhR * 0.14, bhR * 1.45, bhR * 1.22, 0, Math.PI * 1.05, Math.PI * 1.95);
+      sctx.stroke();
+      sctx.beginPath();
+      sctx.ellipse(0, bhR * 0.14, bhR * 1.38, bhR * 1.12, 0, Math.PI * 0.08, Math.PI * 0.92);
+      sctx.stroke();
+    }
+    sctx.restore();
+    return sp;
+  }
+
+  var miniSprites = {};
+  function getMiniSprite(bhR, isLight) {
+    var key = bhR + '_' + (isLight ? 'L' : 'D');
+    if (!miniSprites[key]) miniSprites[key] = makeMiniBhSprite(bhR, isLight);
+    return miniSprites[key];
+  }
+
+  // 55 Keplerian gas particles for mini Gargantua
+  var miniGas = [];
+  for (var mg = 0; mg < 55; mg++) {
+    var gr = 1.18 + Math.pow(Math.random(), 2) * 2.55;
+    var gnorm = (gr - 1.18) / 2.55;
+    miniGas.push({
+      rMult: gr,
+      a: Math.random() * Math.PI * 2,
+      color: 'hsl(' + Math.round(152 - gnorm * 16) + ' 95% ' + Math.round(88 - gnorm * 48) + '%)'
+    });
   }
 
   function updateGutters() {
@@ -73,7 +127,7 @@
   }
 
   function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = W * dpr;
@@ -90,13 +144,17 @@
         ? Math.random() * Math.max(10, leftLimit - 8)
         : rightStart + 8 + Math.random() * Math.max(10, W - rightStart - 16);
     } else {
-      x = Math.random() * (W + 120) - 60;
+      // Gently bias a few spawns near top-left & top-right corners so flop & sun-burn happen naturally
+      var rPick = Math.random();
+      if (!randomY && side === 'left' && rPick < 0.25) x = 15 + Math.random() * 145;
+      else if (!randomY && side === 'right' && rPick < 0.22) x = W - 165 + Math.random() * 145;
+      else x = Math.random() * (W + 100) - 50;
     }
     var isSummer = activeSeason === 'summer';
     return {
       side: side,
       x: x,
-      y: randomY ? Math.random() * H : (isSummer ? H + 20 : -25 - Math.random() * 60),
+      y: randomY ? Math.random() * H : (isSummer ? H + 20 : -20 - Math.random() * 55),
       size: 5 + Math.random() * 6,
       vx: -0.25 + Math.random() * 0.5,
       vy: isSummer ? -(0.22 + Math.random() * 0.38) : (0.38 + Math.random() * 0.55),
@@ -109,29 +167,43 @@
       alpha: 0.20 + Math.random() * 0.22,
       colorIdx: Math.floor(Math.random() * 3),
       flop: 0,
-      flopAngle: 0
+      flopAngle: 0,
+      burn: 0
     };
   }
 
   function applyFlopTransform(p) {
     if (p.flop > 0.05) {
       ctx.rotate(p.flopAngle);
-      var stretch = 1 + p.flop * 1.45;
-      var squash = Math.max(0.18, (1 - p.flop * 0.72) * Math.cos(p.phase * 5));
+      var stretch = 1 + p.flop * 1.75;
+      var squash = Math.max(0.16, (1 - p.flop * 0.75) * Math.cos(p.phase * 7));
       ctx.scale(stretch, squash);
-      ctx.rotate(p.angle * (1 + p.flop * 2.5));
+      ctx.rotate(p.angle * (1 + p.flop * 2.8));
     } else {
       ctx.rotate(p.angle);
+    }
+    if (p.burn > 0.05) {
+      var shrink = Math.max(0.35, 1 - p.burn * 0.55);
+      ctx.scale(shrink, shrink);
     }
   }
 
   function drawWinterSnowflake(p, isLight) {
     var r = p.size;
-    var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
+    var stroke;
+    if (p.burn > 0.12) {
+      stroke = p.burn > 0.55 ? 'rgba(249, 115, 22, 0.85)' : 'rgba(251, 191, 36, 0.75)';
+    } else if (p.flop > 0.35) {
+      stroke = 'rgba(74, 222, 128, ' + Math.min(0.85, p.alpha + p.flop * 0.45).toFixed(2) + ')';
+    } else {
+      var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
+      stroke = 'rgba(' + rgb + ', ' + p.alpha.toFixed(2) + ')';
+    }
+
     ctx.save();
     ctx.translate(p.x, p.y);
     applyFlopTransform(p);
-    ctx.strokeStyle = 'rgba(' + rgb + ', ' + p.alpha.toFixed(2) + ')';
+    ctx.strokeStyle = stroke;
     ctx.lineWidth = Math.max(0.9, r * 0.12);
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -160,7 +232,7 @@
     ctx.translate(p.x, p.y);
     applyFlopTransform(p);
     ctx.scale(1, scaleY);
-    ctx.fillStyle = (isLight ? lightPal : darkPal)[p.colorIdx];
+    ctx.fillStyle = p.burn > 0.25 ? 'rgba(249, 115, 22, 0.7)' : (isLight ? lightPal : darkPal)[p.colorIdx];
     ctx.beginPath();
     ctx.moveTo(0, s * 0.6);
     ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
@@ -175,13 +247,10 @@
   function drawSummerFirefly(p, isLight) {
     var glow = 0.35 + 0.65 * Math.abs(Math.sin(p.phase * 1.4));
     var r = p.size * 0.9;
-    var rgb = isLight ? '22, 163, 74' : '163, 230, 53';
+    var rgb = p.burn > 0.25 ? '251, 146, 60' : (isLight ? '22, 163, 74' : '163, 230, 53');
     ctx.save();
     ctx.translate(p.x, p.y);
-    if (p.flop > 0.05) {
-      ctx.rotate(p.flopAngle);
-      ctx.scale(1 + p.flop * 1.35, Math.max(0.25, 1 - p.flop * 0.55));
-    }
+    applyFlopTransform(p);
     var grad = ctx.createRadialGradient(0, 0, 0.5, 0, 0, r * 1.4);
     grad.addColorStop(0, 'rgba(' + rgb + ', ' + (glow * 0.65).toFixed(2) + ')');
     grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
@@ -199,7 +268,7 @@
     ctx.save();
     ctx.translate(p.x, p.y);
     applyFlopTransform(p);
-    ctx.fillStyle = (isLight ? lightPal : darkPal)[p.colorIdx];
+    ctx.fillStyle = p.burn > 0.25 ? 'rgba(249, 115, 22, 0.75)' : (isLight ? lightPal : darkPal)[p.colorIdx];
     ctx.beginPath();
     ctx.moveTo(0, -s * 0.8);
     ctx.quadraticCurveTo(s * 0.75, -s * 0.1, 0, s * 0.8);
@@ -209,63 +278,65 @@
     ctx.restore();
   }
 
-  function drawMiniBlackHole(a, isLight) {
-    bhSpin += 0.025;
+  function drawMiniGargantua(a, isLight) {
     var x = a.bhX, y = a.bhY, r = a.bhR;
+    var sp = getMiniSprite(r, isLight);
 
-    // Outer gravitational lensing halo
-    var halo = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 2.8);
-    halo.addColorStop(0, isLight ? 'rgba(22, 163, 74, 0.32)' : 'rgba(34, 197, 94, 0.42)');
-    halo.addColorStop(0.55, isLight ? 'rgba(15, 23, 42, 0.12)' : 'rgba(16, 185, 129, 0.12)');
-    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(x, y, r * 2.8, 0, Math.PI * 2);
-    ctx.fill();
+    for (var i = 0; i < miniGas.length; i++) {
+      var gp = miniGas[i];
+      gp.a += 5.5 / Math.pow(gp.rMult * r, 1.5);
+    }
 
-    // Rotating tilted accretion disk arcs
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(bhSpin);
-    ctx.strokeStyle = isLight ? 'rgba(22, 163, 74, 0.5)' : 'rgba(74, 222, 128, 0.55)';
-    ctx.lineWidth = 1.3;
+    ctx.rotate(-0.21); // -12 deg tilt
+
+    ctx.drawImage(sp, -sp.width * 0.5, -sp.height * 0.5);
+
+    // Back disk
+    for (var i = 0; i < miniGas.length; i++) {
+      var p1 = miniGas[i];
+      var s1 = Math.sin(p1.a);
+      if (s1 > 0) continue;
+      ctx.fillStyle = p1.color;
+      ctx.fillRect(Math.cos(p1.a) * p1.rMult * r - 1, s1 * p1.rMult * r * 0.24 - 0.7, 2, 1.4);
+    }
+
+    // Black event horizon + photon ring
+    ctx.fillStyle = '#000000';
+    ctx.strokeStyle = isLight ? 'rgba(22, 163, 74, 0.78)' : '#d1fae5';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(0, 0, r * 1.9, r * 0.68, 0.35, 0, Math.PI * 1.25);
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
-    ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.35)' : 'rgba(167, 243, 208, 0.4)';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, r * 1.55, r * 0.55, 0.35, Math.PI, Math.PI * 2.1);
-    ctx.stroke();
+
+    // Front disk
+    for (var i = 0; i < miniGas.length; i++) {
+      var p2 = miniGas[i];
+      var s2 = Math.sin(p2.a);
+      if (s2 <= 0) continue;
+      ctx.fillStyle = p2.color;
+      ctx.fillRect(Math.cos(p2.a) * p2.rMult * r - 1, s2 * p2.rMult * r * 0.24 - 0.7, 2, 1.4);
+    }
+
     ctx.restore();
 
-    // Dark singularity core + sharp photon ring
-    ctx.fillStyle = isLight ? '#0f172a' : '#020406';
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = isLight ? 'rgba(22, 163, 74, 0.65)' : 'rgba(74, 222, 128, 0.75)';
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    // Accretion micro-sparks when particles are swallowed
-    for (var i = bhSparks.length - 1; i >= 0; i--) {
-      var sp = bhSparks[i];
-      sp.angle += 0.14;
-      sp.life -= 0.045;
-      if (sp.life <= 0) {
-        bhSparks.splice(i, 1);
-        continue;
-      }
-      var sx = x + Math.cos(sp.angle) * sp.dist;
-      var sy = y + Math.sin(sp.angle) * sp.dist;
-      ctx.fillStyle = 'rgba(74, 222, 128, ' + sp.life.toFixed(2) + ')';
+    // Swallowed particle accretion sparks
+    for (var k = bhSparks.length - 1; k >= 0; k--) {
+      var spk = bhSparks[k];
+      spk.angle += 0.16;
+      spk.life -= 0.045;
+      if (spk.life <= 0) { bhSparks.splice(k, 1); continue; }
+      ctx.fillStyle = 'rgba(74, 222, 128, ' + spk.life.toFixed(2) + ')';
       ctx.beginPath();
-      ctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
+      ctx.arc(x + Math.cos(spk.angle) * spk.dist, y + Math.sin(spk.angle) * spk.dist, 1.6, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
   function drawCelestialArc(a, isLight) {
+    rayTick += 0.015;
     var now = new Date();
     var h = forcedHour !== null ? forcedHour : (now.getHours() + now.getMinutes() / 60);
     h = ((h % 24) + 24) % 24;
@@ -276,11 +347,10 @@
     var bx = a.arcX + Math.cos(ang) * a.arcR;
     var by = a.arcY + Math.sin(ang) * a.arcR;
 
-    // 1. Dynamic ambient corner light based on Sun or Moon
     var lightR = W < 768 ? 170 : 280;
     var amb = ctx.createRadialGradient(bx, by, 4, bx, by, lightR);
     if (isDay) {
-      var warmAlpha = isLight ? 0.14 : 0.18;
+      var warmAlpha = isLight ? 0.15 : 0.19;
       amb.addColorStop(0, 'rgba(251, 191, 36, ' + warmAlpha + ')');
       amb.addColorStop(0.5, 'rgba(245, 158, 11, ' + (warmAlpha * 0.35).toFixed(2) + ')');
       amb.addColorStop(1, 'rgba(251, 191, 36, 0)');
@@ -295,7 +365,6 @@
     ctx.arc(bx, by, lightR, 0, Math.PI * 2);
     ctx.fill();
 
-    // 2. Small sky arch + horizon baseline
     ctx.save();
     ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(226, 232, 240, 0.16)';
     ctx.lineWidth = 1;
@@ -310,43 +379,34 @@
     ctx.stroke();
     ctx.restore();
 
-    // 3. Draw Sun or Crescent Moon along the arch
     if (isDay) {
       ctx.save();
       ctx.translate(bx, by);
       ctx.fillStyle = '#fbbf24';
-      ctx.shadowColor = '#f59e0b';
-      ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
       ctx.lineWidth = 1.1;
       for (var r = 0; r < 8; r++) {
-        var ra = (Math.PI / 4) * r + bhSpin * 0.3;
+        var ra = (Math.PI / 4) * r + rayTick * 0.4;
         ctx.beginPath();
         ctx.moveTo(Math.cos(ra) * 7.5, Math.sin(ra) * 7.5);
-        ctx.lineTo(Math.cos(ra) * 10, Math.sin(ra) * 10);
+        ctx.lineTo(Math.cos(ra) * 10.5, Math.sin(ra) * 10.5);
         ctx.stroke();
       }
       ctx.restore();
     } else {
-      // Twinkling tiny stars along the night arch
       var starOffsets = [[-0.55, -0.58], [0.42, -0.72], [0.72, -0.35]];
       for (var si = 0; si < starOffsets.length; si++) {
-        var stx = a.arcX + starOffsets[si][0] * a.arcR;
-        var sty = a.arcY + starOffsets[si][1] * a.arcR;
         ctx.fillStyle = isLight ? 'rgba(30, 41, 59, 0.35)' : 'rgba(226, 232, 240, 0.55)';
         ctx.beginPath();
-        ctx.arc(stx, sty, 1.1, 0, Math.PI * 2);
+        ctx.arc(a.arcX + starOffsets[si][0] * a.arcR, a.arcY + starOffsets[si][1] * a.arcR, 1.1, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Crescent Moon
       ctx.save();
       ctx.translate(bx, by);
       ctx.fillStyle = isLight ? '#475569' : '#e2e8f0';
-      ctx.shadowColor = '#93c5fd';
-      ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.arc(0, 0, 5.8, 0, Math.PI * 2);
       ctx.fill();
@@ -355,6 +415,72 @@
       ctx.arc(2.6, -1.8, 4.8, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+    }
+
+    return { isDay: isDay, bx: bx, by: by };
+  }
+
+  function spawnSunBurn(x, y) {
+    burnEffects.push({ kind: 'flash', x: x, y: y, r: 4, life: 1.0 });
+    for (var e = 0; e < 7; e++) {
+      var ang = Math.random() * Math.PI * 2;
+      var spd = 0.7 + Math.random() * 1.9;
+      burnEffects.push({
+        kind: 'ember',
+        x: x, y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.9,
+        size: 1.2 + Math.random() * 1.4,
+        life: 1.0
+      });
+    }
+    for (var s = 0; s < 2; s++) {
+      burnEffects.push({
+        kind: 'steam',
+        x: x + (Math.random() - 0.5) * 8,
+        y: y,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: -(0.55 + Math.random() * 0.45),
+        r: 2.5 + Math.random() * 2,
+        life: 0.75
+      });
+    }
+  }
+
+  function drawBurnEffects() {
+    for (var i = burnEffects.length - 1; i >= 0; i--) {
+      var fx = burnEffects[i];
+      if (fx.kind === 'flash') {
+        fx.r += 1.2;
+        fx.life -= 0.08;
+        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
+        ctx.strokeStyle = 'rgba(251, 146, 60, ' + (fx.life * 0.75).toFixed(2) + ')';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (fx.kind === 'ember') {
+        fx.x += fx.vx;
+        fx.y += fx.vy;
+        fx.vy -= 0.03;
+        fx.vx *= 0.96;
+        fx.life -= 0.04;
+        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
+        ctx.fillStyle = fx.life > 0.5 ? 'rgba(251, 191, 36, ' + fx.life.toFixed(2) + ')' : 'rgba(249, 115, 22, ' + fx.life.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        fx.x += fx.vx;
+        fx.y += fx.vy;
+        fx.r += 0.14;
+        fx.life -= 0.03;
+        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
+        ctx.fillStyle = 'rgba(226, 232, 240, ' + (fx.life * 0.35).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
@@ -376,20 +502,29 @@
       rafId = null;
       return;
     }
+    // Yield GPU while intro simulator is active
+    if (document.documentElement.classList.contains('intro-pending')) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
     updateGutters();
     ctx.clearRect(0, 0, W, H);
 
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
     var anchors = getCelestialAnchors();
 
-    // Draw corner Celestial Arc & Mini Black Hole outside reading clip
-    drawCelestialArc(anchors, isLight);
-    drawMiniBlackHole(anchors, isLight);
+    var sunState = drawCelestialArc(anchors, isLight);
+    drawMiniGargantua(anchors, isLight);
+    drawBurnEffects();
 
     if (isReadingPage && leftLimit < 36) {
       rafId = requestAnimationFrame(tick);
       return;
     }
+
+    var heatR = W < 768 ? 90 : 140;
+    var burnCore = 38;
 
     ctx.save();
     if (isReadingPage) {
@@ -407,7 +542,7 @@
       p.angle += p.spin;
       p.flip += 0.015;
 
-      // Gravitational pull & "flop" distortion near top-left mini black hole
+      // 1. Top-Left Mini Black Hole gravitational pull & flop physics
       var dx = anchors.bhX - p.x;
       var dy = anchors.bhY - p.y;
       var dist = Math.hypot(dx, dy);
@@ -416,20 +551,36 @@
         p.flop = pull;
         p.flopAngle = Math.atan2(dy, dx);
         var nx = dx / dist, ny = dy / dist;
-        // Inward pull + tangential orbital swirl
-        p.vx += (nx * 0.22 - ny * 0.14) * pull;
-        p.vy += (ny * 0.22 + nx * 0.14) * pull;
+        p.vx += (nx * 0.24 - ny * 0.16) * pull;
+        p.vy += (ny * 0.24 + nx * 0.16) * pull;
         p.vx *= 0.96;
         p.vy *= 0.96;
         if (dist < anchors.bhR + 4) {
-          for (var sp = 0; sp < 3; sp++) {
-            bhSparks.push({ angle: Math.random() * Math.PI * 2, dist: anchors.bhR + 3 + Math.random() * 5, life: 1.0 });
+          for (var sp = 0; sp < 4; sp++) {
+            bhSparks.push({ angle: Math.random() * Math.PI * 2, dist: anchors.bhR + 3 + Math.random() * 6, life: 1.0 });
           }
           particles[i] = makeParticle(false, p.side);
           continue;
         }
       } else {
         p.flop *= 0.85;
+      }
+
+      // 2. Top-Right Sun burns & vaporizes nearby snow during daytime
+      if (sunState.isDay) {
+        var dSun = Math.hypot(p.x - sunState.bx, p.y - sunState.by);
+        if (dSun < heatR) {
+          p.burn = 1 - (dSun / heatR);
+          if (dSun < burnCore) {
+            spawnSunBurn(p.x, p.y);
+            particles[i] = makeParticle(false, p.side);
+            continue;
+          }
+        } else {
+          p.burn *= 0.85;
+        }
+      } else {
+        p.burn = 0;
       }
 
       var outY = activeSeason === 'summer' ? (p.y < -30) : (p.y > H + 30);
