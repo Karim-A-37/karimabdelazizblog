@@ -26,7 +26,7 @@ FTP(File Transfer Protocol on port 21 TCP) is a protocol used to transfer files 
 To do this we will use auxiliary modules inside Metasploit:">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.99f524f5935321fda6cd893b11ea2c20d609f16cac0c7496833f2e2aaa233854.css" integrity="sha256-mfUk9ZNTIf2mzYk7EeosINYJ8WysDHSWgz8uKqojOFQ=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.001498058700a4f1c993b47d20d1ee2ea58296b6359e54ef4f7333cbe2dc29ac.css" integrity="sha256-ABSYBYcApPHJk7R9INHuLqWClrY1nlTvT3Mzy&#43;LcKaw=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -52,6 +52,16 @@ To do this we will use auxiliary modules inside Metasploit:">
 </script><link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/favicon.png" />
 <meta name="theme-color" content="#1a1a2e" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>
+  try {
+    if (!sessionStorage.getItem('karim_intro_done') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro-pending');
+    }
+  } catch (e) {}
+</script>
 <meta property="og:url" content="https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/">
   <meta property="og:site_name" content="Karim&#39;s Blog">
   <meta property="og:title" content="Enumeration">
@@ -119,8 +129,8 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
   "keywords": [
     "ejpt", "Enumeration", "week-1"
   ],
-  "articleBody": "Concepts Learned The Concepts i have learned at this session\nConcept 1: [Enumeration] What it is: Enumeration is active process of gathering detailed information about specific target or service, it is the process of querying the target system by interacting with it to get more information that might be useful for other steps of the penetration testing process, there are three types of Enumeration:\nNetwork Enumeration –» trying to find number of active hosts and IPs by using scanning protocols like ICMP and SNMP and their applications Service Enumeration –» trying to find or discover the running services and the open ports and their configurations and versions exist on the target system User Enumeration –» trying to get the usernames of accounts exist on the target system Concept 2: [FTP Enumeration] What it is: FTP(File Transfer Protocol on port 21 TCP) is a protocol used to transfer files from one host to another one, by Enumerating FTP we try to get more information that could be later exploit to get advantage on the FTP server so we can get credentials so we can login with them. To do this we will use auxiliary modules inside Metasploit:\nauxiliary modules –\u003e are helping modules which have its objective, each auxiliary can do something, each one has its job For doing the FTP Enumeration, those are the steps: scanning the target IP so we can identify if the FTP service work or not, the following appears that the port 21/TCP(which is the default port of FTP service) is open After that, we will try to get more information about the FTP service that is running like its version using specific auxiliary module (ftp_version), as we can see it gives us the version of the running ftp service (ProFTPD 1.3.5a) and its name also, all those inside something is called FTP Banner which appears to the clients who successfully connected to the FTP server Now we are in login phase, we now will try to login into the ftp service without any credentials as anonymous credentials using auxiliary module (anonymous), as we can see this ftp server disallow the anonymous login, so this trial failed Now we will try to get credentials by brute forcing auxiliary module (ftp_login), but before that we need to set wordlists for usernames and passwords so it can be used in brute forcing, and as we we can see in the following images we have found two successful credentials, we will use them so we can access to the ft Final step we will login with the credentials we found, using ftp command which allow us to connect to the ftp of the targeted server, and after that we will input our credentials which username and password and as we can see we have successfully got into the server and we can even download or upload as we can see For conclusion, we try to get more information about the FTP service so it helps us in our information gathering phase that is the FTP Enumeration.\nConcept 3: [SMB Enumeration] What it is: SMB(Server Message Block) is client to server communication protocol, it is used for shared access to files, directories and printers over a network (LAN), it provides an authenticated Inter process communication mechanism, by enumerating the SMB we try to get more specific information about the one who is running on the target, Its application on Linux is called SAMBA which is an implementation of SMB on Linux and it allows the sharing between Windows and Linux, it uses port 445 over TCP but originally it uses port 139 over NetBIOS. For doing the SMB Enumeration, those are the steps\nThe first of all we will scan the target IP using Nmap by using stealth scanning, and scan all ports, as we can see in the image there are two open ports 139 and 445 which are the ports of the SMB or its implementation SAMBA here is another scan using UDP ports\nAfter that, we will try to gather specific information about the SMB version using module (smb_version), as we can see in the image it is (samba 4.3.11) running on Ubuntu distribution, this information we will need it in the exploitation the Next thing we need to find the existed users on the SMB server by using (smb_enumusers) module, we can see that there are users existing also we need to know each user share, or what each user share on the SMB server by using (smb_enumshares) modules, share in SMB is a directory or set of resources which are exposed on the SMB server and its owner identifies what to appear and who can access it we can use anther tool to get more information like shares, the tool is called smbclient\nNow we will try to find credentials for login into the SAMBA server by using brute forcing auxiliary module (smb_login), by setting specific username from one we found before and then putting the password wordlist, as it appear we put the username as admin and we found its password, also in we tried on another user is called emma Now we will use the credentials we have found to get into the SMB server using a tool is called smbclient,as we can see we should put username and the target share from shares we found before then we will put the password, and as we can see we get into the server and even we have downloaded a file also for the another user which is emma\nAlso we should find if we can login as anonymous without needing username or password, on this specific target we can see shares without username or password so the anonymous login is allowed and now we will login, as we can see we got in without any credentials\nwe can use another tool to login into the SMB server either anonymous or with credentials, but in the image we have logged as anonymous\nwe can get more information about the host OS and NetBIOS computer name using Nmap scripting engine scripts like (smb-os-discovery.nse) which try to get the OS and its version and other information like NetBIOS computer name which is (SAMBA-RECON) For conclusion we can see that we are trying to find information as we can about the SMB using different tools and different modules so this information will help us on next penetration testing phase. Concept 4: [WEB SERVER Enumeration] What it is: Web Server is software that serves websites data on the web by using HTTP to facilitate the communication between client and webserver:\nport 80/TCP –\u003e unencrypted communication –\u003e HTTP port 443/TCP –\u003e secured and encrypted communication(with SSL/TLS) –\u003e HTTP Web Server Enumeration is trial to gather more information about the webserver that runs on the target like: version of webserver which webserver is running HTTP headers brute forcing the directories to find hidden ones the steps of web server enumeration as following: the first thing we will try to find the version of the web server and its type so as we can see it s is Apache web server running on Ubuntu Linux distribution and its version is (2.4.18), those information will help us in the exploitation phase to find vulnerabilities related to this type of webserver and this specific version 2. we can also run another auxiliary module to get the http headers which will reveal more information about the webserver, it is another way to get the name and version of the webserver\nand as we can see there are 3 headers found and one of them is SERVER which reveals information about the webserver’s name and version, as i say it is another way 3. After that we will use another auxiliary module to get the robots.txt content which has allowed and disallowed to be indexed by the search engine, which we can find from it more information about the webserver content\nas we can see that the admin of the webserver disallowed 2 directories or endpoints from being indexed by the search engine, this means that they are existed but we can’t find them by normal searching, as we can see in the following image\nthey are exist but we should discover them by ourselves since they will not appear by normal google searching 4. Now we will try to find the interested directories that may exist by using wordlist that contains popular directories names\nwe found a lot of directories that we can’t get by normal search, and also we find the two that was disallowed by the admin to be indexed by search engine, also we are trying to find files that exist inside those directories as following\nAt this step we are trying to find credentials so we can access the login page which we found before /secure endpoint, by brute forcing auxiliary module we got credentials and we logged in with them and it have been succussed like following\nwe can also use another module to get the interesting directories which search within wordlist about the popular directories names that could have interesting information\nNow we are brute forcing to get information about user directories which could reveal information about the users on Apache server, for simplification the Apache server gives or makes directory for each user with its same name of username, so we are trying to find those directories which is the same as the their users so we actually find the usernames as we can see we have found all users existed on the Apache server. 7. there is another auxiliary module trying to abuse the misconfiguration by sending data via specific HTTP header which is PUT (http_put) by trying to upload or delete content using PUT or DELETE requests which they are http headers, PUT is the default which is trying to upload file to abuse the misconfiguration, and we can switch to DELETE so we can send DELETE request to delete the content\nAt the end as all other services by enumerating the Web Server we are trying to get more specified information about the specific webserver. Concept 5: [MYSQL Enumeration] What it is: MYSQL(Structured Query Language) is open source relational database Management system the stores records of different types of data, and it is used to store data for web applications, works on port 330/TCP but companies always change the default port to deceive attacker but the attacker simply can scan all ports to find which port MYSQL runs on, MYSQL is designed to store, manage and retrieve data efficiently, by enumerating MYSQL we are trying to find information about this system as we can like its version and if we can dump the data that is stored in it. For doing this we will do:\nFirst, we need to scan all ports to find which port does the MYSQL runs on, and as we can see it runs on its default port 330/TCP Second, we will get MYSQL version and as we can see in the following image the version of MYSQL server is (5.5.61) and as a beside information we got the OS which is (ubuntu) and its version also Third, we are trying to brute forcing to get the credentials to able to login to MYSQL server and expose the data inside it, as we can see in the image this auxiliary module puts the default username as root(which is quite the most common username as root username) then we put our wordlist for password, we can put verbose option either true or false which says reveal detailed information or not, and as we can see it has found root’s password which is (twinkle) Fourth, will try to connect to server with the leaked credentials to see how it will response, as it appears in the image it has connected successfully and it shows us more information about the server like the exactly OS, its architecture and data directory and in the following image we can see it reveals the users that exists on MYSQL server and its hashed passwords\nwe can use separate auxiliary module to make hash dump so we can later crack them\nFifth, we will use the revealed credentials to send quires so we can manipulate the data records in MYSQL server, the following image appear that we sent a SELECT query to reveal the version, since SELECT is working all other queries should work also like the following image appears we use different query to show what databases are existed, and we can do show what exist inside each database table\nwe can do the same thing of the previous image but with different auxiliary module like the following image illustrates\nSixth, we can brute force to find the existed files inside MYSQL server, to do this we will use auxiliary module and set file names wordlist, and as we can see it found more than file already so if someone is already interest we can use it Finally, we can brute force to find writeable directories(the directories that i could write on it), and as it appears we have already found two that are existed At conclusion, we can see as other enumeration MYSQL enumeration is like them we try to find information as we can to use them for the later stages of penetration testing. Concept 6: [SSH Enumeration] What it is: SSH(Secure Shell) is remote administration protocol that provides encrypted remote access over port 22/TCP by default, it is like the shell on the Linux but it is remotely so if we have access to SSH terminal we are now controlling the target, but we enter of the credentials access we got, but there is a solution which is privilege escalation which is technique to give us more permissions than the allowed ones, but we will do this later. For now the steps to get more information are:\nInitially, we need to know on which port does the SSH exist, as we say before it may not be the default port as the companies change it, but in our case it is the default one which is 22/TCP Secondly, we will try to get the SSH version and its OS that it is running on, as we can see we found the SSH version and the server encryption fingerprint as we said before it provides encrypted communication, and it gives also detailed information about all things Thirdly, we are trying brute forcing to find the proper credentials so we can create an authenticated communication channel, we will input usernames and passwords wordlists, and as it appears it actually found credentials, also as we can see it uses password for authentication that’s why we used this auxiliary module (ssh_login) but if the authentication by the Key pair (public and private keys) we will use this auxiliary module (ssh_login_pubkey), it also have connecting to SSH server by opening a session called session 1 with the credentials it found before Finally, we can normally interact with the opened session it opened before as we can see all commands works efficiently, we can list directory or either change directory and so on all commands that this user is able to do we can do it At conclusion, we can see as other enumeration SSH enumeration is like them we try to find information as we can to use them for the later stages of penetration testing Concept 7: [SMTP Enumeration] What it is: SMTP(Simple Mail Transfer Protocol) is communication protocol that is used to transfer emails works over port 25/TCP by default and if there is an SSL certificate it will run over port 465/TCP and 587/TCP, we are enumerating SMTP to gather information that we will use it for other attacks so it operates other attacks. The steps of doing SMTP Enumeration:\nFirst, we will try to find which port does SMTP works on and as we can see it works on 25 which says that there is no SSL certificate activated Second, we will try to grab SMTP Banner which reveals information like name and the domain used in emails Third, we are trying to enumerate the users or finding the existed users by using two internal commands(VRFY –\u003e confirms names of valid users and EXPN –\u003e reveals actual address fo users aliases and lists of emails) we can use another tool to find usernames which is called (smtp-user-enum) by giving it the targeted domain or IP and usernames wordlist\nwe will try connecting to server to see if two users exist and how it will respond to us for each one (admin (existed) - commander (not existed))\nFourth, we will use telnet and connect to SMTP server to check the available commands Finally, we now connected to the SMTP server and sending fake email to root user we can use telnet also to send it\nAt conclusion, we can see as other enumeration SMTP enumeration is like them we try to find information as we can to use them for the later stages of penetration testing and operates other attacks. Honest rating of today’s session: [ ] 🔴 Struggling | [ ] 🟡 Getting it | [x] 🟢 Solid\n",
-  "wordCount" : "2874",
+  "articleBody": "Concepts Learned The Concepts i have learned at this session\nConcept 1: [Enumeration] What it is: Enumeration is active process of gathering detailed information about specific target or service, it is the process of querying the target system by interacting with it to get more information that might be useful for other steps of the penetration testing process, there are three types of Enumeration:\nNetwork Enumeration –» trying to find number of active hosts and IPs by using scanning protocols like ICMP and SNMP and their applications Service Enumeration –» trying to find or discover the running services and the open ports and their configurations and versions exist on the target system User Enumeration –» trying to get the usernames of accounts exist on the target system Concept 2: [FTP Enumeration] What it is: FTP(File Transfer Protocol on port 21 TCP) is a protocol used to transfer files from one host to another one, by Enumerating FTP we try to get more information that could be later exploit to get advantage on the FTP server so we can get credentials so we can login with them. To do this we will use auxiliary modules inside Metasploit:\nauxiliary modules –\u003e are helping modules which have its objective, each auxiliary can do something, each one has its job For doing the FTP Enumeration, those are the steps: scanning the target IP so we can identify if the FTP service work or not, the following appears that the port 21/TCP(which is the default port of FTP service) is open After that, we will try to get more information about the FTP service that is running like its version using specific auxiliary module (ftp_version), as we can see it gives us the version of the running ftp service (ProFTPD 1.3.5a) and its name also, all those inside something is called FTP Banner which appears to the clients who successfully connected to the FTP server Now we are in login phase, we now will try to login into the ftp service without any credentials as anonymous credentials using auxiliary module (anonymous), as we can see this ftp server disallow the anonymous login, so this trial failed Now we will try to get credentials by brute forcing auxiliary module (ftp_login), but before that we need to set wordlists for usernames and passwords so it can be used in brute forcing, and as we we can see in the following images we have found two successful credentials, we will use them so we can access to the ft Final step we will login with the credentials we found, using ftp command which allow us to connect to the ftp of the targeted server, and after that we will input our credentials which username and password and as we can see we have successfully got into the server and we can even download or upload as we can see For conclusion, we try to get more information about the FTP service so it helps us in our information gathering phase that is the FTP Enumeration.\nConcept 3: [SMB Enumeration] What it is: SMB(Server Message Block) is client to server communication protocol, it is used for shared access to files, directories and printers over a network (LAN), it provides an authenticated Inter process communication mechanism, by enumerating the SMB we try to get more specific information about the one who is running on the target, Its application on Linux is called SAMBA which is an implementation of SMB on Linux and it allows the sharing between Windows and Linux, it uses port 445 over TCP but originally it uses port 139 over NetBIOS. For doing the SMB Enumeration, those are the steps\nThe first of all we will scan the target IP using Nmap by using stealth scanning, and scan all ports, as we can see in the image there are two open ports 139 and 445 which are the ports of the SMB or its implementation SAMBA here is another scan using UDP ports\nAfter that, we will try to gather specific information about the SMB version using module (smb_version), as we can see in the image it is (samba 4.3.11) running on Ubuntu distribution, this information we will need it in the exploitation the Next thing we need to find the existed users on the SMB server by using (smb_enumusers) module, we can see that there are users existing also we need to know each user share, or what each user share on the SMB server by using (smb_enumshares) modules, share in SMB is a directory or set of resources which are exposed on the SMB server and its owner identifies what to appear and who can access it we can use anther tool to get more information like shares, the tool is called smbclient\nNow we will try to find credentials for login into the SAMBA server by using brute forcing auxiliary module (smb_login), by setting specific username from one we found before and then putting the password wordlist, as it appear we put the username as admin and we found its password, also in we tried on another user is called emma Now we will use the credentials we have found to get into the SMB server using a tool is called smbclient,as we can see we should put username and the target share from shares we found before then we will put the password, and as we can see we get into the server and even we have downloaded a file also for the another user which is emma\nAlso we should find if we can login as anonymous without needing username or password, on this specific target we can see shares without username or password so the anonymous login is allowed and now we will login, as we can see we got in without any credentials\nwe can use another tool to login into the SMB server either anonymous or with credentials, but in the image we have logged as anonymous\nwe can get more information about the host OS and NetBIOS computer name using Nmap scripting engine scripts like (smb-os-discovery.nse) which try to get the OS and its version and other information like NetBIOS computer name which is (SAMBA-RECON) For conclusion we can see that we are trying to find information as we can about the SMB using different tools and different modules so this information will help us on next penetration testing phase. Concept 4: [WEB SERVER Enumeration] What it is: Web Server is software that serves websites data on the web by using HTTP to facilitate the communication between client and webserver:\nport 80/TCP –\u003e unencrypted communication –\u003e HTTP port 443/TCP –\u003e secured and encrypted communication(with SSL/TLS) –\u003e HTTP Web Server Enumeration is trial to gather more information about the webserver that runs on the target like: version of webserver which webserver is running HTTP headers brute forcing the directories to find hidden ones the steps of web server enumeration as following: the first thing we will try to find the version of the web server and its type so as we can see it s is Apache web server running on Ubuntu Linux distribution and its version is (2.4.18), those information will help us in the exploitation phase to find vulnerabilities related to this type of webserver and this specific version 2. we can also run another auxiliary module to get the http headers which will reveal more information about the webserver, it is another way to get the name and version of the webserver\nand as we can see there are 3 headers found and one of them is SERVER which reveals information about the webserver’s name and version, as i say it is another way 3. After that we will use another auxiliary module to get the robots.txt content which has allowed and disallowed to be indexed by the search engine, which we can find from it more information about the webserver content\nas we can see that the admin of the webserver disallowed 2 directories or endpoints from being indexed by the search engine, this means that they are existed but we can’t find them by normal searching, as we can see in the following image\nthey are exist but we should discover them by ourselves since they will not appear by normal google searching 4. Now we will try to find the interested directories that may exist by using wordlist that contains popular directories names\nwe found a lot of directories that we can’t get by normal search, and also we find the two that was disallowed by the admin to be indexed by search engine, also we are trying to find files that exist inside those directories as following\nAt this step we are trying to find credentials so we can access the login page which we found before /secure endpoint, by brute forcing auxiliary module we got credentials and we logged in with them and it have been succussed like following\nwe can also use another module to get the interesting directories which search within wordlist about the popular directories names that could have interesting information\nNow we are brute forcing to get information about user directories which could reveal information about the users on Apache server, for simplification the Apache server gives or makes directory for each user with its same name of username, so we are trying to find those directories which is the same as the their users so we actually find the usernames as we can see we have found all users existed on the Apache server. 7. there is another auxiliary module trying to abuse the misconfiguration by sending data via specific HTTP header which is PUT (http_put) by trying to upload or delete content using PUT or DELETE requests which they are http headers, PUT is the default which is trying to upload file to abuse the misconfiguration, and we can switch to DELETE so we can send DELETE request to delete the content\nAt the end as all other services by enumerating the Web Server we are trying to get more specified information about the specific webserver. Concept 5: [MYSQL Enumeration] What it is: MYSQL(Structured Query Language) is open source relational database Management system the stores records of different types of data, and it is used to store data for web applications, works on port 330/TCP but companies always change the default port to deceive attacker but the attacker simply can scan all ports to find which port MYSQL runs on, MYSQL is designed to store, manage and retrieve data efficiently, by enumerating MYSQL we are trying to find information about this system as we can like its version and if we can dump the data that is stored in it. For doing this we will do:\nFirst, we need to scan all ports to find which port does the MYSQL runs on, and as we can see it runs on its default port 330/TCP Second, we will get MYSQL version and as we can see in the following image the version of MYSQL server is (5.5.61) and as a beside information we got the OS which is (ubuntu) and its version also Third, we are trying to brute forcing to get the credentials to able to login to MYSQL server and expose the data inside it, as we can see in the image this auxiliary module puts the default username as root(which is quite the most common username as root username) then we put our wordlist for password, we can put verbose option either true or false which says reveal detailed information or not, and as we can see it has found root’s password which is (twinkle) Fourth, will try to connect to server with the leaked credentials to see how it will response, as it appears in the image it has connected successfully and it shows us more information about the server like the exactly OS, its architecture and data directory and in the following image we can see it reveals the users that exists on MYSQL server and its hashed passwords\nwe can use separate auxiliary module to make hash dump so we can later crack them\nFifth, we will use the revealed credentials to send quires so we can manipulate the data records in MYSQL server, the following image appear that we sent a SELECT query to reveal the version, since SELECT is working all other queries should work also like the following image appears we use different query to show what databases are existed, and we can do show what exist inside each database table\nwe can do the same thing of the previous image but with different auxiliary module like the following image illustrates\nSixth, we can brute force to find the existed files inside MYSQL server, to do this we will use auxiliary module and set file names wordlist, and as we can see it found more than file already so if someone is already interest we can use it Finally, we can brute force to find writeable directories(the directories that i could write on it), and as it appears we have already found two that are existed At conclusion, we can see as other enumeration MYSQL enumeration is like them we try to find information as we can to use them for the later stages of penetration testing. Concept 6: [SSH Enumeration] What it is: SSH(Secure Shell) is remote administration protocol that provides encrypted remote access over port 22/TCP by default, it is like the shell on the Linux but it is remotely so if we have access to SSH terminal we are now controlling the target, but we enter of the credentials access we got, but there is a solution which is privilege escalation which is technique to give us more permissions than the allowed ones, but we will do this later. For now the steps to get more information are:\nInitially, we need to know on which port does the SSH exist, as we say before it may not be the default port as the companies change it, but in our case it is the default one which is 22/TCP Secondly, we will try to get the SSH version and its OS that it is running on, as we can see we found the SSH version and the server encryption fingerprint as we said before it provides encrypted communication, and it gives also detailed information about all things Thirdly, we are trying brute forcing to find the proper credentials so we can create an authenticated communication channel, we will input usernames and passwords wordlists, and as it appears it actually found credentials, also as we can see it uses password for authentication that’s why we used this auxiliary module (ssh_login) but if the authentication by the Key pair (public and private keys) we will use this auxiliary module (ssh_login_pubkey), it also have connecting to SSH server by opening a session called session 1 with the credentials it found before Finally, we can normally interact with the opened session it opened before as we can see all commands works efficiently, we can list directory or either change directory and so on all commands that this user is able to do we can do it At conclusion, we can see as other enumeration SSH enumeration is like them we try to find information as we can to use them for the later stages of penetration testing Concept 7: [SMTP Enumeration] What it is: SMTP(Simple Mail Transfer Protocol) is communication protocol that is used to transfer emails works over port 25/TCP by default and if there is an SSL certificate it will run over port 465/TCP and 587/TCP, we are enumerating SMTP to gather information that we will use it for other attacks so it operates other attacks. The steps of doing SMTP Enumeration:\nFirst, we will try to find which port does SMTP works on and as we can see it works on 25 which says that there is no SSL certificate activated Second, we will try to grab SMTP Banner which reveals information like name and the domain used in emails Third, we are trying to enumerate the users or finding the existed users by using two internal commands(VRFY –\u003e confirms names of valid users and EXPN –\u003e reveals actual address fo users aliases and lists of emails) we can use another tool to find usernames which is called (smtp-user-enum) by giving it the targeted domain or IP and usernames wordlist\nwe will try connecting to server to see if two users exist and how it will respond to us for each one (admin (existed) - commander (not existed))\nFourth, we will use telnet and connect to SMTP server to check the available commands Finally, we now connected to the SMTP server and sending fake email to root user we can use telnet also to send it\nAt conclusion, we can see as other enumeration SMTP enumeration is like them we try to find information as we can to use them for the later stages of penetration testing and operates other attacks. Session Confidence: 🟢 Solid ",
+  "wordCount" : "2859",
   "inLanguage": "en",
   "image": "https://karimabdelazizblog.tech/images/og-default.png","datePublished": "2026-08-27T00:00:00Z",
   "dateModified": "2026-08-27T00:00:00Z",
@@ -143,8 +153,279 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
 }
 </script>
 </head>
-<body id="top">
-    <header class="header">
+<body id="top"><div id="intro-slash-overlay" aria-hidden="true">
+  <div class="intro-curtain intro-curtain--top" id="intro-curtain-top"></div>
+  <div class="intro-curtain intro-curtain--bottom" id="intro-curtain-bottom"></div>
+  <div class="intro-seam-glow" id="intro-seam-glow"></div>
+  <canvas id="intro-spark-canvas"></canvas>
+  <svg id="intro-arrow-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="greenArrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#16a34a" stop-opacity="0" />
+        <stop offset="40%" stop-color="#22c55e" stop-opacity="0.9" />
+        <stop offset="85%" stop-color="#4ade80" stop-opacity="1" />
+        <stop offset="100%" stop-color="#dcfce7" stop-opacity="1" />
+      </linearGradient>
+      <filter id="greenArrowGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    
+    <line id="intro-arrow-beam" x1="60" y1="940" x2="940" y2="60" stroke="url(#greenArrowGrad)" stroke-width="6" stroke-linecap="round" filter="url(#greenArrowGlow)" />
+    
+    <g id="intro-arrowhead" filter="url(#greenArrowGlow)">
+      <polygon points="0,-16 42,0 0,16 10,0" fill="#86efac" stroke="#22c55e" stroke-width="2" />
+    </g>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('intro-slash-overlay');
+  var topCurtain = document.getElementById('intro-curtain-top');
+  var botCurtain = document.getElementById('intro-curtain-bottom');
+  var seamGlow = document.getElementById('intro-seam-glow');
+  var beam = document.getElementById('intro-arrow-beam');
+  var head = document.getElementById('intro-arrowhead');
+  var sparkCanvas = document.getElementById('intro-spark-canvas');
+  if (!overlay || !beam || !head || !sparkCanvas) return;
+
+  function runIntroSlash(forceReplay) {
+    if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
+      overlay.style.display = 'none';
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.remove('intro-pending');
+      overlay.style.display = 'none';
+      return;
+    }
+
+    document.documentElement.classList.add('intro-pending');
+    overlay.style.display = 'block';
+    overlay.classList.remove('is-splitting', 'is-done');
+    topCurtain.style.transform = '';
+    botCurtain.style.transform = '';
+    seamGlow.style.opacity = '0';
+
+    var ctx = sparkCanvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    sparkCanvas.width = W * dpr;
+    sparkCanvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sparks = [];
+    var slashDuration = 420;
+    var totalDuration = 1250;
+    var start = performance.now();
+    var splitTriggered = false;
+
+    function spawnSparks(x, y, count) {
+      for (var i = 0; i < count; i++) {
+        var ang = (-Math.PI / 4) + (Math.random() - 0.5) * 1.9;
+        var spd = 2.5 + Math.random() * 7.5;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 3,
+          vy: Math.sin(ang) * spd + (Math.random() - 0.5) * 3,
+          life: 1.0,
+          decay: 0.028 + Math.random() * 0.03,
+          size: 1.5 + Math.random() * 2.8
+        });
+      }
+    }
+
+    function frame(now) {
+      var elapsed = now - start;
+      var p = Math.min(1, elapsed / slashDuration);
+      var eased = 1 - Math.pow(1 - p, 3);
+
+      
+      var sx = 60 + 880 * eased;
+      var sy = 940 - 880 * eased;
+      var tailX = Math.max(60, sx - 260);
+      var tailY = Math.min(940, sy + 260);
+
+      beam.setAttribute('x1', tailX.toFixed(1));
+      beam.setAttribute('y1', tailY.toFixed(1));
+      beam.setAttribute('x2', sx.toFixed(1));
+      beam.setAttribute('y2', sy.toFixed(1));
+      beam.style.opacity = p < 1 ? '1' : String(Math.max(0, 1 - (elapsed - slashDuration) / 220));
+
+      head.setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') rotate(-45)');
+      head.style.opacity = p < 0.98 ? '1' : '0';
+
+      if (p < 1) {
+        spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
+        seamGlow.style.opacity = String(0.35 + 0.65 * eased);
+      } else if (!splitTriggered) {
+        splitTriggered = true;
+        spawnSparks(W * 0.92, H * 0.08, 18);
+        overlay.classList.add('is-splitting');
+        seamGlow.style.opacity = '0';
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.life > 0.55 ? '#86efac' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (elapsed < totalDuration) {
+        requestAnimationFrame(frame);
+      } else {
+        try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+        document.documentElement.classList.remove('intro-pending');
+        overlay.classList.add('is-done');
+        overlay.style.display = 'none';
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.replayIntroSlash = function () {
+    runIntroSlash(true);
+  };
+
+  runIntroSlash(false);
+})();
+</script><canvas id="sakura-bg" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var canvas = document.getElementById('sakura-bg');
+  if (!canvas) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0;
+  var petals = [];
+  var count = window.innerWidth < 768 ? 9 : 16;
+  var rafId = null;
+
+  var darkColors = [
+    'rgba(34, 197, 94, 0.28)',
+    'rgba(74, 222, 128, 0.22)',
+    'rgba(16, 185, 129, 0.24)',
+    'rgba(134, 239, 172, 0.18)'
+  ];
+  var lightColors = [
+    'rgba(22, 163, 74, 0.22)',
+    'rgba(16, 185, 129, 0.19)',
+    'rgba(34, 197, 94, 0.20)',
+    'rgba(21, 128, 61, 0.16)'
+  ];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makePetal(randomY) {
+    return {
+      x: Math.random() * (W + 120) - 60,
+      y: randomY ? Math.random() * H : -25 - Math.random() * 60,
+      size: 6 + Math.random() * 6,
+      vx: -0.35 + Math.random() * 0.75,
+      vy: 0.45 + Math.random() * 0.65,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.022,
+      swayFreq: 0.008 + Math.random() * 0.012,
+      swayAmp: 0.35 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      colorIdx: Math.floor(Math.random() * 4),
+      flip: Math.random() * Math.PI
+    };
+  }
+
+  function drawSakuraPetal(p, color) {
+    var s = p.size;
+    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+    ctx.lineTo(0, -s * 0.38);
+    ctx.lineTo(s * 0.16, -s * 0.62);
+    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  resize();
+  for (var i = 0; i < count; i++) petals.push(makePetal(true));
+  window.addEventListener('resize', resize);
+
+  function tick() {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var palette = isLight ? lightColors : darkColors;
+
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      p.phase += p.swayFreq;
+      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.flip += 0.015;
+
+      if (p.y > H + 30 || p.x < -80 || p.x > W + 80) {
+        petals[i] = makePetal(false);
+      }
+      drawSakuraPetal(p, palette[p.colorIdx]);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
+})();
+</script>
+<header class="header">
     <nav class="header-nav">
         <div class="logo">
             <a href="https://karimabdelazizblog.tech/" accesskey="h" title="Karim&#39;s Blog (Alt + H)">Karim&#39;s Blog</a>
@@ -210,7 +491,126 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
         </ul>
     </nav>
 </header>
-<main class="main">
+<script id="side-cal-posts" type="application/json">
+[{"date":"2026-05-01","title":"Introduction to information gathering","url":"/posts/ejpt/day-0/introduction-to-information-gathering/","section":"posts"},{"date":"2025-10-31","title":"Lab 1 - Wazuh + Suricata IDS Setup","url":"/projects/wazuh/wazuh-lab-1-ids-setup/","section":"projects"},{"date":"2026-05-08","title":"Active Reconnaissance","url":"/posts/ejpt/day-1/active-reconnaissance/","section":"posts"},{"date":"2025-12-09","title":"Lab 2 - Malware Detection with Wazuh","url":"/projects/wazuh/wazuh-lab-2-malware-detection/","section":"projects"},{"date":"2026-05-25","title":"Lab 3 - SetChain: AI + Blockchain Threat Detection","url":"/projects/wazuh/wazuh-lab-3-setchain/","section":"projects"},{"date":"2026-05-01","title":"Passive Reconnaissance","url":"/posts/ejpt/day-1/passive-reconnaissance/","section":"posts"},{"date":"2026-05-14","title":"Network Primer","url":"/posts/ejpt/day-2/network-primer/","section":"posts"},{"date":"2026-05-30","title":"Host Discovery","url":"/posts/ejpt/day-3/host-discovery/","section":"posts"},{"date":"2026-06-04","title":"Port Scanning","url":"/posts/ejpt/day-4/port-scanning/","section":"posts"},{"date":"2026-06-13","title":"Scanning Optimization","url":"/posts/ejpt/day-5/scanning-optimization/","section":"posts"},{"date":"2026-08-27","title":"Enumeration","url":"/posts/ejpt/day-6/enumeration/","section":"posts"},{"date":"2026-06-15","title":"Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection","url":"/projects/wazuh/research-paper/","section":"projects"}]
+</script>
+
+
+<aside class="side-widgets side-widgets--left side-widgets--article-left" aria-label="Blog Calendar and Quick Navigation">
+  <div class="widget-card cal-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Publish Calendar</span>
+    </div>
+    <div class="cal-nav">
+      <button type="button" id="cal-prev" aria-label="Previous month">‹</button>
+      <span id="cal-month-label" class="cal-month-label"></span>
+      <button type="button" id="cal-next" aria-label="Next month">›</button>
+    </div>
+    <div class="cal-weekdays">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-detail" id="cal-detail">Click a highlighted day to view posts</div>
+  </div>
+
+  <div class="widget-card stats-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Knowledge Base</span>
+    </div>
+    <div class="stats-grid">
+      <a href="/posts/" class="stat-box"><span class="stat-num">8</span><span class="stat-lbl">Notes</span></a>
+      <a href="/projects/" class="stat-box"><span class="stat-num">4</span><span class="stat-lbl">Projects</span></a>
+      <a href="/series/" class="stat-box"><span class="stat-num">2</span><span class="stat-lbl">Series</span></a>
+      <a href="/tags/" class="stat-box"><span class="stat-num">24</span><span class="stat-lbl">Tags</span></a>
+    </div>
+    <div class="widget-links">
+      <a href="/projects/wazuh/research-paper/">📄 Research Paper</a>
+      <a href="/graph/">🕸️ Knowledge Graph</a>
+      <a href="/certs/">🏅 Certifications</a>
+      <a href="/files/karim-cv.pdf?v=3" target="_blank">📎 1-Page ATS CV</a>
+    </div>
+  </div>
+</aside>
+
+<script>
+(function () {
+  var dataEl = document.getElementById('side-cal-posts');
+  var gridEl = document.getElementById('cal-grid');
+  var labelEl = document.getElementById('cal-month-label');
+  var detailEl = document.getElementById('cal-detail');
+  var prevBtn = document.getElementById('cal-prev');
+  var nextBtn = document.getElementById('cal-next');
+  if (!dataEl || !gridEl || !labelEl) return;
+
+  var posts = [];
+  try { posts = JSON.parse(dataEl.textContent || '[]'); } catch (e) {}
+  var byDate = {};
+  posts.forEach(function (p) {
+    if (!byDate[p.date]) byDate[p.date] = [];
+    byDate[p.date].push(p);
+  });
+
+  var now = new Date();
+  var viewYear = now.getFullYear();
+  var viewMonth = now.getMonth();
+  var todayStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function renderCal() {
+    labelEl.textContent = months[viewMonth] + ' ' + viewYear;
+    gridEl.innerHTML = '';
+
+    var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (var i = 0; i < firstDay; i++) {
+      var pad = document.createElement('span');
+      pad.className = 'cal-cell cal-cell--empty';
+      gridEl.appendChild(pad);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-cell';
+      cell.textContent = d;
+
+      if (dateStr === todayStr) cell.classList.add('is-today');
+      if (byDate[dateStr]) {
+        cell.classList.add('has-post');
+        cell.title = byDate[dateStr].map(function (x) { return x.title; }).join(', ');
+        (function (ds, list) {
+          cell.addEventListener('click', function () {
+            detailEl.innerHTML = list.map(function (item) {
+              return '<a href="' + item.url + '">→ ' + item.title + '</a>';
+            }).join('');
+          });
+        })(dateStr, byDate[dateStr]);
+      } else {
+        cell.disabled = true;
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+
+  prevBtn.addEventListener('click', function () {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCal();
+  });
+  nextBtn.addEventListener('click', function () {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCal();
+  });
+
+  renderCal();
+})();
+</script><main class="main">
 
 <article class="post-single">
   <header class="post-header">
@@ -440,6 +840,17 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
   overflow-wrap: break-word;
   max-width: 200px;
   min-width: 90px;
+}
+
+[data-theme="light"] .toc-graph-square-box {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 0 18px rgba(15, 23, 42, 0.05);
+}
+[data-theme="light"] .toc-graph-tooltip {
+  background: rgba(255, 255, 255, 0.97);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
 }
 </style>
 
@@ -674,6 +1085,7 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
 
     function render() {
       tickPhysics();
+      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
       ctx.clearRect(0, 0, width, height);
 
@@ -686,13 +1098,13 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
         ctx.lineTo(l.target.x, l.target.y);
 
         if (isHi) {
-          ctx.strokeStyle = '#22c55e';
+          ctx.strokeStyle = isLight ? '#16a34a' : '#22c55e';
           ctx.lineWidth = 1.3;
           ctx.globalAlpha = 0.95;
         } else {
-          ctx.strokeStyle = '#3f3f46';
+          ctx.strokeStyle = isLight ? '#cbd5e1' : '#3f3f46';
           ctx.lineWidth = 0.75;
-          ctx.globalAlpha = 0.55;
+          ctx.globalAlpha = isLight ? 0.85 : 0.55;
         }
         ctx.stroke();
       }
@@ -1126,7 +1538,7 @@ The steps of doing SMTP Enumeration:</p>
 <p>we can use telnet also to send it</p>
 <p><img alt="7-send-fake-email-to-root-user-by-connecting-to-smtp-using-telnet" loading="lazy" src="/images/ejpt/day-6/enumeration/7-send-fake-email-to-root-user-by-connecting-to-smtp-using-telnet.png"></p>
 <h2 id="at-conclusion-we-can-see-as-other-enumeration-smtp-enumeration-is-like-them-we-try-to-find-information-as-we-can-to-use-them-for-the-later-stages-of-penetration-testing-and-operates-other-attacks">At conclusion, we can see as other enumeration SMTP enumeration is like them we try to find information as we can to use them for the later stages of penetration testing and operates other attacks.<a hidden class="anchor" aria-hidden="true" href="#at-conclusion-we-can-see-as-other-enumeration-smtp-enumeration-is-like-them-we-try-to-find-information-as-we-can-to-use-them-for-the-later-stages-of-penetration-testing-and-operates-other-attacks">#</a></h2>
-<p><strong>Honest rating of today&rsquo;s session:</strong> <code>[ ] 🔴 Struggling</code> | <code>[ ] 🟡 Getting it</code> | <code>[x] 🟢 Solid</code></p>
+<div class="session-rating session-rating--solid">Session Confidence: <span>🟢 Solid</span></div>
 
 
   </div><div class="series-nav">
@@ -1391,6 +1803,8 @@ document.addEventListener('DOMContentLoaded', () => {
 .medium-zoom-image--opened { z-index: 1001; }
 </style>
 
+
+<button type="button" id="replay-intro-btn" title="Replay Green Arrow Intro" onclick="if(window.replayIntroSlash) window.replayIntroSlash();" style="position:fixed;bottom:1.4rem;left:1.2rem;z-index:150;background:var(--entry);color:var(--secondary);border:1px solid var(--border);border-radius:999px;padding:0.35rem 0.72rem;font-size:0.72rem;font-weight:600;cursor:pointer;opacity:0.78;transition:opacity 0.15s,border-color 0.15s,color 0.15s;" onmouseover="this.style.opacity='1';this.style.borderColor='#22c55e';this.style.color='#22c55e'" onmouseout="this.style.opacity='0.78';this.style.borderColor='var(--border)';this.style.color='var(--secondary)'">⚡ Intro</button>
 
 
 <script>

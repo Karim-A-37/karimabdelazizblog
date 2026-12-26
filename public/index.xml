@@ -206,6 +206,13 @@ FTP(File Transfer Protocol on port 21 TCP) is a protocol used to transfer files 
 To do this we will use auxiliary modules inside Metasploit:&lt;/p&gt;</description>
     </item>
     <item>
+      <title>Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Threat Detection</title>
+      <link>https://karimabdelazizblog.tech/projects/wazuh/research-paper/</link>
+      <pubDate>Mon, 15 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://karimabdelazizblog.tech/projects/wazuh/research-paper/</guid>
+      <description>Academic graduation research paper synthesizing Wazuh &#43; Suricata NIDS, endpoint malware defense, and SetChain&amp;#39;s 5-layer AI &#43; IPFS &#43; Hyperledger Fabric autonomous response pipeline.</description>
+    </item>
+    <item>
       <title>About Me</title>
       <link>https://karimabdelazizblog.tech/about/</link>
       <pubDate>Fri, 01 May 2026 00:00:00 +0000</pubDate>
@@ -219,31 +226,31 @@ To do this we will use auxiliary modules inside Metasploit:&lt;/p&gt;</descripti
   border:1.5px solid var(--primary);
   color:var(--primary); text-decoration:none;
   font-size:0.88rem; font-weight:600;
-  transition:background 0.2s,color 0.2s;
+  transition:background 0.2s,color 0.2s,border-color 0.2s;
 }
-.socials a:hover { background:var(--primary); color:var(--theme); }
+.socials a:hover { background:#22c55e; border-color:#22c55e; color:#06120a; }
 .socials svg { width:18px; height:18px; fill:currentColor; flex-shrink:0; }
 
 /* ── Timeline ─────────────────────────────────── */
 .timeline { position:relative; padding-left:1.6rem; margin:1.5rem 0; }
 .timeline::before {
   content:&#39;&#39;; position:absolute; left:0; top:6px;
-  width:2px; bottom:0; background:var(--primary); opacity:0.25;
+  width:2px; bottom:0; background:#22c55e; opacity:0.35;
 }
 .tl-item { position:relative; margin-bottom:2rem; }
 .tl-item::before {
   content:&#39;&#39;; position:absolute; left:-1.6rem; top:5px;
   width:10px; height:10px; border-radius:50%;
-  background:var(--primary); border:2px solid var(--theme);
+  background:#22c55e; border:2px solid var(--theme);
 }
 .tl-date {
   font-size:0.78rem; font-weight:600; letter-spacing:0.04em;
-  opacity:0.55; margin-bottom:0.25rem; text-transform:uppercase;
+  opacity:0.65; margin-bottom:0.25rem; text-transform:uppercase;
 }
 .tl-title { font-size:1rem; font-weight:700; margin:0 0 0.1rem; }
-.tl-org { font-size:0.88rem; opacity:0.65; margin-bottom:0.5rem; }
+.tl-org { font-size:0.88rem; opacity:0.72; margin-bottom:0.5rem; }
 .tl-item ul { margin:0; padding-left:1.2rem; }
-.tl-item li { font-size:0.9rem; margin-bottom:0.2rem; opacity:0.85; }
+.tl-item li { font-size:0.9rem; margin-bottom:0.2rem; opacity:0.88; }
 
 /* ── Skills table ─────────────────────────────── */
 .skills-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.5rem 0; }
@@ -251,24 +258,25 @@ To do this we will use auxiliary modules inside Metasploit:&lt;/p&gt;</descripti
 .skill-card {
   border:1px solid var(--border); border-radius:10px;
   padding:1rem 1.2rem;
+  background:var(--entry);
 }
-.skill-card h4 { margin:0 0 0.5rem; font-size:0.88rem; opacity:0.6; text-transform:uppercase; letter-spacing:0.05em; }
+.skill-card h4 { margin:0 0 0.5rem; font-size:0.88rem; opacity:0.65; text-transform:uppercase; letter-spacing:0.05em; }
 .skill-tags { display:flex; flex-wrap:wrap; gap:0.4rem; }
 .skill-tag {
   font-size:0.78rem; padding:0.2rem 0.55rem; border-radius:20px;
-  border:1px solid var(--primary); opacity:0.85;
+  border:1px solid rgba(34,197,94,0.45); opacity:0.9;
 }
 &lt;/style&gt;
 &lt;div style=&#34;text-align:center;padding:1.5rem 0 0.5rem&#34;&gt;
   &lt;h1 style=&#34;font-size:2rem;margin-bottom:0.2rem&#34;&gt;Karim Abdelaziz&lt;/h1&gt;
-  &lt;p style=&#34;opacity:0.6;margin:0&#34;&gt;Cybersecurity Student &amp;nbsp;·&amp;nbsp; Penetration Testing &amp;nbsp;·&amp;nbsp; Red Team Aspirant&lt;/p&gt;</description>
+  &lt;p style=&#34;opacity:0.72;margin:0&#34;&gt;Cybersecurity Engineer &amp;nbsp;·&amp;nbsp; Penetration Testing &amp;amp; SIEM/XDR&lt;/p&gt;</description>
     </item>
     <item>
       <title>Certifications</title>
       <link>https://karimabdelazizblog.tech/certs/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://karimabdelazizblog.tech/certs/</guid>
-      <description>Professional certifications and credentials.</description>
+      <description>Verified certifications &amp;amp; credentials — visually organized by security, networking, cloud, and quantum domains.</description>
     </item>
     <item>
       <title>Knowledge Graph</title>

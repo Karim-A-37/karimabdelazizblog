@@ -10,7 +10,7 @@
 <meta name="description" content="Security notes, CTF writeups, and projects by Karim Abdelaziz">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/series/ejpt/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.99f524f5935321fda6cd893b11ea2c20d609f16cac0c7496833f2e2aaa233854.css" integrity="sha256-mfUk9ZNTIf2mzYk7EeosINYJ8WysDHSWgz8uKqojOFQ=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.001498058700a4f1c993b47d20d1ee2ea58296b6359e54ef4f7333cbe2dc29ac.css" integrity="sha256-ABSYBYcApPHJk7R9INHuLqWClrY1nlTvT3Mzy&#43;LcKaw=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -37,6 +37,16 @@
 </script><link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/favicon.png" />
 <meta name="theme-color" content="#1a1a2e" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>
+  try {
+    if (!sessionStorage.getItem('karim_intro_done') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro-pending');
+    }
+  } catch (e) {}
+</script>
 <meta property="og:url" content="https://karimabdelazizblog.tech/series/ejpt/">
   <meta property="og:site_name" content="Karim&#39;s Blog">
   <meta property="og:title" content="EJPT">
@@ -51,8 +61,279 @@
   <meta name="twitter:description" content="Security notes, CTF writeups, and projects by Karim Abdelaziz">
 
 </head>
-<body class="list" id="top">
-    <header class="header">
+<body class="list" id="top"><div id="intro-slash-overlay" aria-hidden="true">
+  <div class="intro-curtain intro-curtain--top" id="intro-curtain-top"></div>
+  <div class="intro-curtain intro-curtain--bottom" id="intro-curtain-bottom"></div>
+  <div class="intro-seam-glow" id="intro-seam-glow"></div>
+  <canvas id="intro-spark-canvas"></canvas>
+  <svg id="intro-arrow-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="greenArrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#16a34a" stop-opacity="0" />
+        <stop offset="40%" stop-color="#22c55e" stop-opacity="0.9" />
+        <stop offset="85%" stop-color="#4ade80" stop-opacity="1" />
+        <stop offset="100%" stop-color="#dcfce7" stop-opacity="1" />
+      </linearGradient>
+      <filter id="greenArrowGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    
+    <line id="intro-arrow-beam" x1="60" y1="940" x2="940" y2="60" stroke="url(#greenArrowGrad)" stroke-width="6" stroke-linecap="round" filter="url(#greenArrowGlow)" />
+    
+    <g id="intro-arrowhead" filter="url(#greenArrowGlow)">
+      <polygon points="0,-16 42,0 0,16 10,0" fill="#86efac" stroke="#22c55e" stroke-width="2" />
+    </g>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('intro-slash-overlay');
+  var topCurtain = document.getElementById('intro-curtain-top');
+  var botCurtain = document.getElementById('intro-curtain-bottom');
+  var seamGlow = document.getElementById('intro-seam-glow');
+  var beam = document.getElementById('intro-arrow-beam');
+  var head = document.getElementById('intro-arrowhead');
+  var sparkCanvas = document.getElementById('intro-spark-canvas');
+  if (!overlay || !beam || !head || !sparkCanvas) return;
+
+  function runIntroSlash(forceReplay) {
+    if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
+      overlay.style.display = 'none';
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.remove('intro-pending');
+      overlay.style.display = 'none';
+      return;
+    }
+
+    document.documentElement.classList.add('intro-pending');
+    overlay.style.display = 'block';
+    overlay.classList.remove('is-splitting', 'is-done');
+    topCurtain.style.transform = '';
+    botCurtain.style.transform = '';
+    seamGlow.style.opacity = '0';
+
+    var ctx = sparkCanvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    sparkCanvas.width = W * dpr;
+    sparkCanvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sparks = [];
+    var slashDuration = 420;
+    var totalDuration = 1250;
+    var start = performance.now();
+    var splitTriggered = false;
+
+    function spawnSparks(x, y, count) {
+      for (var i = 0; i < count; i++) {
+        var ang = (-Math.PI / 4) + (Math.random() - 0.5) * 1.9;
+        var spd = 2.5 + Math.random() * 7.5;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 3,
+          vy: Math.sin(ang) * spd + (Math.random() - 0.5) * 3,
+          life: 1.0,
+          decay: 0.028 + Math.random() * 0.03,
+          size: 1.5 + Math.random() * 2.8
+        });
+      }
+    }
+
+    function frame(now) {
+      var elapsed = now - start;
+      var p = Math.min(1, elapsed / slashDuration);
+      var eased = 1 - Math.pow(1 - p, 3);
+
+      
+      var sx = 60 + 880 * eased;
+      var sy = 940 - 880 * eased;
+      var tailX = Math.max(60, sx - 260);
+      var tailY = Math.min(940, sy + 260);
+
+      beam.setAttribute('x1', tailX.toFixed(1));
+      beam.setAttribute('y1', tailY.toFixed(1));
+      beam.setAttribute('x2', sx.toFixed(1));
+      beam.setAttribute('y2', sy.toFixed(1));
+      beam.style.opacity = p < 1 ? '1' : String(Math.max(0, 1 - (elapsed - slashDuration) / 220));
+
+      head.setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') rotate(-45)');
+      head.style.opacity = p < 0.98 ? '1' : '0';
+
+      if (p < 1) {
+        spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
+        seamGlow.style.opacity = String(0.35 + 0.65 * eased);
+      } else if (!splitTriggered) {
+        splitTriggered = true;
+        spawnSparks(W * 0.92, H * 0.08, 18);
+        overlay.classList.add('is-splitting');
+        seamGlow.style.opacity = '0';
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.life > 0.55 ? '#86efac' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (elapsed < totalDuration) {
+        requestAnimationFrame(frame);
+      } else {
+        try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+        document.documentElement.classList.remove('intro-pending');
+        overlay.classList.add('is-done');
+        overlay.style.display = 'none';
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.replayIntroSlash = function () {
+    runIntroSlash(true);
+  };
+
+  runIntroSlash(false);
+})();
+</script><canvas id="sakura-bg" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var canvas = document.getElementById('sakura-bg');
+  if (!canvas) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0;
+  var petals = [];
+  var count = window.innerWidth < 768 ? 9 : 16;
+  var rafId = null;
+
+  var darkColors = [
+    'rgba(34, 197, 94, 0.28)',
+    'rgba(74, 222, 128, 0.22)',
+    'rgba(16, 185, 129, 0.24)',
+    'rgba(134, 239, 172, 0.18)'
+  ];
+  var lightColors = [
+    'rgba(22, 163, 74, 0.22)',
+    'rgba(16, 185, 129, 0.19)',
+    'rgba(34, 197, 94, 0.20)',
+    'rgba(21, 128, 61, 0.16)'
+  ];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makePetal(randomY) {
+    return {
+      x: Math.random() * (W + 120) - 60,
+      y: randomY ? Math.random() * H : -25 - Math.random() * 60,
+      size: 6 + Math.random() * 6,
+      vx: -0.35 + Math.random() * 0.75,
+      vy: 0.45 + Math.random() * 0.65,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.022,
+      swayFreq: 0.008 + Math.random() * 0.012,
+      swayAmp: 0.35 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      colorIdx: Math.floor(Math.random() * 4),
+      flip: Math.random() * Math.PI
+    };
+  }
+
+  function drawSakuraPetal(p, color) {
+    var s = p.size;
+    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+    ctx.lineTo(0, -s * 0.38);
+    ctx.lineTo(s * 0.16, -s * 0.62);
+    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  resize();
+  for (var i = 0; i < count; i++) petals.push(makePetal(true));
+  window.addEventListener('resize', resize);
+
+  function tick() {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var palette = isLight ? lightColors : darkColors;
+
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      p.phase += p.swayFreq;
+      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.flip += 0.015;
+
+      if (p.y > H + 30 || p.x < -80 || p.x > W + 80) {
+        petals[i] = makePetal(false);
+      }
+      drawSakuraPetal(p, palette[p.colorIdx]);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
+})();
+</script>
+<header class="header">
     <nav class="header-nav">
         <div class="logo">
             <a href="https://karimabdelazizblog.tech/" accesskey="h" title="Karim&#39;s Blog (Alt + H)">Karim&#39;s Blog</a>
@@ -118,7 +399,169 @@
         </ul>
     </nav>
 </header>
-<main class="main"> 
+<script id="side-cal-posts" type="application/json">
+[{"date":"2026-05-01","title":"Introduction to information gathering","url":"/posts/ejpt/day-0/introduction-to-information-gathering/","section":"posts"},{"date":"2025-10-31","title":"Lab 1 - Wazuh + Suricata IDS Setup","url":"/projects/wazuh/wazuh-lab-1-ids-setup/","section":"projects"},{"date":"2026-05-08","title":"Active Reconnaissance","url":"/posts/ejpt/day-1/active-reconnaissance/","section":"posts"},{"date":"2025-12-09","title":"Lab 2 - Malware Detection with Wazuh","url":"/projects/wazuh/wazuh-lab-2-malware-detection/","section":"projects"},{"date":"2026-05-25","title":"Lab 3 - SetChain: AI + Blockchain Threat Detection","url":"/projects/wazuh/wazuh-lab-3-setchain/","section":"projects"},{"date":"2026-05-01","title":"Passive Reconnaissance","url":"/posts/ejpt/day-1/passive-reconnaissance/","section":"posts"},{"date":"2026-05-14","title":"Network Primer","url":"/posts/ejpt/day-2/network-primer/","section":"posts"},{"date":"2026-05-30","title":"Host Discovery","url":"/posts/ejpt/day-3/host-discovery/","section":"posts"},{"date":"2026-06-04","title":"Port Scanning","url":"/posts/ejpt/day-4/port-scanning/","section":"posts"},{"date":"2026-06-13","title":"Scanning Optimization","url":"/posts/ejpt/day-5/scanning-optimization/","section":"posts"},{"date":"2026-08-27","title":"Enumeration","url":"/posts/ejpt/day-6/enumeration/","section":"posts"},{"date":"2026-06-15","title":"Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection","url":"/projects/wazuh/research-paper/","section":"projects"}]
+</script>
+
+
+<aside class="side-widgets side-widgets--left" aria-label="Blog Calendar and Quick Navigation">
+  <div class="widget-card cal-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Publish Calendar</span>
+    </div>
+    <div class="cal-nav">
+      <button type="button" id="cal-prev" aria-label="Previous month">‹</button>
+      <span id="cal-month-label" class="cal-month-label"></span>
+      <button type="button" id="cal-next" aria-label="Next month">›</button>
+    </div>
+    <div class="cal-weekdays">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-detail" id="cal-detail">Click a highlighted day to view posts</div>
+  </div>
+
+  <div class="widget-card stats-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Knowledge Base</span>
+    </div>
+    <div class="stats-grid">
+      <a href="/posts/" class="stat-box"><span class="stat-num">8</span><span class="stat-lbl">Notes</span></a>
+      <a href="/projects/" class="stat-box"><span class="stat-num">4</span><span class="stat-lbl">Projects</span></a>
+      <a href="/series/" class="stat-box"><span class="stat-num">2</span><span class="stat-lbl">Series</span></a>
+      <a href="/tags/" class="stat-box"><span class="stat-num">24</span><span class="stat-lbl">Tags</span></a>
+    </div>
+    <div class="widget-links">
+      <a href="/projects/wazuh/research-paper/">📄 Research Paper</a>
+      <a href="/graph/">🕸️ Knowledge Graph</a>
+      <a href="/certs/">🏅 Certifications</a>
+      <a href="/files/karim-cv.pdf?v=3" target="_blank">📎 1-Page ATS CV</a>
+    </div>
+  </div>
+</aside>
+
+<aside class="side-widgets side-widgets--right" aria-label="Profile and Topics">
+  <div class="widget-card profile-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Profile Status</span>
+    </div>
+    <div class="profile-widget__name">Karim Abdelaziz</div>
+    <div class="profile-widget__role">B.Sc. Cybersecurity · CGPA 3.83 (Honors)</div>
+    <div class="profile-widget__badge">● Open to Opportunities</div>
+    <div class="profile-widget__cta">
+      <a href="/about/" class="widget-btn">About Me</a>
+      <a href="/files/karim-cv.pdf?v=3" target="_blank" class="widget-btn widget-btn--primary">ATS CV</a>
+    </div>
+  </div>
+
+  <div class="widget-card topics-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Series &amp; Topics</span>
+    </div>
+    <div class="series-pills">
+      <a href="/series/ejpt/" class="series-pill">
+        <span>ejpt</span>
+        <span class="series-pill__cnt">8</span>
+      </a>
+      <a href="/series/wazuh/" class="series-pill">
+        <span>wazuh</span>
+        <span class="series-pill__cnt">3</span>
+      </a>
+    </div>
+    <div class="topic-cloud">
+      <a href="/tags/ejpt/" class="topic-chip">#Ejpt</a>
+      <a href="/tags/wazuh/" class="topic-chip">#Wazuh</a>
+      <a href="/tags/week-1/" class="topic-chip">#Week-1</a>
+      <a href="/tags/ai/" class="topic-chip">#Ai</a>
+      <a href="/tags/blockchain/" class="topic-chip">#Blockchain</a>
+      <a href="/tags/graduation-project/" class="topic-chip">#Graduation-Project</a>
+      <a href="/tags/hyperledger/" class="topic-chip">#Hyperledger</a>
+      <a href="/tags/ipfs/" class="topic-chip">#Ipfs</a>
+      <a href="/tags/recon/" class="topic-chip">#Recon</a>
+      <a href="/tags/siem/" class="topic-chip">#Siem</a>
+    </div>
+  </div>
+</aside><script>
+(function () {
+  var dataEl = document.getElementById('side-cal-posts');
+  var gridEl = document.getElementById('cal-grid');
+  var labelEl = document.getElementById('cal-month-label');
+  var detailEl = document.getElementById('cal-detail');
+  var prevBtn = document.getElementById('cal-prev');
+  var nextBtn = document.getElementById('cal-next');
+  if (!dataEl || !gridEl || !labelEl) return;
+
+  var posts = [];
+  try { posts = JSON.parse(dataEl.textContent || '[]'); } catch (e) {}
+  var byDate = {};
+  posts.forEach(function (p) {
+    if (!byDate[p.date]) byDate[p.date] = [];
+    byDate[p.date].push(p);
+  });
+
+  var now = new Date();
+  var viewYear = now.getFullYear();
+  var viewMonth = now.getMonth();
+  var todayStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function renderCal() {
+    labelEl.textContent = months[viewMonth] + ' ' + viewYear;
+    gridEl.innerHTML = '';
+
+    var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (var i = 0; i < firstDay; i++) {
+      var pad = document.createElement('span');
+      pad.className = 'cal-cell cal-cell--empty';
+      gridEl.appendChild(pad);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-cell';
+      cell.textContent = d;
+
+      if (dateStr === todayStr) cell.classList.add('is-today');
+      if (byDate[dateStr]) {
+        cell.classList.add('has-post');
+        cell.title = byDate[dateStr].map(function (x) { return x.title; }).join(', ');
+        (function (ds, list) {
+          cell.addEventListener('click', function () {
+            detailEl.innerHTML = list.map(function (item) {
+              return '<a href="' + item.url + '">→ ' + item.title + '</a>';
+            }).join('');
+          });
+        })(dateStr, byDate[dateStr]);
+      } else {
+        cell.disabled = true;
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+
+  prevBtn.addEventListener('click', function () {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCal();
+  });
+  nextBtn.addEventListener('click', function () {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCal();
+  });
+
+  renderCal();
+})();
+</script><main class="main"> 
 <header class="page-header"><nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
     <a href='https://karimabdelazizblog.tech/'>Home</a>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -283,6 +726,8 @@ Concept 1: [Port Scanning] What it is: in port scanning we try to discover which
   onScroll();
 })();
 </script>
+
+<button type="button" id="replay-intro-btn" title="Replay Green Arrow Intro" onclick="if(window.replayIntroSlash) window.replayIntroSlash();" style="position:fixed;bottom:1.4rem;left:1.2rem;z-index:150;background:var(--entry);color:var(--secondary);border:1px solid var(--border);border-radius:999px;padding:0.35rem 0.72rem;font-size:0.72rem;font-weight:600;cursor:pointer;opacity:0.78;transition:opacity 0.15s,border-color 0.15s,color 0.15s;" onmouseover="this.style.opacity='1';this.style.borderColor='#22c55e';this.style.color='#22c55e'" onmouseout="this.style.opacity='0.78';this.style.borderColor='var(--border)';this.style.color='var(--secondary)'">⚡ Intro</button>
 
 
 <script>

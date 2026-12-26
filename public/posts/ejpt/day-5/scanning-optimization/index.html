@@ -18,7 +18,7 @@ Firewalls are considered filters of any type of server if we need to filter ping
 so we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.99f524f5935321fda6cd893b11ea2c20d609f16cac0c7496833f2e2aaa233854.css" integrity="sha256-mfUk9ZNTIf2mzYk7EeosINYJ8WysDHSWgz8uKqojOFQ=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.001498058700a4f1c993b47d20d1ee2ea58296b6359e54ef4f7333cbe2dc29ac.css" integrity="sha256-ABSYBYcApPHJk7R9INHuLqWClrY1nlTvT3Mzy&#43;LcKaw=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -44,6 +44,16 @@ so we want to detect if there is a firewall on target or not, to do this we will
 </script><link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/favicon.png" />
 <meta name="theme-color" content="#1a1a2e" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>
+  try {
+    if (!sessionStorage.getItem('karim_intro_done') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro-pending');
+    }
+  } catch (e) {}
+</script>
 <meta property="og:url" content="https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/">
   <meta property="og:site_name" content="Karim&#39;s Blog">
   <meta property="og:title" content="Scanning Optimization">
@@ -110,8 +120,8 @@ so we want to detect if there is a firewall on target or not, to do this we will
   "keywords": [
     "ejpt", "scanning-optimization", "week-1"
   ],
-  "articleBody": "Concepts Learned The Concepts i have learned in this session\nConcept 1: [Firewall Detection] What it is: Firewalls are considered filters of any type of server if we need to filter ping requests(ICMP echo requests) we need to create rule and put it inside the firewall and based on that rule it will decide to pass the packet or drop(filter) it.\nso we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following\nfor using this option like the following\nas we can see in the previous image we see it says 100 unfiltered from this we say that there is no firewall or it exist but doesn’t filter on the specific ports we scanned which are most 100 famous ports using option (-F), also as we can see if we capture the process using Wireshark as following image we can see that it uses packets with ACK flag is set to detect if it filter packets or not\nConcept 2: [Intrusion Detection System(IDS) Evasion] What it is: IDS is system that monitors network for any malicious activity, we are trying to use different techniques to evade this IDS if it is existing:\nfragmentation –\u003e is a technique which Nmap fragment packets into smaller portions of packets, fragmentation is breaking down a packet into smaller individual packets that reassembled as final one when it is arrived to destination , it also takes different options like: –ttl –\u003e to specify time to live for packets manually –data-length –\u003e append random data to packets we send –mtu –\u003e it is maximum transmitted unit, which we specify the size of packet transmitted, it is multiply of 8 like (8,16,24,32) using option (-f) as we can see : Before fragmentation - - After fragmentation - - One more thing: many modern firewalls, IDS/IPS systems, cloud providers, and Linux network stacks reassemble fragments or simply drop fragmented scans, so `-f` is much less effective today than it was years ago. For a lab or coursework environment it's useful to learn, but in real networks it often provides little or no evasion benefit. Decoy –\u003e in Nmap is used to make it harder for a target or IDS/IPS to determine which IP address is actually performing the scan it is known as spoofing, as we can see in the following images how to use decoy IPs - - For your cybersecurity studies, decoys are useful for understanding **IP spoofing concepts, IDS evasion techniques, and how security monitoring correlates scan traffic**, but they are not a reliable way to hide your identity on modern networks. Concept 3: [Optimizing Nmap scan] What it is: we are increasing scan performance and manipulate it to get more efficient results like slow down scan or fast up scan by option (-T0:5) it is also called time template we use it to evade the IDS like when we slow down scan when we deal with IDS and when we deal with old network:\n-T0 –\u003e Paranoid –\u003e Extremely slow, designed to avoid IDS detection -T1 –\u003e Sneaky –\u003e Very slow, low network footprint -T2 –\u003e Polite –\u003e Reduces bandwidth usage -T3 –\u003e Normal –\u003e Default timing -T4 –\u003e Aggressive –\u003e Faster scans on reliable networks -T5 –\u003e Insane –\u003e Very fast, may miss results each time template has unique name that represent its usage, here are two examples one is using T1 and the other use s T4: T1 –\u003e as we can it is very slow - T4 –\u003e as we can see it is very fast - here are some options we use to customize time:\n–scan-delay (time(s/m/h))–\u003e to adjust delay between probes or packets are sent between each other or between one and another - –max-scan-delay (time(s/m/h))–\u003e to adjust delay between probes or packets are sent between each other or between one and another by adding maximum delay that must not be exceeded but it is lower and not exceeded the specified time what i mean is it is may be less than the specified time but it must not exceed it –host-timeout (time(s/m/h))–\u003e give up on target after this time , we use it if we scan large number of IPs or large CIDR Concept 4: [Output Manipulating] What it is: we can save output of Nmap for next phases of penetration testing operation in different formats like :\n-oN –\u003e Normal Format like output in the terminal screen -oX –\u003e XML Format to use it inside Metasploit for exploitation -oS –\u003e script Kiddie Format , but it doesn’t used too much -oG –\u003e Grepable Format to use in commands like grep and other usage, but it doesn’t used too much -oA –\u003e for all three main formats (-oN + -oX + -oG) all at once -v –\u003e for amount of details info displays on terminal screen while scan is running, we increase (v) for more details like (-vv) –reason –\u003e to reason anything like why port appears on that state here is example of using XML format inside Metasploit: Commands Learned The commands i have learned during this session\nFirewall detection using -sA 1# -sA --\u003e scan ports to find if they are filtered or not 2nmap -Pn -sA -F 5.196.105.14 Decoy and Fragmentation 1# -D --\u003e for Decoy to add spoofing IPs 2#-f --data-length 200 --\u003e to fragmentation and appended randowm data lenght is 200 3nmap -Pn -sS -sV - -F -D 192.168.210.120 192.168.210.121 192.168.210.122 -f --data-length 200 5.196.105.14 Honest rating of today’s session: [ ] 🔴 Struggling | [ ] 🟡 Getting it | [x] 🟢 Solid\n",
-  "wordCount" : "955",
+  "articleBody": "Concepts Learned The Concepts i have learned in this session\nConcept 1: [Firewall Detection] What it is: Firewalls are considered filters of any type of server if we need to filter ping requests(ICMP echo requests) we need to create rule and put it inside the firewall and based on that rule it will decide to pass the packet or drop(filter) it.\nso we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following\nfor using this option like the following\nas we can see in the previous image we see it says 100 unfiltered from this we say that there is no firewall or it exist but doesn’t filter on the specific ports we scanned which are most 100 famous ports using option (-F), also as we can see if we capture the process using Wireshark as following image we can see that it uses packets with ACK flag is set to detect if it filter packets or not\nConcept 2: [Intrusion Detection System(IDS) Evasion] What it is: IDS is system that monitors network for any malicious activity, we are trying to use different techniques to evade this IDS if it is existing:\nfragmentation –\u003e is a technique which Nmap fragment packets into smaller portions of packets, fragmentation is breaking down a packet into smaller individual packets that reassembled as final one when it is arrived to destination , it also takes different options like: –ttl –\u003e to specify time to live for packets manually –data-length –\u003e append random data to packets we send –mtu –\u003e it is maximum transmitted unit, which we specify the size of packet transmitted, it is multiply of 8 like (8,16,24,32) using option (-f) as we can see : Before fragmentation - - After fragmentation - - One more thing: many modern firewalls, IDS/IPS systems, cloud providers, and Linux network stacks reassemble fragments or simply drop fragmented scans, so `-f` is much less effective today than it was years ago. For a lab or coursework environment it's useful to learn, but in real networks it often provides little or no evasion benefit. Decoy –\u003e in Nmap is used to make it harder for a target or IDS/IPS to determine which IP address is actually performing the scan it is known as spoofing, as we can see in the following images how to use decoy IPs - - For your cybersecurity studies, decoys are useful for understanding **IP spoofing concepts, IDS evasion techniques, and how security monitoring correlates scan traffic**, but they are not a reliable way to hide your identity on modern networks. Concept 3: [Optimizing Nmap scan] What it is: we are increasing scan performance and manipulate it to get more efficient results like slow down scan or fast up scan by option (-T0:5) it is also called time template we use it to evade the IDS like when we slow down scan when we deal with IDS and when we deal with old network:\n-T0 –\u003e Paranoid –\u003e Extremely slow, designed to avoid IDS detection -T1 –\u003e Sneaky –\u003e Very slow, low network footprint -T2 –\u003e Polite –\u003e Reduces bandwidth usage -T3 –\u003e Normal –\u003e Default timing -T4 –\u003e Aggressive –\u003e Faster scans on reliable networks -T5 –\u003e Insane –\u003e Very fast, may miss results each time template has unique name that represent its usage, here are two examples one is using T1 and the other use s T4: T1 –\u003e as we can it is very slow - T4 –\u003e as we can see it is very fast - here are some options we use to customize time:\n–scan-delay (time(s/m/h))–\u003e to adjust delay between probes or packets are sent between each other or between one and another - –max-scan-delay (time(s/m/h))–\u003e to adjust delay between probes or packets are sent between each other or between one and another by adding maximum delay that must not be exceeded but it is lower and not exceeded the specified time what i mean is it is may be less than the specified time but it must not exceed it –host-timeout (time(s/m/h))–\u003e give up on target after this time , we use it if we scan large number of IPs or large CIDR Concept 4: [Output Manipulating] What it is: we can save output of Nmap for next phases of penetration testing operation in different formats like :\n-oN –\u003e Normal Format like output in the terminal screen -oX –\u003e XML Format to use it inside Metasploit for exploitation -oS –\u003e script Kiddie Format , but it doesn’t used too much -oG –\u003e Grepable Format to use in commands like grep and other usage, but it doesn’t used too much -oA –\u003e for all three main formats (-oN + -oX + -oG) all at once -v –\u003e for amount of details info displays on terminal screen while scan is running, we increase (v) for more details like (-vv) –reason –\u003e to reason anything like why port appears on that state here is example of using XML format inside Metasploit: Commands Learned The commands i have learned during this session\nFirewall detection using -sA 1# -sA --\u003e scan ports to find if they are filtered or not 2nmap -Pn -sA -F 5.196.105.14 Decoy and Fragmentation 1# -D --\u003e for Decoy to add spoofing IPs 2#-f --data-length 200 --\u003e to fragmentation and appended randowm data lenght is 200 3nmap -Pn -sS -sV - -F -D 192.168.210.120 192.168.210.121 192.168.210.122 -f --data-length 200 5.196.105.14 Session Confidence: 🟢 Solid ",
+  "wordCount" : "940",
   "inLanguage": "en",
   "image": "https://karimabdelazizblog.tech/images/og-default.png","datePublished": "2026-06-13T00:00:00Z",
   "dateModified": "2026-06-13T00:00:00Z",
@@ -134,8 +144,279 @@ so we want to detect if there is a firewall on target or not, to do this we will
 }
 </script>
 </head>
-<body id="top">
-    <header class="header">
+<body id="top"><div id="intro-slash-overlay" aria-hidden="true">
+  <div class="intro-curtain intro-curtain--top" id="intro-curtain-top"></div>
+  <div class="intro-curtain intro-curtain--bottom" id="intro-curtain-bottom"></div>
+  <div class="intro-seam-glow" id="intro-seam-glow"></div>
+  <canvas id="intro-spark-canvas"></canvas>
+  <svg id="intro-arrow-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="greenArrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#16a34a" stop-opacity="0" />
+        <stop offset="40%" stop-color="#22c55e" stop-opacity="0.9" />
+        <stop offset="85%" stop-color="#4ade80" stop-opacity="1" />
+        <stop offset="100%" stop-color="#dcfce7" stop-opacity="1" />
+      </linearGradient>
+      <filter id="greenArrowGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    
+    <line id="intro-arrow-beam" x1="60" y1="940" x2="940" y2="60" stroke="url(#greenArrowGrad)" stroke-width="6" stroke-linecap="round" filter="url(#greenArrowGlow)" />
+    
+    <g id="intro-arrowhead" filter="url(#greenArrowGlow)">
+      <polygon points="0,-16 42,0 0,16 10,0" fill="#86efac" stroke="#22c55e" stroke-width="2" />
+    </g>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('intro-slash-overlay');
+  var topCurtain = document.getElementById('intro-curtain-top');
+  var botCurtain = document.getElementById('intro-curtain-bottom');
+  var seamGlow = document.getElementById('intro-seam-glow');
+  var beam = document.getElementById('intro-arrow-beam');
+  var head = document.getElementById('intro-arrowhead');
+  var sparkCanvas = document.getElementById('intro-spark-canvas');
+  if (!overlay || !beam || !head || !sparkCanvas) return;
+
+  function runIntroSlash(forceReplay) {
+    if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
+      overlay.style.display = 'none';
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.remove('intro-pending');
+      overlay.style.display = 'none';
+      return;
+    }
+
+    document.documentElement.classList.add('intro-pending');
+    overlay.style.display = 'block';
+    overlay.classList.remove('is-splitting', 'is-done');
+    topCurtain.style.transform = '';
+    botCurtain.style.transform = '';
+    seamGlow.style.opacity = '0';
+
+    var ctx = sparkCanvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    sparkCanvas.width = W * dpr;
+    sparkCanvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sparks = [];
+    var slashDuration = 420;
+    var totalDuration = 1250;
+    var start = performance.now();
+    var splitTriggered = false;
+
+    function spawnSparks(x, y, count) {
+      for (var i = 0; i < count; i++) {
+        var ang = (-Math.PI / 4) + (Math.random() - 0.5) * 1.9;
+        var spd = 2.5 + Math.random() * 7.5;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 3,
+          vy: Math.sin(ang) * spd + (Math.random() - 0.5) * 3,
+          life: 1.0,
+          decay: 0.028 + Math.random() * 0.03,
+          size: 1.5 + Math.random() * 2.8
+        });
+      }
+    }
+
+    function frame(now) {
+      var elapsed = now - start;
+      var p = Math.min(1, elapsed / slashDuration);
+      var eased = 1 - Math.pow(1 - p, 3);
+
+      
+      var sx = 60 + 880 * eased;
+      var sy = 940 - 880 * eased;
+      var tailX = Math.max(60, sx - 260);
+      var tailY = Math.min(940, sy + 260);
+
+      beam.setAttribute('x1', tailX.toFixed(1));
+      beam.setAttribute('y1', tailY.toFixed(1));
+      beam.setAttribute('x2', sx.toFixed(1));
+      beam.setAttribute('y2', sy.toFixed(1));
+      beam.style.opacity = p < 1 ? '1' : String(Math.max(0, 1 - (elapsed - slashDuration) / 220));
+
+      head.setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') rotate(-45)');
+      head.style.opacity = p < 0.98 ? '1' : '0';
+
+      if (p < 1) {
+        spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
+        seamGlow.style.opacity = String(0.35 + 0.65 * eased);
+      } else if (!splitTriggered) {
+        splitTriggered = true;
+        spawnSparks(W * 0.92, H * 0.08, 18);
+        overlay.classList.add('is-splitting');
+        seamGlow.style.opacity = '0';
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.life > 0.55 ? '#86efac' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (elapsed < totalDuration) {
+        requestAnimationFrame(frame);
+      } else {
+        try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+        document.documentElement.classList.remove('intro-pending');
+        overlay.classList.add('is-done');
+        overlay.style.display = 'none';
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.replayIntroSlash = function () {
+    runIntroSlash(true);
+  };
+
+  runIntroSlash(false);
+})();
+</script><canvas id="sakura-bg" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var canvas = document.getElementById('sakura-bg');
+  if (!canvas) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0;
+  var petals = [];
+  var count = window.innerWidth < 768 ? 9 : 16;
+  var rafId = null;
+
+  var darkColors = [
+    'rgba(34, 197, 94, 0.28)',
+    'rgba(74, 222, 128, 0.22)',
+    'rgba(16, 185, 129, 0.24)',
+    'rgba(134, 239, 172, 0.18)'
+  ];
+  var lightColors = [
+    'rgba(22, 163, 74, 0.22)',
+    'rgba(16, 185, 129, 0.19)',
+    'rgba(34, 197, 94, 0.20)',
+    'rgba(21, 128, 61, 0.16)'
+  ];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makePetal(randomY) {
+    return {
+      x: Math.random() * (W + 120) - 60,
+      y: randomY ? Math.random() * H : -25 - Math.random() * 60,
+      size: 6 + Math.random() * 6,
+      vx: -0.35 + Math.random() * 0.75,
+      vy: 0.45 + Math.random() * 0.65,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.022,
+      swayFreq: 0.008 + Math.random() * 0.012,
+      swayAmp: 0.35 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      colorIdx: Math.floor(Math.random() * 4),
+      flip: Math.random() * Math.PI
+    };
+  }
+
+  function drawSakuraPetal(p, color) {
+    var s = p.size;
+    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+    ctx.lineTo(0, -s * 0.38);
+    ctx.lineTo(s * 0.16, -s * 0.62);
+    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  resize();
+  for (var i = 0; i < count; i++) petals.push(makePetal(true));
+  window.addEventListener('resize', resize);
+
+  function tick() {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var palette = isLight ? lightColors : darkColors;
+
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      p.phase += p.swayFreq;
+      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.flip += 0.015;
+
+      if (p.y > H + 30 || p.x < -80 || p.x > W + 80) {
+        petals[i] = makePetal(false);
+      }
+      drawSakuraPetal(p, palette[p.colorIdx]);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
+})();
+</script>
+<header class="header">
     <nav class="header-nav">
         <div class="logo">
             <a href="https://karimabdelazizblog.tech/" accesskey="h" title="Karim&#39;s Blog (Alt + H)">Karim&#39;s Blog</a>
@@ -201,7 +482,126 @@ so we want to detect if there is a firewall on target or not, to do this we will
         </ul>
     </nav>
 </header>
-<main class="main">
+<script id="side-cal-posts" type="application/json">
+[{"date":"2026-05-01","title":"Introduction to information gathering","url":"/posts/ejpt/day-0/introduction-to-information-gathering/","section":"posts"},{"date":"2025-10-31","title":"Lab 1 - Wazuh + Suricata IDS Setup","url":"/projects/wazuh/wazuh-lab-1-ids-setup/","section":"projects"},{"date":"2026-05-08","title":"Active Reconnaissance","url":"/posts/ejpt/day-1/active-reconnaissance/","section":"posts"},{"date":"2025-12-09","title":"Lab 2 - Malware Detection with Wazuh","url":"/projects/wazuh/wazuh-lab-2-malware-detection/","section":"projects"},{"date":"2026-05-25","title":"Lab 3 - SetChain: AI + Blockchain Threat Detection","url":"/projects/wazuh/wazuh-lab-3-setchain/","section":"projects"},{"date":"2026-05-01","title":"Passive Reconnaissance","url":"/posts/ejpt/day-1/passive-reconnaissance/","section":"posts"},{"date":"2026-05-14","title":"Network Primer","url":"/posts/ejpt/day-2/network-primer/","section":"posts"},{"date":"2026-05-30","title":"Host Discovery","url":"/posts/ejpt/day-3/host-discovery/","section":"posts"},{"date":"2026-06-04","title":"Port Scanning","url":"/posts/ejpt/day-4/port-scanning/","section":"posts"},{"date":"2026-06-13","title":"Scanning Optimization","url":"/posts/ejpt/day-5/scanning-optimization/","section":"posts"},{"date":"2026-08-27","title":"Enumeration","url":"/posts/ejpt/day-6/enumeration/","section":"posts"},{"date":"2026-06-15","title":"Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection","url":"/projects/wazuh/research-paper/","section":"projects"}]
+</script>
+
+
+<aside class="side-widgets side-widgets--left side-widgets--article-left" aria-label="Blog Calendar and Quick Navigation">
+  <div class="widget-card cal-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Publish Calendar</span>
+    </div>
+    <div class="cal-nav">
+      <button type="button" id="cal-prev" aria-label="Previous month">‹</button>
+      <span id="cal-month-label" class="cal-month-label"></span>
+      <button type="button" id="cal-next" aria-label="Next month">›</button>
+    </div>
+    <div class="cal-weekdays">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-detail" id="cal-detail">Click a highlighted day to view posts</div>
+  </div>
+
+  <div class="widget-card stats-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Knowledge Base</span>
+    </div>
+    <div class="stats-grid">
+      <a href="/posts/" class="stat-box"><span class="stat-num">8</span><span class="stat-lbl">Notes</span></a>
+      <a href="/projects/" class="stat-box"><span class="stat-num">4</span><span class="stat-lbl">Projects</span></a>
+      <a href="/series/" class="stat-box"><span class="stat-num">2</span><span class="stat-lbl">Series</span></a>
+      <a href="/tags/" class="stat-box"><span class="stat-num">24</span><span class="stat-lbl">Tags</span></a>
+    </div>
+    <div class="widget-links">
+      <a href="/projects/wazuh/research-paper/">📄 Research Paper</a>
+      <a href="/graph/">🕸️ Knowledge Graph</a>
+      <a href="/certs/">🏅 Certifications</a>
+      <a href="/files/karim-cv.pdf?v=3" target="_blank">📎 1-Page ATS CV</a>
+    </div>
+  </div>
+</aside>
+
+<script>
+(function () {
+  var dataEl = document.getElementById('side-cal-posts');
+  var gridEl = document.getElementById('cal-grid');
+  var labelEl = document.getElementById('cal-month-label');
+  var detailEl = document.getElementById('cal-detail');
+  var prevBtn = document.getElementById('cal-prev');
+  var nextBtn = document.getElementById('cal-next');
+  if (!dataEl || !gridEl || !labelEl) return;
+
+  var posts = [];
+  try { posts = JSON.parse(dataEl.textContent || '[]'); } catch (e) {}
+  var byDate = {};
+  posts.forEach(function (p) {
+    if (!byDate[p.date]) byDate[p.date] = [];
+    byDate[p.date].push(p);
+  });
+
+  var now = new Date();
+  var viewYear = now.getFullYear();
+  var viewMonth = now.getMonth();
+  var todayStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function renderCal() {
+    labelEl.textContent = months[viewMonth] + ' ' + viewYear;
+    gridEl.innerHTML = '';
+
+    var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (var i = 0; i < firstDay; i++) {
+      var pad = document.createElement('span');
+      pad.className = 'cal-cell cal-cell--empty';
+      gridEl.appendChild(pad);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-cell';
+      cell.textContent = d;
+
+      if (dateStr === todayStr) cell.classList.add('is-today');
+      if (byDate[dateStr]) {
+        cell.classList.add('has-post');
+        cell.title = byDate[dateStr].map(function (x) { return x.title; }).join(', ');
+        (function (ds, list) {
+          cell.addEventListener('click', function () {
+            detailEl.innerHTML = list.map(function (item) {
+              return '<a href="' + item.url + '">→ ' + item.title + '</a>';
+            }).join('');
+          });
+        })(dateStr, byDate[dateStr]);
+      } else {
+        cell.disabled = true;
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+
+  prevBtn.addEventListener('click', function () {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCal();
+  });
+  nextBtn.addEventListener('click', function () {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCal();
+  });
+
+  renderCal();
+})();
+</script><main class="main">
 
 <article class="post-single">
   <header class="post-header">
@@ -440,6 +840,17 @@ so we want to detect if there is a firewall on target or not, to do this we will
   max-width: 200px;
   min-width: 90px;
 }
+
+[data-theme="light"] .toc-graph-square-box {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 0 18px rgba(15, 23, 42, 0.05);
+}
+[data-theme="light"] .toc-graph-tooltip {
+  background: rgba(255, 255, 255, 0.97);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
 </style>
 
 <script>
@@ -673,6 +1084,7 @@ so we want to detect if there is a firewall on target or not, to do this we will
 
     function render() {
       tickPhysics();
+      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
       ctx.clearRect(0, 0, width, height);
 
@@ -685,13 +1097,13 @@ so we want to detect if there is a firewall on target or not, to do this we will
         ctx.lineTo(l.target.x, l.target.y);
 
         if (isHi) {
-          ctx.strokeStyle = '#22c55e';
+          ctx.strokeStyle = isLight ? '#16a34a' : '#22c55e';
           ctx.lineWidth = 1.3;
           ctx.globalAlpha = 0.95;
         } else {
-          ctx.strokeStyle = '#3f3f46';
+          ctx.strokeStyle = isLight ? '#cbd5e1' : '#3f3f46';
           ctx.lineWidth = 0.75;
-          ctx.globalAlpha = 0.55;
+          ctx.globalAlpha = isLight ? 0.85 : 0.55;
         }
         ctx.stroke();
       }
@@ -1063,7 +1475,7 @@ we can save output of Nmap for next phases of penetration testing operation in d
 </span></span><span style="display:flex;"><span style="white-space:pre;-webkit-user-select:none;user-select:none;margin-right:0.4em;padding:0 0.4em 0 0.4em;color:#7f7f7f">3</span><span>nmap -Pn -sS -sV - -F -D 192.168.210.120 192.168.210.121 192.168.210.122 -f --data-length <span style="color:#ae81ff">200</span> 5.196.105.14
 </span></span></code></pre></div><p><img alt="decoy-nmap-1" loading="lazy" src="/images/ejpt/day-5/scanning-optimization/decoy-nmap-1.png"></p>
 <hr>
-<p><strong>Honest rating of today&rsquo;s session:</strong> <code>[ ] 🔴 Struggling</code> | <code>[ ] 🟡 Getting it</code> | <code>[x] 🟢 Solid</code></p>
+<div class="session-rating session-rating--solid">Session Confidence: <span>🟢 Solid</span></div>
 
 
   </div><div class="series-nav">
@@ -1331,6 +1743,8 @@ document.addEventListener('DOMContentLoaded', () => {
 .medium-zoom-image--opened { z-index: 1001; }
 </style>
 
+
+<button type="button" id="replay-intro-btn" title="Replay Green Arrow Intro" onclick="if(window.replayIntroSlash) window.replayIntroSlash();" style="position:fixed;bottom:1.4rem;left:1.2rem;z-index:150;background:var(--entry);color:var(--secondary);border:1px solid var(--border);border-radius:999px;padding:0.35rem 0.72rem;font-size:0.72rem;font-weight:600;cursor:pointer;opacity:0.78;transition:opacity 0.15s,border-color 0.15s,color 0.15s;" onmouseover="this.style.opacity='1';this.style.borderColor='#22c55e';this.style.color='#22c55e'" onmouseout="this.style.opacity='0.78';this.style.borderColor='var(--border)';this.style.color='var(--secondary)'">⚡ Intro</button>
 
 
 <script>

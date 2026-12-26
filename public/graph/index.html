@@ -10,7 +10,7 @@
 <meta name="description" content="Interactive 2D Knowledge Graph of Karim&rsquo;s cybersecurity notes, labs, tools, and research.">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/graph/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.99f524f5935321fda6cd893b11ea2c20d609f16cac0c7496833f2e2aaa233854.css" integrity="sha256-mfUk9ZNTIf2mzYk7EeosINYJ8WysDHSWgz8uKqojOFQ=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.001498058700a4f1c993b47d20d1ee2ea58296b6359e54ef4f7333cbe2dc29ac.css" integrity="sha256-ABSYBYcApPHJk7R9INHuLqWClrY1nlTvT3Mzy&#43;LcKaw=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -36,6 +36,16 @@
 </script><link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="apple-touch-icon" href="/favicon.png" />
 <meta name="theme-color" content="#1a1a2e" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>
+  try {
+    if (!sessionStorage.getItem('karim_intro_done') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro-pending');
+    }
+  } catch (e) {}
+</script>
 <meta property="og:url" content="https://karimabdelazizblog.tech/graph/">
   <meta property="og:site_name" content="Karim&#39;s Blog">
   <meta property="og:title" content="Knowledge Graph">
@@ -98,8 +108,279 @@
 }
 </script>
 </head>
-<body id="top">
-    <header class="header">
+<body id="top"><div id="intro-slash-overlay" aria-hidden="true">
+  <div class="intro-curtain intro-curtain--top" id="intro-curtain-top"></div>
+  <div class="intro-curtain intro-curtain--bottom" id="intro-curtain-bottom"></div>
+  <div class="intro-seam-glow" id="intro-seam-glow"></div>
+  <canvas id="intro-spark-canvas"></canvas>
+  <svg id="intro-arrow-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="greenArrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#16a34a" stop-opacity="0" />
+        <stop offset="40%" stop-color="#22c55e" stop-opacity="0.9" />
+        <stop offset="85%" stop-color="#4ade80" stop-opacity="1" />
+        <stop offset="100%" stop-color="#dcfce7" stop-opacity="1" />
+      </linearGradient>
+      <filter id="greenArrowGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    
+    <line id="intro-arrow-beam" x1="60" y1="940" x2="940" y2="60" stroke="url(#greenArrowGrad)" stroke-width="6" stroke-linecap="round" filter="url(#greenArrowGlow)" />
+    
+    <g id="intro-arrowhead" filter="url(#greenArrowGlow)">
+      <polygon points="0,-16 42,0 0,16 10,0" fill="#86efac" stroke="#22c55e" stroke-width="2" />
+    </g>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('intro-slash-overlay');
+  var topCurtain = document.getElementById('intro-curtain-top');
+  var botCurtain = document.getElementById('intro-curtain-bottom');
+  var seamGlow = document.getElementById('intro-seam-glow');
+  var beam = document.getElementById('intro-arrow-beam');
+  var head = document.getElementById('intro-arrowhead');
+  var sparkCanvas = document.getElementById('intro-spark-canvas');
+  if (!overlay || !beam || !head || !sparkCanvas) return;
+
+  function runIntroSlash(forceReplay) {
+    if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
+      overlay.style.display = 'none';
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.remove('intro-pending');
+      overlay.style.display = 'none';
+      return;
+    }
+
+    document.documentElement.classList.add('intro-pending');
+    overlay.style.display = 'block';
+    overlay.classList.remove('is-splitting', 'is-done');
+    topCurtain.style.transform = '';
+    botCurtain.style.transform = '';
+    seamGlow.style.opacity = '0';
+
+    var ctx = sparkCanvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    sparkCanvas.width = W * dpr;
+    sparkCanvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sparks = [];
+    var slashDuration = 420;
+    var totalDuration = 1250;
+    var start = performance.now();
+    var splitTriggered = false;
+
+    function spawnSparks(x, y, count) {
+      for (var i = 0; i < count; i++) {
+        var ang = (-Math.PI / 4) + (Math.random() - 0.5) * 1.9;
+        var spd = 2.5 + Math.random() * 7.5;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 3,
+          vy: Math.sin(ang) * spd + (Math.random() - 0.5) * 3,
+          life: 1.0,
+          decay: 0.028 + Math.random() * 0.03,
+          size: 1.5 + Math.random() * 2.8
+        });
+      }
+    }
+
+    function frame(now) {
+      var elapsed = now - start;
+      var p = Math.min(1, elapsed / slashDuration);
+      var eased = 1 - Math.pow(1 - p, 3);
+
+      
+      var sx = 60 + 880 * eased;
+      var sy = 940 - 880 * eased;
+      var tailX = Math.max(60, sx - 260);
+      var tailY = Math.min(940, sy + 260);
+
+      beam.setAttribute('x1', tailX.toFixed(1));
+      beam.setAttribute('y1', tailY.toFixed(1));
+      beam.setAttribute('x2', sx.toFixed(1));
+      beam.setAttribute('y2', sy.toFixed(1));
+      beam.style.opacity = p < 1 ? '1' : String(Math.max(0, 1 - (elapsed - slashDuration) / 220));
+
+      head.setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') rotate(-45)');
+      head.style.opacity = p < 0.98 ? '1' : '0';
+
+      if (p < 1) {
+        spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
+        seamGlow.style.opacity = String(0.35 + 0.65 * eased);
+      } else if (!splitTriggered) {
+        splitTriggered = true;
+        spawnSparks(W * 0.92, H * 0.08, 18);
+        overlay.classList.add('is-splitting');
+        seamGlow.style.opacity = '0';
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.life > 0.55 ? '#86efac' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (elapsed < totalDuration) {
+        requestAnimationFrame(frame);
+      } else {
+        try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+        document.documentElement.classList.remove('intro-pending');
+        overlay.classList.add('is-done');
+        overlay.style.display = 'none';
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.replayIntroSlash = function () {
+    runIntroSlash(true);
+  };
+
+  runIntroSlash(false);
+})();
+</script><canvas id="sakura-bg" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var canvas = document.getElementById('sakura-bg');
+  if (!canvas) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0;
+  var petals = [];
+  var count = window.innerWidth < 768 ? 9 : 16;
+  var rafId = null;
+
+  var darkColors = [
+    'rgba(34, 197, 94, 0.28)',
+    'rgba(74, 222, 128, 0.22)',
+    'rgba(16, 185, 129, 0.24)',
+    'rgba(134, 239, 172, 0.18)'
+  ];
+  var lightColors = [
+    'rgba(22, 163, 74, 0.22)',
+    'rgba(16, 185, 129, 0.19)',
+    'rgba(34, 197, 94, 0.20)',
+    'rgba(21, 128, 61, 0.16)'
+  ];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makePetal(randomY) {
+    return {
+      x: Math.random() * (W + 120) - 60,
+      y: randomY ? Math.random() * H : -25 - Math.random() * 60,
+      size: 6 + Math.random() * 6,
+      vx: -0.35 + Math.random() * 0.75,
+      vy: 0.45 + Math.random() * 0.65,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.022,
+      swayFreq: 0.008 + Math.random() * 0.012,
+      swayAmp: 0.35 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      colorIdx: Math.floor(Math.random() * 4),
+      flip: Math.random() * Math.PI
+    };
+  }
+
+  function drawSakuraPetal(p, color) {
+    var s = p.size;
+    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+    ctx.lineTo(0, -s * 0.38);
+    ctx.lineTo(s * 0.16, -s * 0.62);
+    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  resize();
+  for (var i = 0; i < count; i++) petals.push(makePetal(true));
+  window.addEventListener('resize', resize);
+
+  function tick() {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var palette = isLight ? lightColors : darkColors;
+
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      p.phase += p.swayFreq;
+      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.flip += 0.015;
+
+      if (p.y > H + 30 || p.x < -80 || p.x > W + 80) {
+        petals[i] = makePetal(false);
+      }
+      drawSakuraPetal(p, palette[p.colorIdx]);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
+})();
+</script>
+<header class="header">
     <nav class="header-nav">
         <div class="logo">
             <a href="https://karimabdelazizblog.tech/" accesskey="h" title="Karim&#39;s Blog (Alt + H)">Karim&#39;s Blog</a>
@@ -328,6 +609,16 @@
         "weight":  8 ,
         "summary": "Concepts Learned The Concepts i have learned at this session\nConcept 1: [Enumeration] What it is: Enumeration …"
       },{
+        "id": "/projects/wazuh/research-paper/",
+        "title": "Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection",
+        "url": "/projects/wazuh/research-paper/",
+        "category": "Projects",
+        "section": "projects",
+        "series": [],
+        "tags": ["research-paper","wazuh","siem","suricata","ai","blockchain","hyperledger","ipfs","graduation-project"],
+        "weight":  999 ,
+        "summary": " GRADUATION RESEARCH PAPER · 2026 Author: Karim Abdelaziz  ·  Affiliation: Dept. of Cybersecurity, Alexandria …"
+      },{
         "id": "/about/",
         "title": "About Me",
         "url": "/about/",
@@ -336,7 +627,7 @@
         "series": [],
         "tags": [],
         "weight":  999 ,
-        "summary": " Karim Abdelaziz Cybersecurity Student  ·  Penetration Testing  ·  Red Team Aspirant\n"
+        "summary": " Karim Abdelaziz Cybersecurity Engineer  ·  Penetration Testing \u0026amp; SIEM/XDR\n"
       },{
         "id": "/archives/",
         "title": "Archive",
@@ -356,7 +647,7 @@
         "series": [],
         "tags": [],
         "weight":  999 ,
-        "summary": " CCNA Security Cisco Certified Network Associate Security Cisco\nMar 2026\nView Credential → Networking CCNAv7: …"
+        "summary": " Network Defense \u0026amp; VPNs ✓ Credly Verified Cisco Certified Network Associate Security Cisco · Mar 2026\nApplies …"
       }]
 </script>
 
@@ -401,7 +692,7 @@
   font-weight: 900;
   letter-spacing: -0.03em;
   margin: 0;
-  color: #f4f4f5;
+  color: var(--primary, #f4f4f5);
 }
 
  
@@ -409,8 +700,8 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  background: #18181b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--entry, #18181b);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   border-radius: 8px;
   padding: 0.35rem 0.65rem;
 }
@@ -419,24 +710,24 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: #111113;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--theme, #111113);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
   border-radius: 6px;
   padding: 0.25rem 0.6rem;
 }
 .graph-search svg {
-  color: #71717a;
+  color: var(--secondary, #71717a);
 }
 #graph-search {
   background: transparent;
   border: none;
   outline: none;
   font-size: 0.78rem;
-  color: #e4e4e7;
+  color: var(--primary, #e4e4e7);
   width: 140px;
 }
 #graph-search::placeholder {
-  color: #71717a;
+  color: var(--secondary, #71717a);
 }
 
 .graph-actions {
@@ -449,27 +740,48 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #111113;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--theme, #111113);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   border-radius: 5px;
-  color: #a1a1aa;
+  color: var(--secondary, #a1a1aa);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .graph-actions button:hover {
-  background: #27272a;
-  color: #f4f4f5;
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--entry, #27272a);
+  color: #22c55e;
+  border-color: #22c55e;
 }
 
 .graph-meta {
   font-size: 0.72rem;
-  color: #71717a;
+  color: var(--secondary, #71717a);
   font-family: monospace;
   padding-left: 0.3rem;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid var(--border, rgba(255, 255, 255, 0.08));
 }
+
+[data-theme="light"] .obsidian-graph-wrapper {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 0 40px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .graph-tooltip {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+}
+[data-theme="light"] .graph-tooltip__title { color: #0f172a; }
+[data-theme="light"] .graph-tooltip__summary { color: #475569; }
+[data-theme="light"] .graph-legend {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+[data-theme="light"] .legend-item { color: #334155; }
+[data-theme="light"] .legend-dot--hub { background: #0f172a; box-shadow: none; }
+[data-theme="light"] .legend-dot--note { background: #475569; }
+[data-theme="light"] .legend-dot--leaf { background: #94a3b8; }
 
  
 .obsidian-graph-wrapper {
@@ -652,7 +964,7 @@
     'Network Primer': ['TCP 3-Way Handshake', 'UDP Headers', 'OSI 7 Layers', 'CIDR Subnetting', 'Routing Gateway'],
     'Host Discovery': ['ARP Sweeps', 'ICMP Echo', 'TCP SYN Ping', 'UDP Discovery', 'Netdiscover'],
     'Port Scanning': ['SYN Stealth (-sS)', 'Connect Scan (-sT)', 'UDP Scan (-sU)', 'Service Version (-sV)', 'OS Detection (-O)', 'NSE Scripts'],
-    'Scanning Optmization': ['Timing Templates (T0-T5)', 'Packet Fragment (-f)', 'Decoy Scan (-D)', 'MTU Spoofing', 'ACK Probe (-sA)'],
+    'Scanning Optimization': ['Timing Templates (T0-T5)', 'Packet Fragment (-f)', 'Decoy Scan (-D)', 'MTU Spoofing', 'ACK Probe (-sA)'],
     'Enumeration': ['FTP Port 21', 'SMB/Samba (139/445)', 'Apache HTTP (80/443)', 'MySQL DB (3306)', 'SSH (22)', 'SMTP Mail (25)', 'Smbclient', 'Rpcclient Anonymous'],
     'Lab 1 - Wazuh + Suricata IDS Setup': ['Suricata NIDS Engine', 'Fast.log Alerts', 'Eve.json Stream', 'Promiscuous Mode', 'Ruleset Tuning'],
     'Lab 2 - Malware Detection with Wazuh': ['File Integrity Monitoring (FIM)', 'Sysmon Process Logs', 'VirusTotal API Integration', 'XML Alert Decoders'],
@@ -933,6 +1245,7 @@
 
   function render() {
     tickPhysics();
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
     ctx.save();
     ctx.clearRect(0, 0, width, height);
@@ -950,13 +1263,13 @@
       ctx.lineTo(l.target.x, l.target.y);
 
       if (isHighlighted) {
-        ctx.strokeStyle = '#22c55e';
+        ctx.strokeStyle = isLight ? '#16a34a' : '#22c55e';
         ctx.lineWidth = 1.6;
         ctx.globalAlpha = 0.95;
       } else {
-        ctx.strokeStyle = '#3f3f46';
+        ctx.strokeStyle = isLight ? '#cbd5e1' : '#3f3f46';
         ctx.lineWidth = 0.75;
-        ctx.globalAlpha = hoveredNode ? 0.08 : 0.38;
+        ctx.globalAlpha = hoveredNode ? 0.12 : (isLight ? 0.75 : 0.38);
       }
       ctx.stroke();
     }
@@ -971,9 +1284,9 @@
 
       var alpha = 1;
       if (hoveredNode) {
-        alpha = (isHovered || isLinked) ? 1 : 0.12;
+        alpha = (isHovered || isLinked) ? 1 : 0.14;
       } else if (!isMatch) {
-        alpha = 0.12;
+        alpha = 0.14;
       }
       ctx.globalAlpha = alpha;
 
@@ -981,19 +1294,22 @@
       if (isHovered || (searchQuery && isMatch)) {
         ctx.beginPath();
         ctx.arc(node.x, node.y, node.radius + 5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.35)';
+        ctx.fillStyle = isLight ? 'rgba(22, 163, 74, 0.25)' : 'rgba(34, 197, 94, 0.35)';
         ctx.fill();
       }
 
       
+      var baseColor = isLight
+        ? (node.type === 'category' ? '#0f172a' : (node.type === 'note' ? '#475569' : '#94a3b8'))
+        : node.color;
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-      ctx.fillStyle = isHovered ? COLOR_HOVER : node.color;
+      ctx.fillStyle = isHovered ? (isLight ? '#16a34a' : COLOR_HOVER) : baseColor;
       ctx.fill();
 
       
       if (node.type === 'category') {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.25)' : 'rgba(255, 255, 255, 0.35)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
       }
@@ -1005,12 +1321,12 @@
       if (showLabel) {
         var isCat = (node.type === 'category');
         ctx.font = (isCat ? 'bold 12px' : '500 10px') + ' Inter, sans-serif';
-        ctx.fillStyle = isHovered ? '#22c55e' : (isCat ? '#ffffff' : '#d4d4d8');
+        ctx.fillStyle = isHovered ? (isLight ? '#16a34a' : '#22c55e') : (isCat ? (isLight ? '#0f172a' : '#ffffff') : (isLight ? '#334155' : '#d4d4d8'));
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
 
         
-        ctx.strokeStyle = '#141416';
+        ctx.strokeStyle = isLight ? '#f8fafc' : '#141416';
         ctx.lineWidth = 3;
         ctx.strokeText(node.title, node.x, node.y + node.radius + 4);
         ctx.fillText(node.title, node.x, node.y + node.radius + 4);
@@ -1257,6 +1573,8 @@ document.addEventListener('DOMContentLoaded', () => {
 .medium-zoom-image--opened { z-index: 1001; }
 </style>
 
+
+<button type="button" id="replay-intro-btn" title="Replay Green Arrow Intro" onclick="if(window.replayIntroSlash) window.replayIntroSlash();" style="position:fixed;bottom:1.4rem;left:1.2rem;z-index:150;background:var(--entry);color:var(--secondary);border:1px solid var(--border);border-radius:999px;padding:0.35rem 0.72rem;font-size:0.72rem;font-weight:600;cursor:pointer;opacity:0.78;transition:opacity 0.15s,border-color 0.15s,color 0.15s;" onmouseover="this.style.opacity='1';this.style.borderColor='#22c55e';this.style.color='#22c55e'" onmouseout="this.style.opacity='0.78';this.style.borderColor='var(--border)';this.style.color='var(--secondary)'">⚡ Intro</button>
 
 
 <script>

@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto" data-theme="dark">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Threat Detection | Karim&#39;s Blog</title>
+<meta name="keywords" content="research-paper, wazuh, siem, suricata, ai, blockchain, hyperledger, ipfs, graduation-project">
+<meta name="description" content="Academic graduation research paper synthesizing Wazuh &#43; Suricata NIDS, endpoint malware defense, and SetChain&#39;s 5-layer AI &#43; IPFS &#43; Hyperledger Fabric autonomous response pipeline.">
+<meta name="author" content="Karim Abdelaziz">
+<link rel="canonical" href="https://karimabdelazizblog.tech/projects/wazuh/research-paper/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.001498058700a4f1c993b47d20d1ee2ea58296b6359e54ef4f7333cbe2dc29ac.css" integrity="sha256-ABSYBYcApPHJk7R9INHuLqWClrY1nlTvT3Mzy&#43;LcKaw=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://karimabdelazizblog.tech/apple-touch-icon.png">
+<link rel="mask-icon" href="https://karimabdelazizblog.tech/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://karimabdelazizblog.tech/projects/wazuh/research-paper/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "light") {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/favicon.png" />
+<meta name="theme-color" content="#1a1a2e" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>
+  try {
+    if (!sessionStorage.getItem('karim_intro_done') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('intro-pending');
+    }
+  } catch (e) {}
+</script>
+<meta property="og:url" content="https://karimabdelazizblog.tech/projects/wazuh/research-paper/">
+  <meta property="og:site_name" content="Karim&#39;s Blog">
+  <meta property="og:title" content="Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection">
+  <meta property="og:description" content="Academic graduation research paper synthesizing Wazuh &#43; Suricata NIDS, endpoint malware defense, and SetChain&#39;s 5-layer AI &#43; IPFS &#43; Hyperledger Fabric autonomous response pipeline.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="projects">
+    <meta property="article:published_time" content="2026-06-15T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-06-15T00:00:00+00:00">
+    <meta property="article:tag" content="Research-Paper">
+    <meta property="article:tag" content="Wazuh">
+    <meta property="article:tag" content="Siem">
+    <meta property="article:tag" content="Suricata">
+    <meta property="article:tag" content="Ai">
+    <meta property="article:tag" content="Blockchain">
+      <meta property="og:image" content="https://karimabdelazizblog.tech/images/og-default.png">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://karimabdelazizblog.tech/images/og-default.png">
+  <meta name="twitter:title" content="Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection">
+  <meta name="twitter:description" content="Academic graduation research paper synthesizing Wazuh &#43; Suricata NIDS, endpoint malware defense, and SetChain&#39;s 5-layer AI &#43; IPFS &#43; Hyperledger Fabric autonomous response pipeline.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Projects",
+      "item": "https://karimabdelazizblog.tech/projects/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Wazuh SIEM \u0026 XDR Labs",
+      "item": "https://karimabdelazizblog.tech/projects/wazuh/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  3 ,
+      "name": "Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection",
+      "item": "https://karimabdelazizblog.tech/projects/wazuh/research-paper/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection",
+  "name": "Research Paper — SetChain: Integrated SIEM\/XDR, 5-Layer AI \u0026 Blockchain Threat Detection",
+  "description": "Academic graduation research paper synthesizing Wazuh + Suricata NIDS, endpoint malware defense, and SetChain's 5-layer AI + IPFS + Hyperledger Fabric autonomous response pipeline.",
+  "keywords": [
+    "research-paper", "wazuh", "siem", "suricata", "ai", "blockchain", "hyperledger", "ipfs", "graduation-project"
+  ],
+  "articleBody": " GRADUATION RESEARCH PAPER · 2026 Author: Karim Abdelaziz · Affiliation: Dept. of Cybersecurity, Alexandria National University · Repository: github.com/Karim-A-37/Wazuh 🖨️ Print / Save Paper PDF ← All Wazuh Labs 📋Abstract Modern Security Operations Centers (SOCs) face three compounding challenges: overwhelming alert fatigue from noisy network sensors, fragmented visibility between perimeter intrusion detection and endpoint telemetry, and mutable audit logs that can be tampered with after a breach. This paper presents SetChain, an end-to-end automated threat detection, triage, and immutable response architecture built atop Wazuh SIEM/XDR and Suricata NIDS. Across three progressive implementation phases—network intrusion detection, multi-layered endpoint malware defense, and autonomous AI-blockchain orchestration—SetChain filters low-value telemetry at the Wazuh Manager, evaluates high-signal events through a 5-layer AI pipeline (Isolation Forest anomaly detection, XGBoost classification, MITRE/CVE enrichment, LLM playbook synthesis, and a RAG-enabled SOC analyst assistant), packages indicators in STIX 2.1, stores forensic artifacts on IPFS, anchors cryptographic hashes onto a Hyperledger Fabric permissioned ledger, and triggers automated Wazuh Active Response containment.\nKeywords: Wazuh SIEM/XDR, Suricata NIDS, SOAR (n8n), 5-Layer AI, STIX 2.1, IPFS, Hyperledger Fabric, Active Response\n1. Introduction \u0026 Problem Statement Enterprise security monitoring often suffers from disconnected tooling: network IDS engines generate thousands of alerts per hour without host context, while endpoint agents log file and process events in silos. Furthermore, traditional SIEM databases remain vulnerable to privileged log alteration, undermining forensic integrity during incident response.\nSetChain addresses four concrete operational gaps:\nAlert Fatigue: High-volume Suricata rules (such as ET INFO HTTP parameter rules) flood analysts unless rate-limited before orchestration. Perimeter–Endpoint Blindness: Network alerts must be correlated with host-level File Integrity Monitoring (FIM), Sysmon process trees, and malware hash lookups. Slow Manual Triage: Translating raw JSON alerts into actionable containment commands introduces critical dwell time. Log Mutability: Security teams need tamper-evident provenance proving when an indicator was observed and what automated action was executed. 2. End-to-End Architecture \u0026 Testbed Topology SetChain unifies network sensing, endpoint telemetry, SOAR workflow automation, AI triage, and blockchain immutability in a single closed-loop pipeline.\nflowchart TB A[\"Suricata NIDS + Wazuh Agents (Rocky Linux / Ubuntu / Windows 10)\"] --\u003e B[\"Wazuh Manager + Smart Alert Filter\"] B --\u003e|Filtered High-Signal Alerts| C[\"n8n SOAR Webhook Orchestrator\"] C --\u003e D[\"5-Layer AI Engine (Isolation Forest + XGBoost + LLM Playbook + RAG)\"] D --\u003e|IGNORE| E[\"Log \u0026 Archive\"] D --\u003e|ACTION_REQUIRED| F[\"STIX 2.1 Bundle + Threat Intel\"] F --\u003e G[\"IPFS Off-Chain Forensic Storage\"] F --\u003e H[\"Hyperledger Fabric ThreatIntel Chaincode\"] F --\u003e I[\"Wazuh Active Response (Host Containment)\"]Multi-VM Laboratory Testbed Node Operating System Primary Role Wazuh Server Rocky Linux / Ubuntu Wazuh Manager, Indexer, Dashboard, Smart Alert Filter Monitored Sensor \u0026 AI Host Ubuntu Linux Suricata NIDS (eve.json), Docker (n8n, IPFS), Fabric Peer, FastAPI AI Engine Endpoint Target Windows 10 Wazuh Agent, Sysmon, Windows Defender, APTSimulator evaluation Adversary Node Kali Linux Nmap port scans, DVWA SQLi/XSS, tmNIDS, SSH brute-force 3. Phase I — Perimeter \u0026 Network Intrusion Detection The first phase establishes network visibility by coupling Suricata NIDS (Emerging Threats Open ruleset) with Wazuh Manager ingestion via eve.json.\nWeb Attack Detection (DVWA): Controlled SQL Injection (' OR '1'='1) and Reflected/Stored Cross-Site Scripting (XSS) payloads from Kali Linux triggered Suricata HTTP signature rules, which were decoded and surfaced in the Wazuh Dashboard. Automated NIDS Validation (tmNIDS): Executed standardized network test cases including malicious User-Agent detection (Test ID 3) and Tor exit-node connection detection (Test ID 5), confirming end-to-end packet-to-SIEM alerting. ℹ️Companion Implementation Full installation commands, Suricata RPM configuration, and DVWA/tmNIDS test logs are documented in Lab 1 — Wazuh + Suricata IDS Setup.\n4. Phase II — Endpoint \u0026 Fileless Malware Detection Phase II extends visibility inside the host operating system using four complementary defense layers:\nFile Integrity Monitoring (FIM): Real-time syscheck tracking on sensitive web and system directories, detecting unauthorized PHP webshells and configuration tampering. CDB Hash Lists: Custom Wazuh Constant Database lists matching known-malicious MD5/SHA256 hashes at alert evaluation time. VirusTotal API Integration: Automated hash enrichment directly from Wazuh FIM alerts to distinguish benign file updates from known malware. Windows Defender + Sysmon Telemetry: Forwarding Windows Defender detections and granular Sysmon process-creation/memory events to catch fileless malware and simulated adversary activity (APTSimulator). ℹ️Companion Implementation Step-by-step ossec.conf XML blocks, Sysmon rules, and APTSimulator analysis are in Lab 2 — Malware Detection with Wazuh.\n5. Phase III — SetChain Autonomous AI \u0026 Blockchain Pipeline Phase III integrates the SetChain autonomous decision and immutable audit architecture:\n5.1 Smart Alert Filter (Pre-SOAR Rate Limiting) A custom Wazuh integration (custom-n8n-smart) prevents webhook storms using per-rule rate windows (max_count, window_seconds, silence_seconds), an always-forward critical rule list, and suppression of known low-value noise.\n5.2 5-Layer AI Analysis Engine (FastAPI) Layer 1 \u0026 2 (ML Triage): Isolation Forest anomaly scoring combined with XGBoost supervised classification to separate benign noise from ACTION_REQUIRED threats. Layer 3 \u0026 4 (Context \u0026 Playbook): Threat intelligence correlation and LLM playbook generation (llama3-70b-8192 via Groq) producing structured containment guidance. Layer 5 (RAG SOC Assistant): /n8n-log and /chat endpoints grounding analyst Q\u0026A in live n8n execution history. 5.3 STIX 2.1, IPFS \u0026 Hyperledger Fabric When ACTION_REQUIRED is returned, n8n packages the event into a STIX 2.1 bundle, persists full forensic artifacts on IPFS, and invokes a Node.js Blockchain Connector API to commit the immutable record and IPFS CID to the ThreatIntel chaincode on Hyperledger Fabric (peer0.org1 / peer0.org2). Simultaneously, n8n calls the Wazuh API to execute Active Response on the affected agent.\nℹ️Companion Implementation Complete Docker Compose, n8n node configurations, chaincode, and 13 production troubleshooting fixes are documented in Lab 3 — SetChain: AI + Blockchain Threat Detection.\n6. Experimental Validation \u0026 Engineering Mitigations All 7 end-to-end validation scenarios passed in the live testbed:\nValidation Test Trigger / Input Observed Outcome Full Pipeline (ACTION_REQUIRED) High-severity alert / real SSH brute-force Filtered → AI flagged → STIX 2.1 → IPFS + Fabric commit → Active Response Low-Severity Suppression (IGNORE) Benign / noisy rule event Suppressed by Smart Filter or classified IGNORE with zero containment RAG Chatbot Context Analyst query on /chat Accurate recall of recent n8n pipeline decisions via /n8n-log Ledger Immutability Direct Fabric chaincode query Confirmed endorsement across org1 \u0026 org2 with matching IPFS CID Key engineering fixes resolved during integration included disabling N8N_SECURE_COOKIE for local lab HTTP access, replacing browser fetch in n8n Code nodes with this.helpers.httpRequest, correcting nested JSON expressions for Wazuh API Active Response ({\"command\": \"!...\" }), and using PEER_TLS endorsement across both Fabric organizations.\n7. Conclusion \u0026 Future Work SetChain demonstrates that open-source SIEM/XDR tooling (Wazuh + Suricata) can be elevated into an autonomous, tamper-evident security platform without proprietary licensing. Combining rate-limited alert forwarding, multi-layer ML/LLM triage, and permissioned blockchain provenance reduces analyst workload while preserving cryptographic auditability. Future work includes multi-tenant Fabric channels, automated STIX TAXII feed sharing, and continuous retraining of the XGBoost classifier on live SOC feedback.\n8. Companion Labs \u0026 Repository Lab 1: Wazuh + Suricata IDS Setup Lab 2: Malware Detection with Wazuh Lab 3: SetChain: AI + Blockchain Threat Detection Source Code \u0026 Documentation: github.com/Karim-A-37/Wazuh ",
+  "wordCount" : "1149",
+  "inLanguage": "en",
+  "image": "https://karimabdelazizblog.tech/images/og-default.png","datePublished": "2026-06-15T00:00:00Z",
+  "dateModified": "2026-06-15T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Karim Abdelaziz"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://karimabdelazizblog.tech/projects/wazuh/research-paper/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Karim's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://karimabdelazizblog.tech/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top"><div id="intro-slash-overlay" aria-hidden="true">
+  <div class="intro-curtain intro-curtain--top" id="intro-curtain-top"></div>
+  <div class="intro-curtain intro-curtain--bottom" id="intro-curtain-bottom"></div>
+  <div class="intro-seam-glow" id="intro-seam-glow"></div>
+  <canvas id="intro-spark-canvas"></canvas>
+  <svg id="intro-arrow-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="greenArrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#16a34a" stop-opacity="0" />
+        <stop offset="40%" stop-color="#22c55e" stop-opacity="0.9" />
+        <stop offset="85%" stop-color="#4ade80" stop-opacity="1" />
+        <stop offset="100%" stop-color="#dcfce7" stop-opacity="1" />
+      </linearGradient>
+      <filter id="greenArrowGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    
+    <line id="intro-arrow-beam" x1="60" y1="940" x2="940" y2="60" stroke="url(#greenArrowGrad)" stroke-width="6" stroke-linecap="round" filter="url(#greenArrowGlow)" />
+    
+    <g id="intro-arrowhead" filter="url(#greenArrowGlow)">
+      <polygon points="0,-16 42,0 0,16 10,0" fill="#86efac" stroke="#22c55e" stroke-width="2" />
+    </g>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('intro-slash-overlay');
+  var topCurtain = document.getElementById('intro-curtain-top');
+  var botCurtain = document.getElementById('intro-curtain-bottom');
+  var seamGlow = document.getElementById('intro-seam-glow');
+  var beam = document.getElementById('intro-arrow-beam');
+  var head = document.getElementById('intro-arrowhead');
+  var sparkCanvas = document.getElementById('intro-spark-canvas');
+  if (!overlay || !beam || !head || !sparkCanvas) return;
+
+  function runIntroSlash(forceReplay) {
+    if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
+      overlay.style.display = 'none';
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.remove('intro-pending');
+      overlay.style.display = 'none';
+      return;
+    }
+
+    document.documentElement.classList.add('intro-pending');
+    overlay.style.display = 'block';
+    overlay.classList.remove('is-splitting', 'is-done');
+    topCurtain.style.transform = '';
+    botCurtain.style.transform = '';
+    seamGlow.style.opacity = '0';
+
+    var ctx = sparkCanvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    sparkCanvas.width = W * dpr;
+    sparkCanvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sparks = [];
+    var slashDuration = 420;
+    var totalDuration = 1250;
+    var start = performance.now();
+    var splitTriggered = false;
+
+    function spawnSparks(x, y, count) {
+      for (var i = 0; i < count; i++) {
+        var ang = (-Math.PI / 4) + (Math.random() - 0.5) * 1.9;
+        var spd = 2.5 + Math.random() * 7.5;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 3,
+          vy: Math.sin(ang) * spd + (Math.random() - 0.5) * 3,
+          life: 1.0,
+          decay: 0.028 + Math.random() * 0.03,
+          size: 1.5 + Math.random() * 2.8
+        });
+      }
+    }
+
+    function frame(now) {
+      var elapsed = now - start;
+      var p = Math.min(1, elapsed / slashDuration);
+      var eased = 1 - Math.pow(1 - p, 3);
+
+      
+      var sx = 60 + 880 * eased;
+      var sy = 940 - 880 * eased;
+      var tailX = Math.max(60, sx - 260);
+      var tailY = Math.min(940, sy + 260);
+
+      beam.setAttribute('x1', tailX.toFixed(1));
+      beam.setAttribute('y1', tailY.toFixed(1));
+      beam.setAttribute('x2', sx.toFixed(1));
+      beam.setAttribute('y2', sy.toFixed(1));
+      beam.style.opacity = p < 1 ? '1' : String(Math.max(0, 1 - (elapsed - slashDuration) / 220));
+
+      head.setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') rotate(-45)');
+      head.style.opacity = p < 0.98 ? '1' : '0';
+
+      if (p < 1) {
+        spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
+        seamGlow.style.opacity = String(0.35 + 0.65 * eased);
+      } else if (!splitTriggered) {
+        splitTriggered = true;
+        spawnSparks(W * 0.92, H * 0.08, 18);
+        overlay.classList.add('is-splitting');
+        seamGlow.style.opacity = '0';
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.life > 0.55 ? '#86efac' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (elapsed < totalDuration) {
+        requestAnimationFrame(frame);
+      } else {
+        try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+        document.documentElement.classList.remove('intro-pending');
+        overlay.classList.add('is-done');
+        overlay.style.display = 'none';
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.replayIntroSlash = function () {
+    runIntroSlash(true);
+  };
+
+  runIntroSlash(false);
+})();
+</script><canvas id="sakura-bg" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var canvas = document.getElementById('sakura-bg');
+  if (!canvas) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0;
+  var petals = [];
+  var count = window.innerWidth < 768 ? 9 : 16;
+  var rafId = null;
+
+  var darkColors = [
+    'rgba(34, 197, 94, 0.28)',
+    'rgba(74, 222, 128, 0.22)',
+    'rgba(16, 185, 129, 0.24)',
+    'rgba(134, 239, 172, 0.18)'
+  ];
+  var lightColors = [
+    'rgba(22, 163, 74, 0.22)',
+    'rgba(16, 185, 129, 0.19)',
+    'rgba(34, 197, 94, 0.20)',
+    'rgba(21, 128, 61, 0.16)'
+  ];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makePetal(randomY) {
+    return {
+      x: Math.random() * (W + 120) - 60,
+      y: randomY ? Math.random() * H : -25 - Math.random() * 60,
+      size: 6 + Math.random() * 6,
+      vx: -0.35 + Math.random() * 0.75,
+      vy: 0.45 + Math.random() * 0.65,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.022,
+      swayFreq: 0.008 + Math.random() * 0.012,
+      swayAmp: 0.35 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      colorIdx: Math.floor(Math.random() * 4),
+      flip: Math.random() * Math.PI
+    };
+  }
+
+  function drawSakuraPetal(p, color) {
+    var s = p.size;
+    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+    ctx.lineTo(0, -s * 0.38);
+    ctx.lineTo(s * 0.16, -s * 0.62);
+    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  resize();
+  for (var i = 0; i < count; i++) petals.push(makePetal(true));
+  window.addEventListener('resize', resize);
+
+  function tick() {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var palette = isLight ? lightColors : darkColors;
+
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      p.phase += p.swayFreq;
+      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.flip += 0.015;
+
+      if (p.y > H + 30 || p.x < -80 || p.x > W + 80) {
+        petals[i] = makePetal(false);
+      }
+      drawSakuraPetal(p, palette[p.colorIdx]);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
+})();
+</script>
+<header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://karimabdelazizblog.tech/" accesskey="h" title="Karim&#39;s Blog (Alt + H)">Karim&#39;s Blog</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://karimabdelazizblog.tech/posts/" title="Notes">
+                    <span>Notes</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://karimabdelazizblog.tech/projects/" title="Projects">
+                    <span>Projects</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://karimabdelazizblog.tech/graph/" title="Graph">
+                    <span>Graph</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://karimabdelazizblog.tech/search/" title="Search (Alt &#43; /)" accesskey=/>
+                    <span>Search</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://karimabdelazizblog.tech/archives/" title="Archive">
+                    <span>Archive</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://karimabdelazizblog.tech/certs/" title="Certs">
+                    <span>Certs</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://karimabdelazizblog.tech/about/" title="About">
+                    <span>About</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<script id="side-cal-posts" type="application/json">
+[{"date":"2026-05-01","title":"Introduction to information gathering","url":"/posts/ejpt/day-0/introduction-to-information-gathering/","section":"posts"},{"date":"2025-10-31","title":"Lab 1 - Wazuh + Suricata IDS Setup","url":"/projects/wazuh/wazuh-lab-1-ids-setup/","section":"projects"},{"date":"2026-05-08","title":"Active Reconnaissance","url":"/posts/ejpt/day-1/active-reconnaissance/","section":"posts"},{"date":"2025-12-09","title":"Lab 2 - Malware Detection with Wazuh","url":"/projects/wazuh/wazuh-lab-2-malware-detection/","section":"projects"},{"date":"2026-05-25","title":"Lab 3 - SetChain: AI + Blockchain Threat Detection","url":"/projects/wazuh/wazuh-lab-3-setchain/","section":"projects"},{"date":"2026-05-01","title":"Passive Reconnaissance","url":"/posts/ejpt/day-1/passive-reconnaissance/","section":"posts"},{"date":"2026-05-14","title":"Network Primer","url":"/posts/ejpt/day-2/network-primer/","section":"posts"},{"date":"2026-05-30","title":"Host Discovery","url":"/posts/ejpt/day-3/host-discovery/","section":"posts"},{"date":"2026-06-04","title":"Port Scanning","url":"/posts/ejpt/day-4/port-scanning/","section":"posts"},{"date":"2026-06-13","title":"Scanning Optimization","url":"/posts/ejpt/day-5/scanning-optimization/","section":"posts"},{"date":"2026-08-27","title":"Enumeration","url":"/posts/ejpt/day-6/enumeration/","section":"posts"},{"date":"2026-06-15","title":"Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection","url":"/projects/wazuh/research-paper/","section":"projects"}]
+</script>
+
+
+<aside class="side-widgets side-widgets--left side-widgets--article-left" aria-label="Blog Calendar and Quick Navigation">
+  <div class="widget-card cal-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Publish Calendar</span>
+    </div>
+    <div class="cal-nav">
+      <button type="button" id="cal-prev" aria-label="Previous month">‹</button>
+      <span id="cal-month-label" class="cal-month-label"></span>
+      <button type="button" id="cal-next" aria-label="Next month">›</button>
+    </div>
+    <div class="cal-weekdays">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-detail" id="cal-detail">Click a highlighted day to view posts</div>
+  </div>
+
+  <div class="widget-card stats-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Knowledge Base</span>
+    </div>
+    <div class="stats-grid">
+      <a href="/posts/" class="stat-box"><span class="stat-num">8</span><span class="stat-lbl">Notes</span></a>
+      <a href="/projects/" class="stat-box"><span class="stat-num">4</span><span class="stat-lbl">Projects</span></a>
+      <a href="/series/" class="stat-box"><span class="stat-num">2</span><span class="stat-lbl">Series</span></a>
+      <a href="/tags/" class="stat-box"><span class="stat-num">24</span><span class="stat-lbl">Tags</span></a>
+    </div>
+    <div class="widget-links">
+      <a href="/projects/wazuh/research-paper/">📄 Research Paper</a>
+      <a href="/graph/">🕸️ Knowledge Graph</a>
+      <a href="/certs/">🏅 Certifications</a>
+      <a href="/files/karim-cv.pdf?v=3" target="_blank">📎 1-Page ATS CV</a>
+    </div>
+  </div>
+</aside>
+
+<script>
+(function () {
+  var dataEl = document.getElementById('side-cal-posts');
+  var gridEl = document.getElementById('cal-grid');
+  var labelEl = document.getElementById('cal-month-label');
+  var detailEl = document.getElementById('cal-detail');
+  var prevBtn = document.getElementById('cal-prev');
+  var nextBtn = document.getElementById('cal-next');
+  if (!dataEl || !gridEl || !labelEl) return;
+
+  var posts = [];
+  try { posts = JSON.parse(dataEl.textContent || '[]'); } catch (e) {}
+  var byDate = {};
+  posts.forEach(function (p) {
+    if (!byDate[p.date]) byDate[p.date] = [];
+    byDate[p.date].push(p);
+  });
+
+  var now = new Date();
+  var viewYear = now.getFullYear();
+  var viewMonth = now.getMonth();
+  var todayStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function renderCal() {
+    labelEl.textContent = months[viewMonth] + ' ' + viewYear;
+    gridEl.innerHTML = '';
+
+    var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (var i = 0; i < firstDay; i++) {
+      var pad = document.createElement('span');
+      pad.className = 'cal-cell cal-cell--empty';
+      gridEl.appendChild(pad);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-cell';
+      cell.textContent = d;
+
+      if (dateStr === todayStr) cell.classList.add('is-today');
+      if (byDate[dateStr]) {
+        cell.classList.add('has-post');
+        cell.title = byDate[dateStr].map(function (x) { return x.title; }).join(', ');
+        (function (ds, list) {
+          cell.addEventListener('click', function () {
+            detailEl.innerHTML = list.map(function (item) {
+              return '<a href="' + item.url + '">→ ' + item.title + '</a>';
+            }).join('');
+          });
+        })(dateStr, byDate[dateStr]);
+      } else {
+        cell.disabled = true;
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+
+  prevBtn.addEventListener('click', function () {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCal();
+  });
+  nextBtn.addEventListener('click', function () {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCal();
+  });
+
+  renderCal();
+})();
+</script><main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+    <a href='https://karimabdelazizblog.tech/'>Home</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="https://karimabdelazizblog.tech/projects/">Projects</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="https://karimabdelazizblog.tech/projects/wazuh/">Wazuh SIEM &amp; XDR Labs</a></nav>
+    <h1 class="post-title entry-hint-parent">
+      Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Threat Detection
+    </h1>
+    <div class="post-description">
+      Academic graduation research paper synthesizing Wazuh &#43; Suricata NIDS, endpoint malware defense, and SetChain&#39;s 5-layer AI &#43; IPFS &#43; Hyperledger Fabric autonomous response pipeline.
+    </div>
+    <div class="post-meta"><span title='2026-06-15 00:00:00 +0000 UTC'>June 15, 2026</span>&nbsp;·&nbsp;<span>6 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span>
+
+</div>
+  </header> 
+  <div class="toc-side-wrap"><details class="toc"  open>
+    <summary accesskey="c" title="(Alt + C)">
+        <span class="title">Table of Contents</span>
+    </summary>
+
+    <div class="inner"><ul>
+            <li>
+                <a href="#1-introduction--problem-statement" aria-label="1. Introduction &amp; Problem Statement">1. Introduction &amp; Problem Statement</a></li>
+            <li>
+                <a href="#2-end-to-end-architecture--testbed-topology" aria-label="2. End-to-End Architecture &amp; Testbed Topology">2. End-to-End Architecture &amp; Testbed Topology</a><ul>
+                    
+            <li>
+                <a href="#multi-vm-laboratory-testbed" aria-label="Multi-VM Laboratory Testbed">Multi-VM Laboratory Testbed</a></li></ul>
+            </li>
+            <li>
+                <a href="#3-phase-i--perimeter--network-intrusion-detection" aria-label="3. Phase I — Perimeter &amp; Network Intrusion Detection">3. Phase I — Perimeter &amp; Network Intrusion Detection</a></li>
+            <li>
+                <a href="#4-phase-ii--endpoint--fileless-malware-detection" aria-label="4. Phase II — Endpoint &amp; Fileless Malware Detection">4. Phase II — Endpoint &amp; Fileless Malware Detection</a></li>
+            <li>
+                <a href="#5-phase-iii--setchain-autonomous-ai--blockchain-pipeline" aria-label="5. Phase III — SetChain Autonomous AI &amp; Blockchain Pipeline">5. Phase III — SetChain Autonomous AI &amp; Blockchain Pipeline</a><ul>
+                    
+            <li>
+                <a href="#51-smart-alert-filter-pre-soar-rate-limiting" aria-label="5.1 Smart Alert Filter (Pre-SOAR Rate Limiting)">5.1 Smart Alert Filter (Pre-SOAR Rate Limiting)</a></li>
+            <li>
+                <a href="#52-5-layer-ai-analysis-engine-fastapi" aria-label="5.2 5-Layer AI Analysis Engine (FastAPI)">5.2 5-Layer AI Analysis Engine (FastAPI)</a></li>
+            <li>
+                <a href="#53-stix-21-ipfs--hyperledger-fabric" aria-label="5.3 STIX 2.1, IPFS &amp; Hyperledger Fabric">5.3 STIX 2.1, IPFS &amp; Hyperledger Fabric</a></li></ul>
+            </li>
+            <li>
+                <a href="#6-experimental-validation--engineering-mitigations" aria-label="6. Experimental Validation &amp; Engineering Mitigations">6. Experimental Validation &amp; Engineering Mitigations</a></li>
+            <li>
+                <a href="#7-conclusion--future-work" aria-label="7. Conclusion &amp; Future Work">7. Conclusion &amp; Future Work</a></li>
+            <li>
+                <a href="#8-companion-labs--repository" aria-label="8. Companion Labs &amp; Repository">8. Companion Labs &amp; Repository</a>
+            </li>
+        </ul>
+    </div>
+</details>
+<div class="toc-graph-widget" id="toc-graph-widget">
+  <div class="toc-graph-header">
+    <div class="toc-graph-title">
+      <span class="toc-graph-dot"></span>
+      <span>TOC Graph</span>
+      <span class="toc-graph-count" id="toc-graph-count"></span>
+    </div>
+    <div class="toc-graph-actions">
+      <a href="/graph/" class="toc-graph-full-link" title="Open Global Knowledge Graph">⤢ Full</a>
+      <button id="toc-graph-toggle" class="toc-graph-toggle-btn" title="Toggle Graph">▾</button>
+    </div>
+  </div>
+
+  <div class="toc-graph-body" id="toc-graph-body">
+    
+    <div class="toc-graph-square-box" id="toc-graph-square-box">
+      <canvas id="toc-graph-canvas"></canvas>
+      <div id="toc-graph-tooltip" class="toc-graph-tooltip" style="display:none;"></div>
+    </div>
+    <div class="toc-graph-hint">
+      <span>■ Click header square to jump to section</span>
+    </div>
+  </div>
+</div>
+
+<style>
+ 
+.toc-graph-widget {
+  background: var(--entry, #16161d);
+  border: 1px solid var(--border, #2a2a38);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  width: 100%;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.toc-graph-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.toc-graph-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary, #e8e8f0);
+}
+
+.toc-graph-dot {
+  width: 6px;
+  height: 6px;
+  background: #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 0 5px rgba(34, 197, 94, 0.7);
+}
+
+.toc-graph-count {
+  font-size: 0.65rem;
+  color: #71717a;
+  font-family: monospace;
+}
+
+.toc-graph-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.toc-graph-full-link {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #22c55e;
+  text-decoration: none;
+  background: rgba(34, 197, 94, 0.08);
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: 4px;
+  padding: 0.15rem 0.35rem;
+  transition: all 0.15s;
+}
+.toc-graph-full-link:hover {
+  background: rgba(34, 197, 94, 0.2);
+}
+
+.toc-graph-toggle-btn {
+  background: transparent;
+  border: 1px solid var(--border, #2a2a38);
+  border-radius: 4px;
+  color: var(--secondary, #888);
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: all 0.15s;
+}
+.toc-graph-toggle-btn:hover {
+  color: #22c55e;
+  border-color: #22c55e;
+}
+
+ 
+.toc-graph-square-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 240px;
+  max-height: 240px;
+  margin: 0 auto;
+  background: #121215;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+}
+.toc-graph-square-box:active {
+  cursor: grabbing;
+}
+
+#toc-graph-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.toc-graph-hint {
+  text-align: center;
+  margin-top: 0.45rem;
+  font-size: 0.63rem;
+  color: #71717a;
+}
+
+ 
+.toc-graph-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(18, 18, 22, 0.96);
+  backdrop-filter: blur(10px);
+  border: 1px solid #22c55e;
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.68rem;
+  color: #f4f4f5;
+  font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+  z-index: 50;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  max-width: 200px;
+  min-width: 90px;
+}
+
+[data-theme="light"] .toc-graph-square-box {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 0 18px rgba(15, 23, 42, 0.05);
+}
+[data-theme="light"] .toc-graph-tooltip {
+  background: rgba(255, 255, 255, 0.97);
+  color: #0f172a;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+</style>
+
+<script>
+(function () {
+  function initTOCGraph() {
+    var widget = document.getElementById('toc-graph-widget');
+    if (!widget) return;
+
+    var box = document.getElementById('toc-graph-square-box');
+    var canvas = document.getElementById('toc-graph-canvas');
+    var tooltip = document.getElementById('toc-graph-tooltip');
+    var countEl = document.getElementById('toc-graph-count');
+    var toggleBtn = document.getElementById('toc-graph-toggle');
+    var bodyEl = document.getElementById('toc-graph-body');
+    if (!box || !canvas) return;
+
+    var ctx = canvas.getContext('2d');
+
+    
+    var isCollapsed = false;
+    toggleBtn.addEventListener('click', function () {
+      isCollapsed = !isCollapsed;
+      bodyEl.style.display = isCollapsed ? 'none' : 'block';
+      toggleBtn.textContent = isCollapsed ? '▸' : '▾';
+    });
+
+    
+    var tocLinks = Array.from(document.querySelectorAll('.toc .inner a, details.toc a, #TableOfContents a'));
+    var headingItems = [];
+
+    if (tocLinks.length > 0) {
+      tocLinks.forEach(function (a, idx) {
+        var href = a.getAttribute('href') || '';
+        var id = href.startsWith('#') ? decodeURIComponent(href.slice(1)) : '';
+        var targetEl = id ? document.getElementById(id) : null;
+        if (!targetEl && href.startsWith('#')) {
+          try { targetEl = document.querySelector(href); } catch (e) {}
+        }
+        var title = a.textContent.trim();
+        var parentLi = a.closest('li');
+        var isNested = false;
+        if (parentLi && parentLi.parentElement && parentLi.parentElement.closest('li')) {
+          isNested = true;
+        }
+
+        headingItems.push({
+          id: id || ('toc-item-' + idx),
+          title: title,
+          targetEl: targetEl,
+          isNested: isNested
+        });
+      });
+    } else {
+      
+      var domHeadings = Array.from(document.querySelectorAll('.post-content h1, .post-content h2, .post-content h3'));
+      domHeadings.forEach(function (h, idx) {
+        var cleanTitle = h.textContent.replace(/^#+\s*/, '').trim();
+        var isNested = h.tagName.toLowerCase() === 'h3';
+        headingItems.push({
+          id: h.id || ('heading-' + idx),
+          title: cleanTitle,
+          targetEl: h,
+          isNested: isNested
+        });
+      });
+    }
+
+    if (headingItems.length === 0) {
+      widget.style.display = 'none';
+      return;
+    }
+
+    if (countEl) {
+      countEl.textContent = '(' + headingItems.length + ')';
+    }
+
+    
+    var noteTitleEl = document.querySelector('.post-title');
+    var noteTitle = noteTitleEl ? noteTitleEl.textContent.trim() : 'Note';
+
+    
+    var width = box.clientWidth || 230;
+    var height = box.clientHeight || 230;
+    var cx = width / 2;
+    var cy = height / 2;
+
+    var mainNode = {
+      id: 'main-note',
+      title: noteTitle,
+      type: 'main',
+      shape: 'circle',
+      radius: 8.5,
+      color: '#ffffff',
+      homeX: cx,
+      homeY: cy,
+      x: cx,
+      y: cy,
+      vx: 0,
+      vy: 0
+    };
+
+    var nodes = [mainNode];
+    var links = [];
+
+    var angleStep = (Math.PI * 2) / headingItems.length;
+    var baseRadius = Math.min(width, height) * 0.29;
+    var lastTopLevelNode = null;
+
+    headingItems.forEach(function (item, idx) {
+      var a = idx * angleStep;
+      var dist = item.isNested ? (baseRadius + 14) : (baseRadius + (idx % 2) * 8);
+      var sqSize = item.isNested ? 5.5 : 7.5;
+
+      var subNode = {
+        id: item.id,
+        targetEl: item.targetEl,
+        title: item.title,
+        type: item.isNested ? 'sub-header' : 'header',
+        shape: 'square',
+        size: sqSize,
+        color: item.isNested ? '#71717a' : '#a1a1aa',
+        homeX: cx + Math.cos(a) * dist,
+        homeY: cy + Math.sin(a) * dist,
+        x: cx + Math.cos(a) * dist,
+        y: cy + Math.sin(a) * dist,
+        vx: 0,
+        vy: 0
+      };
+      nodes.push(subNode);
+
+      if (!item.isNested) {
+        
+        links.push({ source: mainNode, target: subNode, length: dist, strength: 0.14 });
+        lastTopLevelNode = subNode;
+      } else {
+        
+        var parentNode = lastTopLevelNode || mainNode;
+        links.push({ source: parentNode, target: subNode, length: 32, strength: 0.16 });
+      }
+    });
+
+    
+    function resizeCanvas() {
+      var dpr = window.devicePixelRatio || 1;
+      width = box.clientWidth || 230;
+      height = box.clientHeight || 230;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    
+    var simAlpha = 1.0;
+
+    function tickPhysics() {
+      if (simAlpha < 0.002) {
+        for (var z = 0; z < nodes.length; z++) {
+          nodes[z].vx = 0;
+          nodes[z].vy = 0;
+        }
+        return;
+      }
+
+      var kHome = 0.07; 
+
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n === draggedNode) continue;
+        n.vx += (n.homeX - n.x) * kHome * simAlpha;
+        n.vy += (n.homeY - n.y) * kHome * simAlpha;
+      }
+
+      
+      for (var a = 0; a < nodes.length; a++) {
+        var na = nodes[a];
+        for (var b = a + 1; b < nodes.length; b++) {
+          var nb = nodes[b];
+          var dx = nb.x - na.x;
+          var dy = nb.y - na.y;
+          var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          var minDist = (na.size || na.radius || 6) + (nb.size || nb.radius || 6) + 8;
+
+          if (dist < minDist) {
+            var push = (minDist - dist) * 0.45 * simAlpha;
+            var nx = dx / dist;
+            var ny = dy / dist;
+            na.vx -= nx * push;
+            na.vy -= ny * push;
+            nb.vx += nx * push;
+            nb.vy += ny * push;
+          }
+        }
+      }
+
+      
+      for (var l = 0; l < links.length; l++) {
+        var link = links[l];
+        var ldx = link.target.x - link.source.x;
+        var ldy = link.target.y - link.source.y;
+        var ld = Math.sqrt(ldx * ldx + ldy * ldy) || 1;
+        var diff = (ld - link.length) * link.strength * simAlpha;
+        diff = Math.max(-4, Math.min(4, diff));
+
+        link.source.vx += (ldx / ld) * diff;
+        link.source.vy += (ldy / ld) * diff;
+        link.target.vx -= (ldx / ld) * diff;
+        link.target.vy -= (ldy / ld) * diff;
+      }
+
+      
+      for (var k = 0; k < nodes.length; k++) {
+        var nd = nodes[k];
+        if (nd === draggedNode) continue;
+        nd.vx *= 0.70;
+        nd.vy *= 0.70;
+        nd.x += nd.vx;
+        nd.y += nd.vy;
+      }
+
+      if (!draggedNode) {
+        simAlpha *= 0.96;
+      }
+    }
+
+    
+    var hoveredNode = null;
+    var draggedNode = null;
+    var activeHeadingNode = null;
+
+    function render() {
+      tickPhysics();
+      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+      ctx.clearRect(0, 0, width, height);
+
+      
+      for (var i = 0; i < links.length; i++) {
+        var l = links[i];
+        var isHi = hoveredNode && (l.source === hoveredNode || l.target === hoveredNode);
+        ctx.beginPath();
+        ctx.moveTo(l.source.x, l.source.y);
+        ctx.lineTo(l.target.x, l.target.y);
+
+        if (isHi) {
+          ctx.strokeStyle = isLight ? '#16a34a' : '#22c55e';
+          ctx.lineWidth = 1.3;
+          ctx.globalAlpha = 0.95;
+        } else {
+          ctx.strokeStyle = isLight ? '#cbd5e1' : '#3f3f46';
+          ctx.lineWidth = 0.75;
+          ctx.globalAlpha = isLight ? 0.85 : 0.55;
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1.0;
+
+      
+      for (var j = 0; j < nodes.length; j++) {
+        var node = nodes[j];
+        var isHover = (node === hoveredNode);
+        var isActive = (node === activeHeadingNode);
+
+        
+        if (node.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+          ctx.fillStyle = isHover ? '#22c55e' : '#f4f4f5';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          
+          ctx.font = 'bold 9px Inter, sans-serif';
+          ctx.fillStyle = isHover ? '#22c55e' : '#e4e4e7';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+
+          ctx.strokeStyle = '#121215';
+          ctx.lineWidth = 2.5;
+          var displayTitle = node.title.length > 18 ? node.title.slice(0, 16) + '..' : node.title;
+          ctx.strokeText(displayTitle, node.x, node.y + node.radius + 3);
+          ctx.fillText(displayTitle, node.x, node.y + node.radius + 3);
+        }
+        
+        else if (node.shape === 'square') {
+          var half = node.size / 2;
+          var sqColor = (isHover || isActive) ? '#22c55e' : node.color;
+
+          
+          if (isHover || isActive) {
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.35)';
+            ctx.fillRect(node.x - half - 3, node.y - half - 3, node.size + 6, node.size + 6);
+          }
+
+          ctx.fillStyle = sqColor;
+          ctx.fillRect(node.x - half, node.y - half, node.size, node.size);
+
+          ctx.strokeStyle = (isHover || isActive) ? '#4ade80' : 'rgba(255, 255, 255, 0.18)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(node.x - half, node.y - half, node.size, node.size);
+        }
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    
+    function findNode(ex, ey) {
+      var rect = canvas.getBoundingClientRect();
+      var x = ex - rect.left;
+      var y = ey - rect.top;
+
+      for (var i = nodes.length - 1; i >= 0; i--) {
+        var n = nodes[i];
+        var r = (n.shape === 'circle' ? n.radius : n.size) + 5;
+        var dx = x - n.x;
+        var dy = y - n.y;
+        if (dx * dx + dy * dy <= r * r) {
+          return n;
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener('mousemove', function (e) {
+      var rect = canvas.getBoundingClientRect();
+      var mx = e.clientX - rect.left;
+      var my = e.clientY - rect.top;
+
+      if (draggedNode) {
+        draggedNode.x = mx;
+        draggedNode.y = my;
+        draggedNode.vx = 0;
+        draggedNode.vy = 0;
+        simAlpha = Math.max(simAlpha, 0.3);
+        return;
+      }
+
+      var target = findNode(e.clientX, e.clientY);
+      hoveredNode = target;
+
+      if (!hoveredNode) {
+        tooltip.style.display = 'none';
+      } else {
+        var prefix = hoveredNode.type === 'main' ? '★ Note Title' : (hoveredNode.type === 'sub-header' ? '↳ Sub-Header' : '§ Header');
+        tooltip.innerHTML = '<span style="color:#22c55e;font-size:0.63rem;font-weight:700;letter-spacing:0.04em;display:block;margin-bottom:2px;">' + prefix + '</span>' + hoveredNode.title;
+        tooltip.style.display = 'block';
+
+        
+        var tipW = tooltip.offsetWidth || 120;
+        var tipH = tooltip.offsetHeight || 32;
+        var boxW = box.clientWidth || 240;
+        var boxH = box.clientHeight || 240;
+
+        
+        var posX = mx - (tipW / 2);
+        if (posX < 8) posX = 8;
+        if (posX + tipW > boxW - 8) posX = boxW - tipW - 8;
+
+        
+        
+        
+        var posY;
+        if (my - tipH - 12 < 6) {
+          posY = my + 16;
+          if (posY + tipH > boxH - 6) {
+            posY = Math.max(6, boxH - tipH - 6);
+          }
+        } else {
+          posY = my - tipH - 12;
+        }
+
+        tooltip.style.left = Math.round(posX) + 'px';
+        tooltip.style.top = Math.round(posY) + 'px';
+      }
+    });
+
+    canvas.addEventListener('mouseleave', function () {
+      hoveredNode = null;
+      tooltip.style.display = 'none';
+    });
+
+    var clickStart = { x: 0, y: 0 };
+    canvas.addEventListener('mousedown', function (e) {
+      clickStart.x = e.clientX;
+      clickStart.y = e.clientY;
+      var target = findNode(e.clientX, e.clientY);
+      if (target) {
+        draggedNode = target;
+        simAlpha = Math.max(simAlpha, 0.3);
+      }
+    });
+
+    window.addEventListener('mouseup', function () {
+      if (draggedNode) {
+        simAlpha = 0.45; 
+      }
+      draggedNode = null;
+    });
+
+    
+    canvas.addEventListener('click', function (e) {
+      var dx = Math.abs(e.clientX - clickStart.x);
+      var dy = Math.abs(e.clientY - clickStart.y);
+      if (dx > 4 || dy > 4) return;
+
+      var target = findNode(e.clientX, e.clientY);
+      if (target && target.shape === 'square' && target.targetEl) {
+        target.targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    
+    window.addEventListener('scroll', function () {
+      var scrollPos = window.scrollY + 140;
+      var currentTarget = null;
+
+      for (var i = 0; i < headingItems.length; i++) {
+        var el = headingItems[i].targetEl;
+        if (el && el.offsetTop <= scrollPos) {
+          currentTarget = el;
+        }
+      }
+      if (currentTarget) {
+        for (var j = 0; j < nodes.length; j++) {
+          if (nodes[j].targetEl === currentTarget) {
+            activeHeadingNode = nodes[j];
+            break;
+          }
+        }
+      }
+    }, { passive: true });
+
+    render();
+  }
+
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTOCGraph);
+  } else {
+    initTOCGraph();
+  }
+})();
+</script>
+
+  </div>
+  <div class="post-content md-content"><div class="research-paper-header">
+  <div class="research-paper-badge">GRADUATION RESEARCH PAPER · 2026</div>
+  <div class="research-paper-meta">
+    <strong>Author:</strong> Karim Abdelaziz &nbsp;·&nbsp;
+    <strong>Affiliation:</strong> Dept. of Cybersecurity, Alexandria National University &nbsp;·&nbsp;
+    <strong>Repository:</strong> <a href="https://github.com/Karim-A-37/Wazuh" target="_blank" rel="noopener">github.com/Karim-A-37/Wazuh</a>
+  </div>
+  <div class="research-paper-actions">
+    <button type="button" class="research-print-btn" onclick="window.print()">🖨️ Print / Save Paper PDF</button>
+    <a class="research-back-btn" href="/projects/wazuh/">← All Wazuh Labs</a>
+  </div>
+</div>
+<div class="obs-callout obs-callout-abstract">
+<div class="obs-callout-title"><span class="obs-callout-icon">📋</span>Abstract</div>
+<div class="obs-callout-body">
+<p>Modern Security Operations Centers (SOCs) face three compounding challenges: overwhelming alert fatigue from noisy network sensors, fragmented visibility between perimeter intrusion detection and endpoint telemetry, and mutable audit logs that can be tampered with after a breach. This paper presents <strong>SetChain</strong>, an end-to-end automated threat detection, triage, and immutable response architecture built atop <strong>Wazuh SIEM/XDR</strong> and <strong>Suricata NIDS</strong>. Across three progressive implementation phases—network intrusion detection, multi-layered endpoint malware defense, and autonomous AI-blockchain orchestration—SetChain filters low-value telemetry at the Wazuh Manager, evaluates high-signal events through a <strong>5-layer AI pipeline</strong> (Isolation Forest anomaly detection, XGBoost classification, MITRE/CVE enrichment, LLM playbook synthesis, and a RAG-enabled SOC analyst assistant), packages indicators in <strong>STIX 2.1</strong>, stores forensic artifacts on <strong>IPFS</strong>, anchors cryptographic hashes onto a <strong>Hyperledger Fabric</strong> permissioned ledger, and triggers automated <strong>Wazuh Active Response</strong> containment.</p>
+<p><strong>Keywords:</strong> <code>Wazuh SIEM/XDR</code>, <code>Suricata NIDS</code>, <code>SOAR (n8n)</code>, <code>5-Layer AI</code>, <code>STIX 2.1</code>, <code>IPFS</code>, <code>Hyperledger Fabric</code>, <code>Active Response</code></p>
+</div></div>
+<hr>
+<h2 id="1-introduction--problem-statement">1. Introduction &amp; Problem Statement<a hidden class="anchor" aria-hidden="true" href="#1-introduction--problem-statement">#</a></h2>
+<p>Enterprise security monitoring often suffers from disconnected tooling: network IDS engines generate thousands of alerts per hour without host context, while endpoint agents log file and process events in silos. Furthermore, traditional SIEM databases remain vulnerable to privileged log alteration, undermining forensic integrity during incident response.</p>
+<p>SetChain addresses four concrete operational gaps:</p>
+<ol>
+<li><strong>Alert Fatigue:</strong> High-volume Suricata rules (such as <code>ET INFO</code> HTTP parameter rules) flood analysts unless rate-limited before orchestration.</li>
+<li><strong>Perimeter–Endpoint Blindness:</strong> Network alerts must be correlated with host-level File Integrity Monitoring (FIM), Sysmon process trees, and malware hash lookups.</li>
+<li><strong>Slow Manual Triage:</strong> Translating raw JSON alerts into actionable containment commands introduces critical dwell time.</li>
+<li><strong>Log Mutability:</strong> Security teams need tamper-evident provenance proving when an indicator was observed and what automated action was executed.</li>
+</ol>
+<hr>
+<h2 id="2-end-to-end-architecture--testbed-topology">2. End-to-End Architecture &amp; Testbed Topology<a hidden class="anchor" aria-hidden="true" href="#2-end-to-end-architecture--testbed-topology">#</a></h2>
+<p>SetChain unifies network sensing, endpoint telemetry, SOAR workflow automation, AI triage, and blockchain immutability in a single closed-loop pipeline.</p>
+<pre class="mermaid">flowchart TB
+    A[&#34;Suricata NIDS + Wazuh Agents (Rocky Linux / Ubuntu / Windows 10)&#34;] --&gt; B[&#34;Wazuh Manager + Smart Alert Filter&#34;]
+    B --&gt;|Filtered High-Signal Alerts| C[&#34;n8n SOAR Webhook Orchestrator&#34;]
+    C --&gt; D[&#34;5-Layer AI Engine (Isolation Forest + XGBoost + LLM Playbook + RAG)&#34;]
+    D --&gt;|IGNORE| E[&#34;Log &amp; Archive&#34;]
+    D --&gt;|ACTION_REQUIRED| F[&#34;STIX 2.1 Bundle + Threat Intel&#34;]
+    F --&gt; G[&#34;IPFS Off-Chain Forensic Storage&#34;]
+    F --&gt; H[&#34;Hyperledger Fabric ThreatIntel Chaincode&#34;]
+    F --&gt; I[&#34;Wazuh Active Response (Host Containment)&#34;]</pre><h3 id="multi-vm-laboratory-testbed">Multi-VM Laboratory Testbed<a hidden class="anchor" aria-hidden="true" href="#multi-vm-laboratory-testbed">#</a></h3>
+<table>
+  <thead>
+      <tr>
+          <th>Node</th>
+          <th>Operating System</th>
+          <th>Primary Role</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>Wazuh Server</strong></td>
+          <td>Rocky Linux / Ubuntu</td>
+          <td>Wazuh Manager, Indexer, Dashboard, Smart Alert Filter</td>
+      </tr>
+      <tr>
+          <td><strong>Monitored Sensor &amp; AI Host</strong></td>
+          <td>Ubuntu Linux</td>
+          <td>Suricata NIDS (<code>eve.json</code>), Docker (<code>n8n</code>, IPFS), Fabric Peer, FastAPI AI Engine</td>
+      </tr>
+      <tr>
+          <td><strong>Endpoint Target</strong></td>
+          <td>Windows 10</td>
+          <td>Wazuh Agent, Sysmon, Windows Defender, APTSimulator evaluation</td>
+      </tr>
+      <tr>
+          <td><strong>Adversary Node</strong></td>
+          <td>Kali Linux</td>
+          <td>Nmap port scans, DVWA SQLi/XSS, <code>tmNIDS</code>, SSH brute-force</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="3-phase-i--perimeter--network-intrusion-detection">3. Phase I — Perimeter &amp; Network Intrusion Detection<a hidden class="anchor" aria-hidden="true" href="#3-phase-i--perimeter--network-intrusion-detection">#</a></h2>
+<p>The first phase establishes network visibility by coupling <strong>Suricata NIDS</strong> (Emerging Threats Open ruleset) with <strong>Wazuh Manager</strong> ingestion via <code>eve.json</code>.</p>
+<ul>
+<li><strong>Web Attack Detection (DVWA):</strong> Controlled SQL Injection (<code>' OR '1'='1</code>) and Reflected/Stored Cross-Site Scripting (XSS) payloads from Kali Linux triggered Suricata HTTP signature rules, which were decoded and surfaced in the Wazuh Dashboard.</li>
+<li><strong>Automated NIDS Validation (<code>tmNIDS</code>):</strong> Executed standardized network test cases including malicious User-Agent detection (Test ID 3) and Tor exit-node connection detection (Test ID 5), confirming end-to-end packet-to-SIEM alerting.</li>
+</ul>
+<div class="obs-callout obs-callout-info">
+<div class="obs-callout-title"><span class="obs-callout-icon">ℹ️</span>Companion Implementation</div>
+<div class="obs-callout-body">
+<p>Full installation commands, Suricata RPM configuration, and DVWA/<code>tmNIDS</code> test logs are documented in <a href="/projects/wazuh/wazuh-lab-1-ids-setup/">Lab 1 — Wazuh + Suricata IDS Setup</a>.</p>
+</div></div>
+<hr>
+<h2 id="4-phase-ii--endpoint--fileless-malware-detection">4. Phase II — Endpoint &amp; Fileless Malware Detection<a hidden class="anchor" aria-hidden="true" href="#4-phase-ii--endpoint--fileless-malware-detection">#</a></h2>
+<p>Phase II extends visibility inside the host operating system using four complementary defense layers:</p>
+<ol>
+<li><strong>File Integrity Monitoring (FIM):</strong> Real-time <code>syscheck</code> tracking on sensitive web and system directories, detecting unauthorized PHP webshells and configuration tampering.</li>
+<li><strong>CDB Hash Lists:</strong> Custom Wazuh Constant Database lists matching known-malicious MD5/SHA256 hashes at alert evaluation time.</li>
+<li><strong>VirusTotal API Integration:</strong> Automated hash enrichment directly from Wazuh FIM alerts to distinguish benign file updates from known malware.</li>
+<li><strong>Windows Defender + Sysmon Telemetry:</strong> Forwarding Windows Defender detections and granular Sysmon process-creation/memory events to catch <strong>fileless malware</strong> and simulated adversary activity (<code>APTSimulator</code>).</li>
+</ol>
+<div class="obs-callout obs-callout-info">
+<div class="obs-callout-title"><span class="obs-callout-icon">ℹ️</span>Companion Implementation</div>
+<div class="obs-callout-body">
+<p>Step-by-step <code>ossec.conf</code> XML blocks, Sysmon rules, and <code>APTSimulator</code> analysis are in <a href="/projects/wazuh/wazuh-lab-2-malware-detection/">Lab 2 — Malware Detection with Wazuh</a>.</p>
+</div></div>
+<hr>
+<h2 id="5-phase-iii--setchain-autonomous-ai--blockchain-pipeline">5. Phase III — SetChain Autonomous AI &amp; Blockchain Pipeline<a hidden class="anchor" aria-hidden="true" href="#5-phase-iii--setchain-autonomous-ai--blockchain-pipeline">#</a></h2>
+<p>Phase III integrates the <strong>SetChain</strong> autonomous decision and immutable audit architecture:</p>
+<h3 id="51-smart-alert-filter-pre-soar-rate-limiting">5.1 Smart Alert Filter (Pre-SOAR Rate Limiting)<a hidden class="anchor" aria-hidden="true" href="#51-smart-alert-filter-pre-soar-rate-limiting">#</a></h3>
+<p>A custom Wazuh integration (<code>custom-n8n-smart</code>) prevents webhook storms using per-rule rate windows (<code>max_count</code>, <code>window_seconds</code>, <code>silence_seconds</code>), an always-forward critical rule list, and suppression of known low-value noise.</p>
+<h3 id="52-5-layer-ai-analysis-engine-fastapi">5.2 5-Layer AI Analysis Engine (FastAPI)<a hidden class="anchor" aria-hidden="true" href="#52-5-layer-ai-analysis-engine-fastapi">#</a></h3>
+<ul>
+<li><strong>Layer 1 &amp; 2 (ML Triage):</strong> Isolation Forest anomaly scoring combined with XGBoost supervised classification to separate benign noise from <code>ACTION_REQUIRED</code> threats.</li>
+<li><strong>Layer 3 &amp; 4 (Context &amp; Playbook):</strong> Threat intelligence correlation and LLM playbook generation (<code>llama3-70b-8192</code> via Groq) producing structured containment guidance.</li>
+<li><strong>Layer 5 (RAG SOC Assistant):</strong> <code>/n8n-log</code> and <code>/chat</code> endpoints grounding analyst Q&amp;A in live n8n execution history.</li>
+</ul>
+<h3 id="53-stix-21-ipfs--hyperledger-fabric">5.3 STIX 2.1, IPFS &amp; Hyperledger Fabric<a hidden class="anchor" aria-hidden="true" href="#53-stix-21-ipfs--hyperledger-fabric">#</a></h3>
+<p>When <code>ACTION_REQUIRED</code> is returned, <strong>n8n</strong> packages the event into a <strong>STIX 2.1</strong> bundle, persists full forensic artifacts on <strong>IPFS</strong>, and invokes a Node.js Blockchain Connector API to commit the immutable record and IPFS CID to the <code>ThreatIntel</code> chaincode on <strong>Hyperledger Fabric</strong> (<code>peer0.org1</code> / <code>peer0.org2</code>). Simultaneously, n8n calls the Wazuh API to execute <strong>Active Response</strong> on the affected agent.</p>
+<div class="obs-callout obs-callout-info">
+<div class="obs-callout-title"><span class="obs-callout-icon">ℹ️</span>Companion Implementation</div>
+<div class="obs-callout-body">
+<p>Complete Docker Compose, n8n node configurations, chaincode, and 13 production troubleshooting fixes are documented in <a href="/projects/wazuh/wazuh-lab-3-setchain/">Lab 3 — SetChain: AI + Blockchain Threat Detection</a>.</p>
+</div></div>
+<hr>
+<h2 id="6-experimental-validation--engineering-mitigations">6. Experimental Validation &amp; Engineering Mitigations<a hidden class="anchor" aria-hidden="true" href="#6-experimental-validation--engineering-mitigations">#</a></h2>
+<p>All 7 end-to-end validation scenarios passed in the live testbed:</p>
+<table>
+  <thead>
+      <tr>
+          <th>Validation Test</th>
+          <th>Trigger / Input</th>
+          <th>Observed Outcome</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>Full Pipeline (<code>ACTION_REQUIRED</code>)</strong></td>
+          <td>High-severity alert / real SSH brute-force</td>
+          <td>Filtered → AI flagged → STIX 2.1 → IPFS + Fabric commit → Active Response</td>
+      </tr>
+      <tr>
+          <td><strong>Low-Severity Suppression (<code>IGNORE</code>)</strong></td>
+          <td>Benign / noisy rule event</td>
+          <td>Suppressed by Smart Filter or classified <code>IGNORE</code> with zero containment</td>
+      </tr>
+      <tr>
+          <td><strong>RAG Chatbot Context</strong></td>
+          <td>Analyst query on <code>/chat</code></td>
+          <td>Accurate recall of recent n8n pipeline decisions via <code>/n8n-log</code></td>
+      </tr>
+      <tr>
+          <td><strong>Ledger Immutability</strong></td>
+          <td>Direct Fabric chaincode query</td>
+          <td>Confirmed endorsement across <code>org1</code> &amp; <code>org2</code> with matching IPFS CID</td>
+      </tr>
+  </tbody>
+</table>
+<p>Key engineering fixes resolved during integration included disabling <code>N8N_SECURE_COOKIE</code> for local lab HTTP access, replacing browser <code>fetch</code> in n8n Code nodes with <code>this.helpers.httpRequest</code>, correcting nested JSON expressions for Wazuh API Active Response (<code>{&quot;command&quot;: &quot;!...&quot; }</code>), and using <code>PEER_TLS</code> endorsement across both Fabric organizations.</p>
+<hr>
+<h2 id="7-conclusion--future-work">7. Conclusion &amp; Future Work<a hidden class="anchor" aria-hidden="true" href="#7-conclusion--future-work">#</a></h2>
+<p>SetChain demonstrates that open-source SIEM/XDR tooling (<strong>Wazuh</strong> + <strong>Suricata</strong>) can be elevated into an autonomous, tamper-evident security platform without proprietary licensing. Combining rate-limited alert forwarding, multi-layer ML/LLM triage, and permissioned blockchain provenance reduces analyst workload while preserving cryptographic auditability. Future work includes multi-tenant Fabric channels, automated STIX TAXII feed sharing, and continuous retraining of the XGBoost classifier on live SOC feedback.</p>
+<hr>
+<h2 id="8-companion-labs--repository">8. Companion Labs &amp; Repository<a hidden class="anchor" aria-hidden="true" href="#8-companion-labs--repository">#</a></h2>
+<ul>
+<li><strong>Lab 1:</strong> <a href="/projects/wazuh/wazuh-lab-1-ids-setup/">Wazuh + Suricata IDS Setup</a></li>
+<li><strong>Lab 2:</strong> <a href="/projects/wazuh/wazuh-lab-2-malware-detection/">Malware Detection with Wazuh</a></li>
+<li><strong>Lab 3:</strong> <a href="/projects/wazuh/wazuh-lab-3-setchain/">SetChain: AI + Blockchain Threat Detection</a></li>
+<li><strong>Source Code &amp; Documentation:</strong> <a href="https://github.com/Karim-A-37/Wazuh">github.com/Karim-A-37/Wazuh</a></li>
+</ul>
+
+
+  </div><footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://karimabdelazizblog.tech/tags/research-paper/">Research-Paper</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/wazuh/">Wazuh</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/siem/">Siem</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/suricata/">Suricata</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/ai/">Ai</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/blockchain/">Blockchain</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/hyperledger/">Hyperledger</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/ipfs/">Ipfs</a></li>
+      <li><a href="https://karimabdelazizblog.tech/tags/graduation-project/">Graduation-Project</a></li>
+    </ul>
+
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection | Karim&#39;s Blog on x"
+            href="https://x.com/intent/tweet/?text=Research%20Paper%20%e2%80%94%20SetChain%3a%20Integrated%20SIEM%2fXDR%2c%205-Layer%20AI%20%26%20Blockchain%20Threat%20Detection%20%7c%20Karim%27s%20Blog&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fprojects%2fwazuh%2fresearch-paper%2f&amp;hashtags=research-paper%2cwazuh%2csiem%2csuricata%2cai%2cblockchain%2chyperledger%2cipfs%2cgraduation-project">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection | Karim&#39;s Blog on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fprojects%2fwazuh%2fresearch-paper%2f&amp;title=Research%20Paper%20%e2%80%94%20SetChain%3a%20Integrated%20SIEM%2fXDR%2c%205-Layer%20AI%20%26%20Blockchain%20Threat%20Detection%20%7c%20Karim%27s%20Blog&amp;summary=Research%20Paper%20%e2%80%94%20SetChain%3a%20Integrated%20SIEM%2fXDR%2c%205-Layer%20AI%20%26%20Blockchain%20Threat%20Detection%20%7c%20Karim%27s%20Blog&amp;source=https%3a%2f%2fkarimabdelazizblog.tech%2fprojects%2fwazuh%2fresearch-paper%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection | Karim&#39;s Blog on reddit"
+            href="https://reddit.com/submit?url=https%3a%2f%2fkarimabdelazizblog.tech%2fprojects%2fwazuh%2fresearch-paper%2f&title=Research%20Paper%20%e2%80%94%20SetChain%3a%20Integrated%20SIEM%2fXDR%2c%205-Layer%20AI%20%26%20Blockchain%20Threat%20Detection%20%7c%20Karim%27s%20Blog">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-3.446,265.638c0,-22.964 -18.616,-41.58 -41.58,-41.58c-11.211,0 -21.361,4.457 -28.841,11.666c-28.424,-20.508 -67.586,-33.757 -111.204,-35.278l18.941,-89.121l61.884,13.157c0.756,15.734 13.642,28.29 29.56,28.29c16.407,0 29.706,-13.299 29.706,-29.701c0,-16.403 -13.299,-29.702 -29.706,-29.702c-11.666,0 -21.657,6.792 -26.515,16.578l-69.105,-14.69c-1.922,-0.418 -3.939,-0.042 -5.585,1.036c-1.658,1.073 -2.811,2.761 -3.224,4.686l-21.152,99.438c-44.258,1.228 -84.046,14.494 -112.837,35.232c-7.468,-7.164 -17.589,-11.591 -28.757,-11.591c-22.965,0 -41.585,18.616 -41.585,41.58c0,16.896 10.095,31.41 24.568,37.918c-0.639,4.135 -0.99,8.328 -0.99,12.576c0,63.977 74.469,115.836 166.33,115.836c91.861,0 166.334,-51.859 166.334,-115.836c0,-4.218 -0.347,-8.387 -0.977,-12.493c14.564,-6.47 24.735,-21.034 24.735,-38.001Zm-119.474,108.193c-20.27,20.241 -59.115,21.816 -70.534,21.816c-11.428,0 -50.277,-1.575 -70.522,-21.82c-3.007,-3.008 -3.007,-7.882 0,-10.889c3.003,-2.999 7.882,-3.003 10.885,0c12.777,12.781 40.11,17.317 59.637,17.317c19.522,0 46.86,-4.536 59.657,-17.321c3.016,-2.999 7.886,-2.995 10.885,0.008c3.008,3.011 3.003,7.882 -0.008,10.889Zm-5.23,-48.781c-16.373,0 -29.701,-13.324 -29.701,-29.698c0,-16.381 13.328,-29.714 29.701,-29.714c16.378,0 29.706,13.333 29.706,29.714c0,16.374 -13.328,29.698 -29.706,29.698Zm-160.386,-29.702c0,-16.381 13.328,-29.71 29.714,-29.71c16.369,0 29.689,13.329 29.689,29.71c0,16.373 -13.32,29.693 -29.689,29.693c-16.386,0 -29.714,-13.32 -29.714,-29.693Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection | Karim&#39;s Blog on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fkarimabdelazizblog.tech%2fprojects%2fwazuh%2fresearch-paper%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection | Karim&#39;s Blog on whatsapp"
+            href="https://api.whatsapp.com/send?text=Research%20Paper%20%e2%80%94%20SetChain%3a%20Integrated%20SIEM%2fXDR%2c%205-Layer%20AI%20%26%20Blockchain%20Threat%20Detection%20%7c%20Karim%27s%20Blog%20-%20https%3a%2f%2fkarimabdelazizblog.tech%2fprojects%2fwazuh%2fresearch-paper%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-58.673,127.703c-33.842,-33.881 -78.847,-52.548 -126.798,-52.568c-98.799,0 -179.21,80.405 -179.249,179.234c-0.013,31.593 8.241,62.428 23.927,89.612l-25.429,92.884l95.021,-24.925c26.181,14.28 55.659,21.807 85.658,21.816l0.074,0c98.789,0 179.206,-80.413 179.247,-179.243c0.018,-47.895 -18.61,-92.93 -52.451,-126.81Zm-126.797,275.782l-0.06,0c-26.734,-0.01 -52.954,-7.193 -75.828,-20.767l-5.441,-3.229l-56.386,14.792l15.05,-54.977l-3.542,-5.637c-14.913,-23.72 -22.791,-51.136 -22.779,-79.287c0.033,-82.142 66.867,-148.971 149.046,-148.971c39.793,0.014 77.199,15.531 105.329,43.692c28.128,28.16 43.609,65.592 43.594,105.4c-0.034,82.149 -66.866,148.983 -148.983,148.984Zm81.721,-111.581c-4.479,-2.242 -26.499,-13.075 -30.604,-14.571c-4.105,-1.495 -7.091,-2.241 -10.077,2.241c-2.986,4.483 -11.569,14.572 -14.182,17.562c-2.612,2.988 -5.225,3.364 -9.703,1.12c-4.479,-2.241 -18.91,-6.97 -36.017,-22.23c-13.314,-11.876 -22.304,-26.542 -24.916,-31.026c-2.612,-4.484 -0.279,-6.908 1.963,-9.14c2.016,-2.007 4.48,-5.232 6.719,-7.847c2.24,-2.615 2.986,-4.484 4.479,-7.472c1.493,-2.99 0.747,-5.604 -0.374,-7.846c-1.119,-2.241 -10.077,-24.288 -13.809,-33.256c-3.635,-8.733 -7.327,-7.55 -10.077,-7.688c-2.609,-0.13 -5.598,-0.158 -8.583,-0.158c-2.986,0 -7.839,1.121 -11.944,5.604c-4.105,4.484 -15.675,15.32 -15.675,37.364c0,22.046 16.048,43.342 18.287,46.332c2.24,2.99 31.582,48.227 76.511,67.627c10.685,4.615 19.028,7.371 25.533,9.434c10.728,3.41 20.492,2.929 28.209,1.775c8.605,-1.285 26.499,-10.833 30.231,-21.295c3.732,-10.464 3.732,-19.431 2.612,-21.298c-1.119,-1.869 -4.105,-2.99 -8.583,-5.232Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection | Karim&#39;s Blog on telegram"
+            href="https://telegram.me/share/url?text=Research%20Paper%20%e2%80%94%20SetChain%3a%20Integrated%20SIEM%2fXDR%2c%205-Layer%20AI%20%26%20Blockchain%20Threat%20Detection%20%7c%20Karim%27s%20Blog&amp;url=https%3a%2f%2fkarimabdelazizblog.tech%2fprojects%2fwazuh%2fresearch-paper%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection | Karim&#39;s Blog on ycombinator"
+            href="https://news.ycombinator.com/submitlink?t=Research%20Paper%20%e2%80%94%20SetChain%3a%20Integrated%20SIEM%2fXDR%2c%205-Layer%20AI%20%26%20Blockchain%20Threat%20Detection%20%7c%20Karim%27s%20Blog&u=https%3a%2f%2fkarimabdelazizblog.tech%2fprojects%2fwazuh%2fresearch-paper%2f">
+            <svg version="1.1" xml:space="preserve" width="30px" height="30px" viewBox="0 0 512 512" fill="currentColor"
+                xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape">
+                <path
+                    d="M449.446 0C483.971 0 512 28.03 512 62.554L512 449.446C512 483.97 483.97 512 449.446 512L62.554 512C28.03 512 0 483.97 0 449.446L0 62.554C0 28.03 28.029 0 62.554 0L449.446 0ZM183.8767 87.9921H121.8427L230.6673 292.4508V424.0079H281.3328V292.4508L390.1575 87.9921H328.1233L256 238.2489z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://karimabdelazizblog.tech/">Karim&#39;s Blog</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<style>
+#reading-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  width: 0%;
+  background: #22c55e;
+  z-index: 9999;
+  transition: width 0.08s linear;
+  border-radius: 0 2px 2px 0;
+  box-shadow: 0 0 8px rgba(34,197,94,0.5);
+}
+ 
+#top-link {
+  display: flex !important;
+}
+ 
+#toc-mobile-btn {
+  display: none;
+  position: fixed;
+  bottom: 1.4rem;
+  right: 1.2rem;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--entry, #1e1e2e);
+  border: 1px solid var(--border, #333);
+  border-radius: 50px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--secondary, #aaa);
+  cursor: pointer;
+  z-index: 200;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  transition: color 0.15s, border-color 0.15s;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#toc-mobile-btn:hover { color: #22c55e; border-color: #22c55e; }
+@media (max-width: 1279px) {
+  #toc-mobile-btn { display: flex; }
+}
+</style>
+
+<div id="reading-progress"></div>
+
+<button id="toc-mobile-btn" onclick="
+  var toc = document.querySelector('.toc');
+  if (toc) {
+    toc.scrollIntoView({behavior:'smooth', block:'start'});
+    var det = toc.querySelector('details');
+    if (det) det.open = true;
+  }
+">☰ Contents</button>
+
+
+<script>
+
+(function(){
+  var bar = document.getElementById('reading-progress');
+  function upd(){
+    var h = document.documentElement;
+    var pct = (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100;
+    bar.style.width = Math.min(100, pct) + '%';
+  }
+  window.addEventListener('scroll', upd, {passive: true});
+  upd();
+})();
+</script>
+<script>
+(function () {
+  var toc = document.querySelector('.toc .inner, #TableOfContents');
+  if (!toc) return;
+
+  var mainDetails = document.querySelector('details.toc, .toc > details');
+  if (mainDetails && window.innerWidth >= 1280) mainDetails.open = true;
+
+   
+  var headings = Array.from(document.querySelectorAll('h1[id], h2[id], h3[id]'));
+  if (!headings.length) return;
+  var links = Array.from(toc.querySelectorAll('a[href^="#"]'));
+  var cur = { link: null, heading: null };
+
+  function activate(heading) {
+    if (cur.link)    cur.link.classList.remove('toc-active');
+    if (cur.heading) cur.heading.classList.remove('heading-active');
+    cur.heading = heading || null;
+    cur.link = null;
+    if (!heading) return;
+    heading.classList.add('heading-active');
+    for (var i = 0; i < links.length; i++) {
+      var frag = decodeURIComponent((links[i].getAttribute('href') || '').replace(/^#/, ''));
+      if (frag === heading.id) { cur.link = links[i]; break; }
+    }
+    if (cur.link) {
+      cur.link.classList.add('toc-active');
+    }
+  }
+
+  var lastHeading;
+  function onScroll() {
+    var threshold = window.scrollY + Math.min(140, window.innerHeight * 0.3);
+    var found = null;
+    for (var i = 0; i < headings.length; i++) {
+      if (headings[i].getBoundingClientRect().top + window.scrollY <= threshold) {
+        found = headings[i];
+      }
+    }
+    if (found !== lastHeading) { lastHeading = found; activate(found); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const images = Array.from(document.querySelectorAll('.post-content img'));
+  if (images.length > 0) {
+    mediumZoom(images, {
+      margin: 24,
+      background: 'rgba(15, 15, 19, 0.95)'
+    });
+  }
+});
+</script>
+<style>
+ 
+.post-content img { cursor: zoom-in; border-radius: 6px; }
+.medium-zoom-overlay { z-index: 1000; }
+.medium-zoom-image--opened { z-index: 1001; }
+</style>
+
+
+<button type="button" id="replay-intro-btn" title="Replay Green Arrow Intro" onclick="if(window.replayIntroSlash) window.replayIntroSlash();" style="position:fixed;bottom:1.4rem;left:1.2rem;z-index:150;background:var(--entry);color:var(--secondary);border:1px solid var(--border);border-radius:999px;padding:0.35rem 0.72rem;font-size:0.72rem;font-weight:600;cursor:pointer;opacity:0.78;transition:opacity 0.15s,border-color 0.15s,color 0.15s;" onmouseover="this.style.opacity='1';this.style.borderColor='#22c55e';this.style.color='#22c55e'" onmouseout="this.style.opacity='0.78';this.style.borderColor='var(--border)';this.style.color='var(--secondary)'">⚡ Intro</button>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'copy';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'copied!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'copy';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
