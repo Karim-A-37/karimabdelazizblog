@@ -10,7 +10,7 @@
 <meta name="description" content="Chronological archive of all posts, notes, and project write-ups.">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/archives/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.67bee044808436a5b80cda946ff83a8ba3dcda14d7b3770cc396d4a4af7e49fd.css" integrity="sha256-Z77gRICENqW4DNqUb/g6i6Pc2hTXs3cMw5bUpK9&#43;Sf0=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.b7e8a347b10b9732eb129502f813aa412b28a5d81ff92885d088f132c17c43e2.css" integrity="sha256-t&#43;ijR7ELlzLrEpUC&#43;BOqQSsopdgf&#43;SiF0IjxMsF8Q&#43;I=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -779,18 +779,21 @@
       
       ctx.lineWidth = Math.max(0.9, r * 0.12);
       ctx.beginPath();
-      ctx.moveTo(0, -r);
-      ctx.lineTo(r * 0.42, 0);
-      ctx.lineTo(0, r);
-      ctx.lineTo(-r * 0.42, 0);
-      ctx.closePath();
-      ctx.moveTo(-r * 0.72, 0);
-      ctx.lineTo(r * 0.72, 0);
-      ctx.moveTo(0, -r * 0.48);
-      ctx.lineTo(r * 0.2, 0);
-      ctx.lineTo(0, r * 0.48);
-      ctx.lineTo(-r * 0.2, 0);
-      ctx.closePath();
+      for (var j = 0; j < 6; j++) {
+        var ang = (Math.PI / 3) * j;
+        var ca = Math.cos(ang), sa = Math.sin(ang);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(ca * r, sa * r);
+        var nextAng = (Math.PI / 3) * ((j + 1) % 6);
+        ctx.moveTo(ca * r * 0.34, sa * r * 0.34);
+        ctx.lineTo(Math.cos(nextAng) * r * 0.34, Math.sin(nextAng) * r * 0.34);
+        var tx = ca * r * 0.72, ty = sa * r * 0.72;
+        var cLen = r * 0.24;
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + Math.cos(ang + Math.PI * 0.28) * cLen, ty + Math.sin(ang + Math.PI * 0.28) * cLen);
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + Math.cos(ang - Math.PI * 0.28) * cLen, ty + Math.sin(ang - Math.PI * 0.28) * cLen);
+      }
       ctx.stroke();
     } else {
       
@@ -1529,6 +1532,142 @@
   rafId = requestAnimationFrame(tick);
 })();
 </script>
+<script id="cc-site-intel" type="application/json">
+[{
+      "u": "/posts/ejpt/day-0/introduction-to-information-gathering/",
+      "t": "Introduction to information gathering",
+      "w":  711 ,
+      "m":  4 ,
+      "d": "May 1, 2026",
+      "iso": "2026-05-01",
+      "sec": "posts",
+      "s": ["eJPT"],
+      "g": [],
+      "h": ["Target Scoping (In-Scope - Out-Scope)","Passive vs Active Reconnaissance","Building a Map of the Target","Reconnaissance Flow"]
+    },{
+      "u": "/projects/wazuh/wazuh-lab-1-ids-setup/",
+      "t": "Lab 1 - Wazuh + Suricata IDS Setup",
+      "w":  5012 ,
+      "m":  24 ,
+      "d": "Oct 31, 2025",
+      "iso": "2025-10-31",
+      "sec": "projects",
+      "s": ["wazuh"],
+      "g": ["wazuh","suricata","ids","siem","network-security"],
+      "h": ["IDS Overview","Suricata Overview","Installing Suricata on Rocky Linux Minimal (RPM Method)","Suricata Deployment Options"]
+    },{
+      "u": "/posts/ejpt/day-1/active-reconnaissance/",
+      "t": "Active Reconnaissance",
+      "w":  3046 ,
+      "m":  15 ,
+      "d": "May 8, 2026",
+      "iso": "2026-05-08",
+      "sec": "posts",
+      "s": ["eJPT"],
+      "g": ["ejpt","recon"],
+      "h": ["1. DNS Zone Reconnaissance","2. Host Discovery \u0026 Port Scanning","3. Port Scanning"]
+    },{
+      "u": "/projects/wazuh/wazuh-lab-2-malware-detection/",
+      "t": "Lab 2 - Malware Detection with Wazuh",
+      "w":  5032 ,
+      "m":  24 ,
+      "d": "Dec 9, 2025",
+      "iso": "2025-12-09",
+      "sec": "projects",
+      "s": ["wazuh"],
+      "g": ["wazuh","malware","fim","virustotal","sysmon"],
+      "h": ["Types of Malware","Wazuh Malware Detection Methods","Malware Detection Using FIM","First Case: Configuring and Testing FIM"]
+    },{
+      "u": "/projects/wazuh/wazuh-lab-3-setchain/",
+      "t": "Lab 3 - SetChain: AI + Blockchain Threat Detection",
+      "w":  8523 ,
+      "m":  41 ,
+      "d": "May 25, 2026",
+      "iso": "2026-05-25",
+      "sec": "projects",
+      "s": ["wazuh"],
+      "g": ["wazuh","ai","blockchain","hyperledger","n8n","ipfs","graduation-project"],
+      "h": ["Table of Contents","1. Project Overview","2. System Architecture","3. Technology Stack"]
+    },{
+      "u": "/posts/ejpt/day-1/passive-reconnaissance/",
+      "t": "Passive Reconnaissance",
+      "w":  5162 ,
+      "m":  25 ,
+      "d": "May 1, 2026",
+      "iso": "2026-05-01",
+      "sec": "posts",
+      "s": ["eJPT"],
+      "g": ["ejpt","recon"],
+      "h": ["1. Host Tool — IP Lookup","2. Identifying Persons \u0026 Social Media","3. robots.txt","4. sitemap.xml"]
+    },{
+      "u": "/posts/ejpt/day-2/network-primer/",
+      "t": "Network Primer",
+      "w":  1494 ,
+      "m":  8 ,
+      "d": "May 14, 2026",
+      "iso": "2026-05-14",
+      "sec": "posts",
+      "s": ["eJPT"],
+      "g": ["ejpt","Networking"],
+      "h": ["Session Goals","Concepts Learned","⚙️ Commands Learned","⚙️ Tools Used"]
+    },{
+      "u": "/posts/ejpt/day-3/host-discovery/",
+      "t": "Host Discovery",
+      "w":  1396 ,
+      "m":  7 ,
+      "d": "May 30, 2026",
+      "iso": "2026-05-30",
+      "sec": "posts",
+      "s": ["eJPT"],
+      "g": ["ejpt","week-1","host-discovery"],
+      "h": ["Session Goals","Concepts Learned","⚙️ Tools Used","⚙️ Commands Learned"]
+    },{
+      "u": "/posts/ejpt/day-4/port-scanning/",
+      "t": "Port Scanning",
+      "w":  1456 ,
+      "m":  7 ,
+      "d": "Jun 4, 2026",
+      "iso": "2026-06-04",
+      "sec": "posts",
+      "s": ["eJPT"],
+      "g": ["ejpt","week-1","port-scanning"],
+      "h": ["Session Goals","Concepts Learned","⚙️ Commands Learned","✅ End-of-Session Self Test"]
+    },{
+      "u": "/posts/ejpt/day-5/scanning-optimization/",
+      "t": "Scanning Optimization",
+      "w":  940 ,
+      "m":  5 ,
+      "d": "Jun 13, 2026",
+      "iso": "2026-06-13",
+      "sec": "posts",
+      "s": ["eJPT"],
+      "g": ["ejpt","scanning-optimization","week-1"],
+      "h": ["Concepts Learned","Commands Learned"]
+    },{
+      "u": "/posts/ejpt/day-6/enumeration/",
+      "t": "Enumeration",
+      "w":  2859 ,
+      "m":  14 ,
+      "d": "Aug 27, 2026",
+      "iso": "2026-08-27",
+      "sec": "posts",
+      "s": ["eJPT"],
+      "g": ["ejpt","Enumeration","week-1"],
+      "h": ["Concepts Learned"]
+    },{
+      "u": "/projects/wazuh/research-paper/",
+      "t": "SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Autonomous Threat Detection",
+      "w":  1052 ,
+      "m":  5 ,
+      "d": "Jun 15, 2026",
+      "iso": "2026-06-15",
+      "sec": "projects",
+      "s": [],
+      "g": ["research-paper","wazuh","siem","suricata","ai","blockchain","hyperledger","ipfs","graduation-project"],
+      "h": ["I. Introduction","II. System Architecture \u0026 Testbed Topology","III. Phase I: Network Intrusion Detection","IV. Phase II: Endpoint \u0026 Fileless Malware Defense"]
+    }]
+</script>
+
 <div id="cc-aura" aria-hidden="true"></div>
 <div id="cc-pointer" aria-hidden="true">
   <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1541,6 +1680,7 @@
 <div id="cc-hud" aria-hidden="true">
   <span class="cc-hud__tag" id="cc-hud-tag"></span>
   <span class="cc-hud__sub" id="cc-hud-sub"></span>
+  <div class="cc-hud__chips" id="cc-hud-chips"></div>
 </div>
 <div id="cc-fx" aria-hidden="true"></div>
 
@@ -1555,8 +1695,67 @@
   var hud = document.getElementById('cc-hud');
   var hudTag = document.getElementById('cc-hud-tag');
   var hudSub = document.getElementById('cc-hud-sub');
+  var hudChips = document.getElementById('cc-hud-chips');
   var fxLayer = document.getElementById('cc-fx');
-  if (!aura || !ptr || !ibeam || !hud || !hudTag || !hudSub || !fxLayer) return;
+  if (!aura || !ptr || !ibeam || !hud || !hudTag || !hudSub || !hudChips || !fxLayer) return;
+
+  
+  var SITE_INTEL = [];
+  var INTEL_BY_URL = {};
+  var INTEL_BY_DATE = {};
+  try {
+    var rawEl = document.getElementById('cc-site-intel');
+    if (rawEl && rawEl.textContent) {
+      SITE_INTEL = JSON.parse(rawEl.textContent);
+    }
+  } catch (e) { SITE_INTEL = []; }
+
+  function normPath(url) {
+    if (!url) return '';
+    try {
+      var u = new URL(url, window.location.origin);
+      var p = u.pathname;
+      if (p.length > 1 && !p.endsWith('/')) p += '/';
+      return p;
+    } catch (e) { return ''; }
+  }
+
+  for (var ii = 0; ii < SITE_INTEL.length; ii++) {
+    var item = SITE_INTEL[ii];
+    var np = normPath(item.u);
+    INTEL_BY_URL[np] = item;
+    if (item.iso) {
+      if (!INTEL_BY_DATE[item.iso]) INTEL_BY_DATE[item.iso] = [];
+      INTEL_BY_DATE[item.iso].push(item);
+    }
+  }
+
+  
+  var READ_KEY = 'karim_read_posts';
+  var readSet = {};
+  try {
+    var savedReads = JSON.parse(localStorage.getItem(READ_KEY) || '[]');
+    if (Array.isArray(savedReads)) {
+      for (var ri = 0; ri < savedReads.length; ri++) readSet[savedReads[ri]] = true;
+    }
+    var curPath = normPath(window.location.pathname);
+    if (INTEL_BY_URL[curPath] && !readSet[curPath]) {
+      readSet[curPath] = true;
+      localStorage.setItem(READ_KEY, JSON.stringify(Object.keys(readSet)));
+    }
+  } catch (e) {}
+
+  
+  var notesList = SITE_INTEL.filter(function (x) { return x.sec === 'posts'; });
+  var projectsList = SITE_INTEL.filter(function (x) { return x.sec === 'projects'; });
+  var notesTotalMin = notesList.reduce(function (sum, x) { return sum + (x.m || 1); }, 0);
+  var latestNoteTitle = notesList.length ? notesList[0].t : 'Security Write-ups';
+
+  var SEC_TOOLS = [
+    'nmap', 'wazuh', 'suricata', 'sysmon', 'docker', 'python', 'curl', 'ssh',
+    'git', 'bash', 'sql', 'iptables', 'ufw', 'systemctl', 'grep', 'awk',
+    'gobuster', 'ffuf', 'metasploit', 'msfconsole', 'nikto', 'whois', 'dig', 'netcat'
+  ];
 
   var active = false;
   var visible = false;
@@ -1566,6 +1765,7 @@
   var curState = '';
   var curTag = '';
   var curSub = '';
+  var curChipsKey = '';
   var hoverEl = null;
   var sparkPool = [];
   var sparkIdx = 0;
@@ -1603,15 +1803,16 @@
   }
 
   function resolveHoverContext(target) {
-    if (!target || !target.closest) return { state: '', tag: '', sub: '', mag: null };
+    if (!target || !target.closest) return { state: '', tag: '', sub: '', chips: [], mag: null };
 
     var themeBtn = target.closest('#theme-toggle');
     if (themeBtn) {
       var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
       return {
         state: 'is-action',
-        tag: '> THEME',
-        sub: isDark ? 'Switch to Light Mode \u2600' : 'Switch to Dark Mode \u263E',
+        tag: '> DISPLAY \u00B7 CURRENTLY ' + (isDark ? 'DARK' : 'LIGHT'),
+        sub: isDark ? 'Click for High-Contrast Light Mode \u2600' : 'Click for Obsidian Dark Mode \u263E',
+        chips: [],
         mag: themeBtn
       };
     }
@@ -1619,69 +1820,94 @@
     var seasonBtn = target.closest('.season-pt');
     if (seasonBtn) {
       var m = seasonBtn.getAttribute('data-season-mode');
+      var isAct = seasonBtn.classList.contains('is-active');
       var smap = {
-        auto: ['> SEASON \u00B7 AUTO', 'Matches current calendar season'],
-        winter: ['> SEASON \u00B7 WINTER \u2744', 'Snowflakes & diamond frost crystals'],
-        spring: ['> SEASON \u00B7 SPRING \u273F', 'Fluttering butterflies & sakura petals'],
-        summer: ['> SEASON \u00B7 SUMMER \u2600', 'Gliding dragonflies & dandelion seeds'],
-        autumn: ['> SEASON \u00B7 AUTUMN \uD83C\uDF42', '5-lobed maple & wind-swept oak leaves']
+        auto: ['> SEASON \u00B7 AUTO' + (isAct ? ' (ACTIVE)' : ''), 'Follows calendar · Reacts to BH, Sun & Moon'],
+        winter: ['> SEASON \u00B7 WINTER \u2744' + (isAct ? ' (ACTIVE)' : ''), 'Snowflakes & frost crystals · Reacts to BH, Sun & Moon'],
+        spring: ['> SEASON \u00B7 SPRING \u273F' + (isAct ? ' (ACTIVE)' : ''), 'Butterflies & sakura petals · Reacts to BH, Sun & Moon'],
+        summer: ['> SEASON \u00B7 SUMMER \u2600' + (isAct ? ' (ACTIVE)' : ''), 'Dragonflies & dandelion seeds · Reacts to BH, Sun & Moon'],
+        autumn: ['> SEASON \u00B7 AUTUMN \uD83C\uDF42' + (isAct ? ' (ACTIVE)' : ''), '5-lobed maple & oak leaves · Reacts to BH, Sun & Moon']
       };
       var pair = smap[m] || ['> SEASON', 'Select background season'];
-      return { state: 'is-action', tag: pair[0], sub: pair[1], mag: seasonBtn };
+      return { state: 'is-action', tag: pair[0], sub: pair[1], chips: [], mag: seasonBtn };
     }
 
     var calDay = target.closest('.cal-day.has-post');
     if (calDay) {
-      var calInfo = calDay.getAttribute('title') || calDay.getAttribute('data-date') || 'View posts from this day';
-      return { state: 'is-action', tag: '> PUBLISH DATE', sub: trimText(calInfo, 42), mag: calDay };
+      var dAttr = calDay.getAttribute('data-date') || '';
+      var dayPosts = INTEL_BY_DATE[dAttr] || [];
+      var calSub = dayPosts.length
+        ? dayPosts.map(function (p) { return p.t; }).join(' \u00B7 ')
+        : (calDay.getAttribute('title') || 'View posts from this day');
+      return {
+        state: 'is-action',
+        tag: '> PUBLISHED \u00B7 ' + (dAttr || 'POST'),
+        sub: trimText(calSub, 78),
+        chips: dayPosts.length ? [dayPosts.length + (dayPosts.length === 1 ? ' entry' : ' entries')] : [],
+        mag: calDay
+      };
     }
 
     var calNav = target.closest('.cal-nav button');
     if (calNav) {
       var isPrev = calNav.id === 'cal-prev' || /prev|</i.test((calNav.textContent || '') + (calNav.getAttribute('aria-label') || ''));
-      return { state: 'is-action', tag: '> CALENDAR', sub: isPrev ? 'Previous Month' : 'Next Month', mag: calNav };
+      return { state: 'is-action', tag: '> CALENDAR', sub: isPrev ? 'Browse previous month' : 'Browse next month', chips: [], mag: calNav };
     }
 
     var copyBtn = target.closest('.copy-code');
-    if (copyBtn) return { state: 'is-action', tag: '> CLIPBOARD', sub: 'Copy code snippet', mag: copyBtn };
+    if (copyBtn) return { state: 'is-action', tag: '> CLIPBOARD', sub: 'Copy snippet to clipboard', chips: [], mag: copyBtn };
 
     var paperLink = target.closest('.featured-paper-link');
     if (paperLink) {
       return {
         state: 'is-card',
-        tag: '> PREPRINT \u00B7 SETCHAIN',
-        sub: 'SIEM/XDR \u00B7 5-Layer AI & Blockchain Paper',
+        tag: '> ARXIV PREPRINT \u00B7 PDF + DOCX + BIBTEX',
+        sub: '99.6% XGBoost \u00B7 IPFS + Hyperledger Fabric',
+        chips: ['5-Layer AI', 'Wazuh', 'Suricata'],
         mag: null
       };
     }
 
     var postEntry = target.closest('.post-entry');
     if (postEntry) {
-      var titleEl = postEntry.querySelector('.entry-header h2');
-      var footerEl = postEntry.querySelector('.entry-footer');
-      var title = titleEl ? titleEl.textContent : 'Article';
-      var footerTxt = footerEl ? footerEl.textContent : '';
-      var minMatch = footerTxt.match(/\d+\s*min/i);
-      return {
-        state: 'is-card',
-        tag: minMatch ? ('> READ \u00B7 ' + minMatch[0].toUpperCase()) : '> OPEN ARTICLE',
-        sub: trimText(title, 44),
-        mag: null
-      };
+      var pLink = postEntry.querySelector('a.entry-link, a[href]');
+      var pPath = pLink ? normPath(pLink.getAttribute('href')) : '';
+      var pIntel = INTEL_BY_URL[pPath];
+      if (pIntel) {
+        var ser = (pIntel.s && pIntel.s.length) ? (pIntel.s[0].toUpperCase() + ' \u00B7 ') : '';
+        var status = readSet[pPath] ? '\u2713 READ' : '\u25CF NEW';
+        var covers = (pIntel.h && pIntel.h.length)
+          ? ('Covers: ' + pIntel.h.slice(0, 3).join(' \u00B7 '))
+          : 'Click to open full write-up';
+        var tagChips = (pIntel.g || []).slice(0, 3).map(function (t) { return '#' + t; });
+        return {
+          state: 'is-card',
+          tag: '> ' + ser + pIntel.w + ' WORDS \u00B7 ' + status,
+          sub: trimText(covers, 82),
+          chips: tagChips,
+          mag: null
+        };
+      }
+      return { state: 'is-card', tag: '> ARTICLE', sub: 'Open full write-up', chips: [], mag: null };
     }
 
     var certCard = target.closest('.cert-card');
     if (certCard) {
-      var verEl = certCard.querySelector('.cert-card__verified');
-      var domEl = certCard.querySelector('.cert-card__domain');
-      var issEl = certCard.querySelector('.cert-card__issuer');
-      var cTitleEl = certCard.querySelector('.cert-card__title');
-      var meta = (verEl ? verEl.textContent : (domEl ? domEl.textContent : 'VERIFIED'));
-      var subTxt = issEl ? issEl.textContent : (cTitleEl ? cTitleEl.textContent : 'View Credential');
+      var btn = certCard.querySelector('.cert-card__btn');
+      var host = 'CREDENTIAL';
+      if (btn && btn.href) {
+        try { host = new URL(btn.href).hostname.replace(/^www\./, '').toUpperCase(); } catch (e) {}
+      }
+      var tagEls = certCard.querySelectorAll('.cert-card__tags span');
+      var cChips = [];
+      for (var ti = 0; ti < tagEls.length && ti < 3; ti++) {
+        cChips.push(trimText(tagEls[ti].textContent, 20));
+      }
       return {
         state: 'is-card',
-        tag: '> CERT \u00B7 ' + trimText(meta, 24).toUpperCase(),
-        sub: trimText(subTxt, 44),
+        tag: '> VERIFY CREDENTIAL \u00B7 ' + host + ' \u2197',
+        sub: 'Opens official verification badge / proof',
+        chips: cChips,
         mag: null
       };
     }
@@ -1690,84 +1916,139 @@
     if (seriesPill) {
       var cntEl = seriesPill.querySelector('.series-pill__cnt');
       var cnt = cntEl ? cntEl.textContent.trim() : '';
-      var sName = seriesPill.textContent.replace(cnt, '').trim();
+      var sName = seriesPill.textContent.replace(cnt, '').trim().toLowerCase();
+      var sMatches = SITE_INTEL.filter(function (x) {
+        return x.s && x.s.some(function (sv) { return sv.toLowerCase() === sName; });
+      });
+      var sMin = sMatches.reduce(function (sum, x) { return sum + (x.m || 1); }, 0);
+      var firstT = sMatches.length ? sMatches[sMatches.length - 1].t : sName;
+      var latestT = sMatches.length ? sMatches[0].t : '';
       return {
         state: 'is-link',
-        tag: cnt ? ('> SERIES \u00B7 ' + cnt + ' NOTES') : '> SERIES',
-        sub: 'Explore ' + trimText(sName, 26) + ' series',
+        tag: '> SERIES INTEL \u00B7 ~' + (sMin || 5) + ' MIN TOTAL',
+        sub: 'Starts: ' + trimText(firstT, 44),
+        chips: latestT && latestT !== firstT ? ['Latest: ' + trimText(latestT, 26)] : [],
         mag: null
       };
     }
 
     var topicChip = target.closest('.topic-chip');
     if (topicChip) {
+      var rawTag = topicChip.textContent.replace(/^#/, '').trim().toLowerCase();
+      var tMatches = SITE_INTEL.filter(function (x) {
+        return x.g && x.g.some(function (gv) { return gv.toLowerCase() === rawTag; });
+      });
+      var tSub = tMatches.length
+        ? tMatches.slice(0, 2).map(function (x) { return x.t; }).join(' \u00B7 ')
+        : ('Filter posts tagged #' + rawTag);
       return {
         state: 'is-link',
-        tag: '> TOPIC TAG',
-        sub: 'Filter posts tagged ' + trimText(topicChip.textContent, 28),
+        tag: '> TAG INTEL \u00B7 ' + tMatches.length + (tMatches.length === 1 ? ' MATCH' : ' MATCHES'),
+        sub: trimText(tSub, 78),
+        chips: [],
         mag: null
       };
     }
 
     var kbLink = target.closest('.kb-link');
     if (kbLink) {
-      var isPdf = /\.pdf/i.test(kbLink.getAttribute('href') || '');
+      var kHref = kbLink.getAttribute('href') || '';
+      var isPdf = /\.pdf/i.test(kHref);
       return {
         state: 'is-link',
-        tag: isPdf ? '> DOWNLOAD \u00B7 PDF' : '> QUICK JUMP',
-        sub: trimText(kbLink.textContent, 36),
+        tag: isPdf ? '> ATS RESUME \u00B7 1-PAGE PDF' : '> QUICK NAV',
+        sub: isPdf ? 'Download single-page ATS cybersecurity CV' : ('Open ' + trimText(kbLink.textContent, 32)),
+        chips: [],
         mag: null
       };
     }
 
     var menuLink = target.closest('#menu a');
     if (menuLink) {
-      var mLabel = trimText(menuLink.textContent, 24);
-      var navMap = {
-        notes: 'eJPT, Pentesting & Security Write-ups',
-        projects: 'Wazuh SIEM/XDR Labs & SetChain Research',
-        graph: 'Interactive Knowledge Graph Explorer',
-        search: 'Instant Full-Text Note Search',
-        archive: 'Timeline of All Published Notes',
-        certs: 'Verified Security & Cloud Credentials',
-        about: 'Karim Abdelaziz \u00B7 B.Sc. Cybersecurity'
+      var mKey = trimText(menuLink.textContent, 24).toLowerCase();
+      var navTelemetry = {
+        notes: ['> VAULT \u00B7 ' + notesList.length + ' NOTES \u00B7 ~' + notesTotalMin + ' MIN', 'Latest: ' + trimText(latestNoteTitle, 44)],
+        projects: ['> LABS & PAPER \u00B7 ' + projectsList.length + ' DOCS', 'SetChain AI+Blockchain Paper & Wazuh Labs'],
+        graph: ['> TOPOLOGY \u00B7 ' + SITE_INTEL.length + ' LINKED DOCS', 'Force-directed Obsidian note connections'],
+        search: ['> FULL-TEXT INDEX \u00B7 ' + SITE_INTEL.length + ' DOCS', 'Query titles, tags, commands & body text'],
+        archive: ['> TIMELINE \u00B7 ' + SITE_INTEL.length + ' ENTRIES', 'Chronological log across all series'],
+        certs: ['> CREDENTIALS \u00B7 6 VERIFIED', 'Cisco CCNA Sec, AWS Cloud Sec, NTI & AIU'],
+        about: ['> PROFILE \u00B7 CGPA 3.83 (HONORS)', 'B.Sc. Cybersecurity \u00B7 Open to Opportunities']
       };
-      var mKey = mLabel.toLowerCase();
-      return {
-        state: 'is-link',
-        tag: '> NAV \u00B7 ' + mLabel.toUpperCase(),
-        sub: navMap[mKey] || ('Open ' + mLabel),
-        mag: null
-      };
+      var nt = navTelemetry[mKey] || ['> NAVIGATE', 'Open ' + mKey];
+      return { state: 'is-link', tag: nt[0], sub: nt[1], chips: [], mag: null };
     }
 
     var logoLink = target.closest('.logo a');
     if (logoLink) {
-      return { state: 'is-link', tag: '> ROOT \u00B7 HOME', sub: "Return to Karim's Blog", mag: null };
+      return {
+        state: 'is-link',
+        tag: '> ROOT \u00B7 ' + SITE_INTEL.length + ' PUBLISHED DOCS',
+        sub: 'Return to homepage feed',
+        chips: [],
+        mag: null
+      };
     }
 
     var socialLink = target.closest('.social-icons a');
     if (socialLink) {
-      var sHint = socialLink.getAttribute('title') || socialLink.getAttribute('aria-label') || '';
-      if (!sHint && socialLink.href) {
-        try { sHint = new URL(socialLink.href).hostname.replace(/^www\./, ''); } catch (e) {}
+      var cleanUrl = '';
+      if (socialLink.href) {
+        try {
+          var su = new URL(socialLink.href);
+          cleanUrl = su.hostname.replace(/^www\./, '') + (su.pathname && su.pathname !== '/' ? su.pathname.replace(/\/$/, '') : '');
+        } catch (e) {}
       }
       return {
         state: 'is-link',
         tag: '> PROFILE \u2197',
-        sub: 'Open ' + trimText(sHint || 'Profile', 30),
+        sub: trimText(cleanUrl || socialLink.getAttribute('title') || 'External profile', 44),
+        chips: [],
         mag: socialLink
       };
     }
 
     var tocLink = target.closest('#TableOfContents a, .toc a');
     if (tocLink) {
-      return { state: 'is-link', tag: '> JUMP SECTION \u2193', sub: trimText(tocLink.textContent, 42), mag: null };
+      var href = tocLink.getAttribute('href') || '';
+      var hid = '';
+      try { hid = decodeURIComponent(href.replace(/^#/, '')); } catch (e) {}
+      var hEl = hid ? document.getElementById(hid) : null;
+      var pctTag = '> SECTION';
+      var preview = 'Jump to section';
+      if (hEl) {
+        var hTop = hEl.getBoundingClientRect().top + window.scrollY;
+        var docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        var pct = Math.min(100, Math.max(0, Math.round((hTop / docH) * 100)));
+        var diff = hEl.getBoundingClientRect().top;
+        var dir = Math.abs(diff) < 120 ? '\u25CF Here' : (diff > 0 ? '\u2193 Below' : '\u2191 Above');
+        pctTag = '> SECTION \u00B7 ' + pct + '% \u00B7 ' + dir;
+
+        var sib = hEl.nextElementSibling;
+        while (sib && !/^H[1-3]$/.test(sib.tagName)) {
+          if (sib.tagName === 'P' || sib.tagName === 'UL' || sib.tagName === 'OL' || sib.tagName === 'BLOCKQUOTE') {
+            var txt = trimText(sib.textContent, 76);
+            if (txt) { preview = txt; break; }
+          }
+          sib = sib.nextElementSibling;
+        }
+      }
+      return { state: 'is-link', tag: pctTag, sub: preview, chips: [], mag: null };
     }
 
     var seriesNav = target.closest('.series-nav__item a, .series-nav__btn');
     if (seriesNav) {
-      return { state: 'is-link', tag: '> SERIES STEP', sub: trimText(seriesNav.textContent, 42), mag: null };
+      var snPath = normPath(seriesNav.getAttribute('href'));
+      var snIntel = INTEL_BY_URL[snPath];
+      if (snIntel) {
+        return {
+          state: 'is-link',
+          tag: '> SERIES STEP \u00B7 ' + snIntel.m + ' MIN \u00B7 ' + (readSet[snPath] ? '\u2713 READ' : '\u25CF NEW'),
+          sub: snIntel.h && snIntel.h.length ? ('Covers: ' + snIntel.h.slice(0, 2).join(' \u00B7 ')) : trimText(seriesNav.textContent, 44),
+          chips: [],
+          mag: null
+        };
+      }
     }
 
     var dlLink = target.closest('a[href$=".pdf"], a[href$=".docx"]');
@@ -1775,18 +2056,23 @@
       var isDocx = /\.docx$/i.test(dlLink.getAttribute('href') || '');
       return {
         state: 'is-action',
-        tag: isDocx ? '> DOWNLOAD \u00B7 DOCX' : '> DOWNLOAD \u00B7 PDF',
-        sub: trimText(dlLink.textContent || 'Document', 42),
+        tag: isDocx ? '> DOCUMENT \u00B7 WORD (.DOCX)' : '> DOCUMENT \u00B7 PDF',
+        sub: 'Download offline copy',
+        chips: [],
         mag: dlLink
       };
     }
 
     var zoomImg = target.closest('.post-content img');
     if (zoomImg) {
+      var dims = (zoomImg.naturalWidth && zoomImg.naturalHeight)
+        ? (' (' + zoomImg.naturalWidth + '\u00D7' + zoomImg.naturalHeight + ')')
+        : '';
       return {
         state: 'is-action',
-        tag: '> INSPECT IMAGE',
-        sub: zoomImg.alt ? ('Zoom: ' + trimText(zoomImg.alt, 36)) : 'Click to expand lightbox',
+        tag: '> LIGHTBOX' + dims,
+        sub: zoomImg.alt ? trimText(zoomImg.alt, 50) : 'Click to expand high-res image',
+        chips: [],
         mag: null
       };
     }
@@ -1796,59 +2082,48 @@
       return {
         state: 'is-graph',
         tag: '> GRAPH ENGINE',
-        sub: 'Drag nodes \u00B7 Scroll to zoom \u00B7 Click to open',
+        sub: 'Drag nodes \u00B7 Scroll to zoom \u00B7 Click node to open',
+        chips: [],
         mag: null
       };
     }
 
     var inputEl = target.closest('input, textarea');
     if (inputEl) {
-      var ph = inputEl.getAttribute('placeholder');
       return {
         state: 'is-text',
-        tag: '> INPUT',
-        sub: ph ? trimText(ph, 36) : 'Click to type',
+        tag: '> QUERY INPUT',
+        sub: 'Type keywords, #tags, or commands',
+        chips: [],
         mag: null
       };
     }
 
+    var internalPostLink = target.closest('.post-content a[href^="/"]');
+    if (internalPostLink) {
+      var ipPath = normPath(internalPostLink.getAttribute('href'));
+      var ipIntel = INTEL_BY_URL[ipPath];
+      if (ipIntel) {
+        return {
+          state: 'is-link',
+          tag: '> LINKED NOTE \u00B7 ' + ipIntel.m + ' MIN',
+          sub: ipIntel.t + (ipIntel.h && ipIntel.h.length ? ' \u2014 ' + ipIntel.h[0] : ''),
+          chips: (ipIntel.g || []).slice(0, 2).map(function (t) { return '#' + t; }),
+          mag: null
+        };
+      }
+    }
+
     var extLink = target.closest('a[target="_blank"]');
     if (extLink) {
-      var host = '';
-      try { host = new URL(extLink.href).hostname.replace(/^www\./, ''); } catch (e) {}
-      var extTxt = trimText(extLink.textContent, 26);
+      var eHost = '';
+      try { eHost = new URL(extLink.href).hostname.replace(/^www\./, ''); } catch (e) {}
       return {
         state: 'is-link',
         tag: '> EXTERNAL \u2197',
-        sub: host ? (host + (extTxt ? ' \u00B7 ' + extTxt : '')) : (extTxt || 'Open external link'),
+        sub: eHost || 'Opens in new tab',
+        chips: [],
         mag: (extLink.offsetWidth < 72 && extLink.offsetHeight < 52) ? extLink : null
-      };
-    }
-
-    var linkEl = target.closest('a[href]');
-    if (linkEl) {
-      var lTxt = trimText(linkEl.textContent || linkEl.getAttribute('aria-label') || 'Navigate', 40);
-      return {
-        state: 'is-link',
-        tag: '> OPEN LINK \u2192',
-        sub: lTxt,
-        mag: (linkEl.offsetWidth < 72 && linkEl.offsetHeight < 52) ? linkEl : null
-      };
-    }
-
-    var summaryEl = target.closest('summary');
-    if (summaryEl) {
-      return { state: 'is-action', tag: '> TOGGLE PANEL', sub: trimText(summaryEl.textContent, 36), mag: null };
-    }
-
-    var btnEl = target.closest('button, [role="button"]');
-    if (btnEl) {
-      var bTxt = trimText(btnEl.textContent || btnEl.getAttribute('aria-label') || 'Click', 36);
-      return {
-        state: 'is-action',
-        tag: '> ACTION',
-        sub: bTxt,
-        mag: (btnEl.offsetWidth < 90 && btnEl.offsetHeight < 52) ? btnEl : null
       };
     }
 
@@ -1860,15 +2135,52 @@
         var lm = codeChild.className.match(/language-([a-z0-9_-]+)/i);
         if (lm) lang = lm[1];
       }
+      var codeText = (codeChild ? codeChild.textContent : preEl.textContent) || '';
+      var lines = codeText.trim().split(/\r?\n/).length;
+      var lower = codeText.toLowerCase();
+      var foundTools = [];
+      for (var ti2 = 0; ti2 < SEC_TOOLS.length; ti2++) {
+        if (lower.indexOf(SEC_TOOLS[ti2]) !== -1) foundTools.push(SEC_TOOLS[ti2]);
+        if (foundTools.length >= 3) break;
+      }
       return {
         state: 'is-code',
-        tag: lang ? ('> CODE \u00B7 ' + lang.toUpperCase()) : '> CODE BLOCK',
-        sub: 'Highlight to copy or use Copy button',
+        tag: '> ' + (lang ? lang.toUpperCase() : 'CODE') + ' \u00B7 ' + lines + (lines === 1 ? ' LINE' : ' LINES'),
+        sub: foundTools.length ? ('Tools: ' + foundTools.join(', ')) : 'Highlight or use Copy button',
+        chips: foundTools,
         mag: null
       };
     }
 
-    return { state: '', tag: '', sub: '', mag: null };
+    var linkEl = target.closest('a[href]');
+    if (linkEl) {
+      var lPath = normPath(linkEl.getAttribute('href'));
+      return {
+        state: 'is-link',
+        tag: '> NAVIGATE \u2192',
+        sub: trimText(lPath || linkEl.textContent, 44),
+        chips: [],
+        mag: (linkEl.offsetWidth < 72 && linkEl.offsetHeight < 52) ? linkEl : null
+      };
+    }
+
+    var summaryEl = target.closest('summary');
+    if (summaryEl) {
+      return { state: 'is-action', tag: '> PANEL', sub: 'Click to expand / collapse', chips: [], mag: null };
+    }
+
+    var btnEl = target.closest('button, [role="button"]');
+    if (btnEl) {
+      return {
+        state: 'is-action',
+        tag: '> CONTROL',
+        sub: trimText(btnEl.getAttribute('aria-label') || btnEl.textContent || 'Click', 40),
+        chips: [],
+        mag: (btnEl.offsetWidth < 90 && btnEl.offsetHeight < 52) ? btnEl : null
+      };
+    }
+
+    return { state: '', tag: '', sub: '', chips: [], mag: null };
   }
 
   function applyContext(ctx) {
@@ -1885,12 +2197,26 @@
       ibeam.style.opacity = (visible && curState === 'is-text') ? '1' : '0';
       if (visible) ptr.style.opacity = (curState === 'is-text') ? '0' : '1';
     }
-    if (ctx.tag !== curTag || ctx.sub !== curSub) {
+    var chipsKey = (ctx.chips || []).join('|');
+    if (ctx.tag !== curTag || ctx.sub !== curSub || chipsKey !== curChipsKey) {
       curTag = ctx.tag;
       curSub = ctx.sub;
+      curChipsKey = chipsKey;
       if (curTag || curSub) {
         hudTag.textContent = curTag;
         hudSub.textContent = curSub;
+        hudChips.innerHTML = '';
+        if (ctx.chips && ctx.chips.length) {
+          for (var ci = 0; ci < ctx.chips.length; ci++) {
+            var ch = document.createElement('span');
+            ch.className = 'cc-hud__chip';
+            ch.textContent = ctx.chips[ci];
+            hudChips.appendChild(ch);
+          }
+          hudChips.style.display = 'flex';
+        } else {
+          hudChips.style.display = 'none';
+        }
         hud.classList.add('is-shown');
       } else {
         hud.classList.remove('is-shown');
@@ -1980,8 +2306,8 @@
         var vh = window.innerHeight;
         var lx = mx + 22;
         var ly = my + 24;
-        var flipX = lx > vw - 250;
-        var flipY = ly > vh - 76;
+        var flipX = lx > vw - 300;
+        var flipY = ly > vh - 105;
         var txPct = flipX ? '-100%' : '0%';
         var tyPct = flipY ? '-100%' : '0%';
         if (flipX) lx = mx - 14;
