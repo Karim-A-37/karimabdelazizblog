@@ -10,7 +10,7 @@
 <meta name="description" content="Security notes, CTF writeups, and projects by Karim Abdelaziz">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/tags/blockchain/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.8ab11ca1464e81260bb5a57b376070a9998b9391a6b8dfa6bcce1c59ea5c64bc.css" integrity="sha256-irEcoUZOgSYLtaV7N2BwqZmLk5GmuN&#43;mvM4cWepcZLw=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.eba87652b0f6409294f131ce1d9c54d48432bfa6ec8edf1ca6eae9c354648973.css" integrity="sha256-66h2UrD2QJKU8THOHZxU1IQyv6bsjt8cpurpw1RkiXM=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -63,413 +63,489 @@
 </head>
 <body class="list" id="top"><div id="intro-slash-overlay" aria-hidden="true">
   <canvas id="intro-bh-canvas"></canvas>
-  <div class="intro-term" id="intro-term-card" role="dialog" aria-label="Terminal Intro">
-    <div class="intro-term__bar">
-      <div class="intro-term__dots">
-        <span class="dot-r"></span>
-        <span class="dot-y"></span>
-        <span class="dot-g"></span>
-      </div>
-      <span class="intro-term__title">karim@sec-ops: ~</span>
-      <button type="button" class="intro-term__skip" id="intro-skip-btn">Skip [Esc]</button>
+  <div class="intro-term-card" id="intro-term-card">
+    <div class="intro-term-bar">
+      <span class="intro-dot intro-dot--r"></span>
+      <span class="intro-dot intro-dot--y"></span>
+      <span class="intro-dot intro-dot--g"></span>
+      <span class="intro-term-title">karim@cybersec:~$ ./whoami.sh</span>
+      <button type="button" class="intro-skip-btn" id="intro-skip-btn">Skip [Esc]</button>
     </div>
-    <div class="intro-term__body" id="intro-term-body"></div>
+    <div class="intro-term-body" id="intro-term-body"></div>
   </div>
 </div>
 
+<style>
+  #intro-slash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #060908;
+    overflow: hidden;
+    transition: opacity 0.45s ease;
+  }
+  #intro-slash-overlay.is-done {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #intro-bh-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  .intro-term-card {
+    position: relative;
+    z-index: 2;
+    width: min(620px, 92vw);
+    background: rgba(11, 16, 14, 0.94);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 12px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(34, 197, 94, 0.12);
+    overflow: hidden;
+    transform-origin: center center;
+    will-change: transform, opacity, filter;
+  }
+  .intro-term-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    background: rgba(18, 26, 22, 0.96);
+    border-bottom: 1px solid rgba(34, 197, 94, 0.18);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.74rem;
+    color: #9ca3af;
+  }
+  .intro-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .intro-dot--r { background: #ef4444; }
+  .intro-dot--y { background: #eab308; }
+  .intro-dot--g { background: #22c55e; }
+  .intro-term-title {
+    margin-left: 6px;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #a7f3d0;
+  }
+  .intro-skip-btn {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #4ade80;
+    font-family: inherit;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .intro-skip-btn:hover {
+    background: rgba(34, 197, 94, 0.25);
+  }
+  .intro-term-body {
+    padding: 18px 20px 22px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: clamp(0.76rem, 1.5vw, 0.88rem);
+    line-height: 1.65;
+    color: #e5e7eb;
+    min-height: 188px;
+    white-space: pre-wrap;
+  }
+  .intro-prompt { color: #22c55e; font-weight: 700; }
+  .intro-key { color: #6ee7b7; }
+  .intro-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1.05em;
+    background: #22c55e;
+    vertical-align: -2px;
+    margin-left: 2px;
+    animation: introBlink 0.75s step-end infinite;
+  }
+  @keyframes introBlink {
+    50% { opacity: 0; }
+  }
+</style>
+
 <script>
 (function () {
-  var overlay = document.getElementById('intro-slash-overlay');
-  var termCard = document.getElementById('intro-term-card');
-  var bodyEl = document.getElementById('intro-term-body');
-  var skipBtn = document.getElementById('intro-skip-btn');
-  var bhCanvas = document.getElementById('intro-bh-canvas');
-  if (!overlay || !bodyEl || !termCard || !bhCanvas) {
-    document.documentElement.classList.remove('intro-pending', 'bh-reveal');
-    if (overlay) overlay.style.display = 'none';
+  var overlay = document.getElementById("intro-slash-overlay");
+  var canvas = document.getElementById("intro-bh-canvas");
+  var termCard = document.getElementById("intro-term-card");
+  var termBody = document.getElementById("intro-term-body");
+  var skipBtn = document.getElementById("intro-skip-btn");
+  if (!overlay || !canvas || !termCard || !termBody) return;
+
+  var STORAGE_KEY = "karim_intro_seen_v3";
+  var forceIntro = window.location.search.indexOf("intro=1") !== -1;
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function cleanupOverlay() {
+    if (overlay && overlay.parentNode) {
+      overlay.classList.add("is-done");
+      overlay.style.display = "none";
+    }
+    try { sessionStorage.setItem(STORAGE_KEY, "1"); } catch (e) {}
+  }
+
+  if (reducedMotion || (!forceIntro && (function () {
+    try { return sessionStorage.getItem(STORAGE_KEY) === "1"; } catch (e) { return false; }
+  })())) {
+    cleanupOverlay();
     return;
   }
 
-  var timers = [];
-  var watchdogId = null;
-  var collapsing = false;
-  var dismissed = false;
-  var rafId = null;
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) cleanupOverlay();
+  });
 
-  function clearTimers() {
-    while (timers.length) clearTimeout(timers.pop());
-    if (watchdogId) {
-      clearTimeout(watchdogId);
-      watchdogId = null;
-    }
+  var finished = false;
+  var rafId = 0;
+  var typeTimer = 0;
+  var globalWatchdog = 0;
+
+  function finishNow() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(typeTimer);
+    clearTimeout(globalWatchdog);
+    cancelAnimationFrame(rafId);
+    cleanupOverlay();
   }
 
-  function immediateDismiss() {
-    dismissed = true;
-    collapsing = false;
-    clearTimers();
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
-    document.documentElement.classList.remove('intro-pending', 'bh-reveal');
-    overlay.classList.remove('is-blackhole');
-    termCard.classList.remove('is-sucked');
-    overlay.style.display = 'none';
-  }
+  globalWatchdog = setTimeout(finishNow, 7000);
 
-  
-  window.addEventListener('pageshow', function (e) {
-    try {
-      if (e.persisted || sessionStorage.getItem('karim_intro_done') === '1') {
-        if (!collapsing) immediateDismiss();
-      }
-    } catch (err) {
-      immediateDismiss();
+  if (skipBtn) skipBtn.addEventListener("click", finishNow);
+  document.addEventListener("keydown", function onKey(e) {
+    if (e.key === "Escape") {
+      document.removeEventListener("keydown", onKey);
+      finishNow();
     }
   });
 
-  function buildGargantuaSprite(horizonR) {
-    var size = Math.ceil(horizonR * 8);
-    var sp = document.createElement('canvas');
-    sp.width = size;
-    sp.height = size;
-    var sctx = sp.getContext('2d');
-    var c = size * 0.5;
+  var lines = [
+    { prefix: "$ ", text: "whoami --profile", cls: "intro-prompt", speed: 22 },
+    { prefix: "  name   : ", text: "Karim Abdelaziz", cls: "intro-key", speed: 14 },
+    { prefix: "  degree : ", text: "B.Sc. Cybersecurity · CGPA 3.83 (Honors)", cls: "intro-key", speed: 12 },
+    { prefix: "  focus  : ", text: "SIEM/XDR · AI Threat Detection · Offensive Sec", cls: "intro-key", speed: 11 },
+    { prefix: "  paper  : ", text: "SetChain: 5-Layer AI & Blockchain SIEM/XDR", cls: "intro-key", speed: 11 },
+    { prefix: "$ ", text: "open ./karimabdelazizblog.tech --singularity", cls: "intro-prompt", speed: 18 }
+  ];
 
-    
-    var outer = sctx.createRadialGradient(c, c, horizonR * 0.9, c, c, horizonR * 3.8);
-    outer.addColorStop(0, 'rgba(167, 243, 208, 0.55)');
-    outer.addColorStop(0.22, 'rgba(34, 197, 94, 0.34)');
-    outer.addColorStop(0.55, 'rgba(16, 185, 129, 0.11)');
-    outer.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    sctx.fillStyle = outer;
-    sctx.beginPath();
-    sctx.arc(c, c, horizonR * 3.8, 0, Math.PI * 2);
-    sctx.fill();
+  var lineIdx = 0;
+  var charIdx = 0;
+  var rendered = [];
 
-    
-    sctx.save();
-    sctx.translate(c, c);
-    for (var k = 0; k < 4; k++) {
-      var lw = (4 - k) * (horizonR * 0.11);
-      var alpha = 0.14 + k * 0.12;
-      sctx.strokeStyle = k === 3 ? 'rgba(209, 250, 229, 0.72)' : 'rgba(34, 197, 94, ' + alpha + ')';
-      sctx.lineWidth = lw;
-      
-      sctx.beginPath();
-      sctx.ellipse(0, -horizonR * 0.14, horizonR * 1.48, horizonR * 1.24, 0, Math.PI * 1.04, Math.PI * 1.96);
-      sctx.stroke();
-      
-      sctx.beginPath();
-      sctx.ellipse(0, horizonR * 0.14, horizonR * 1.42, horizonR * 1.16, 0, Math.PI * 0.06, Math.PI * 0.94);
-      sctx.stroke();
+  function renderTerm() {
+    var html = "";
+    for (var i = 0; i < rendered.length; i++) {
+      html += rendered[i] + "\n";
     }
-    sctx.restore();
-    return sp;
+    if (lineIdx < lines.length) {
+      var cur = lines[lineIdx];
+      var typed = cur.text.slice(0, charIdx);
+      html += '<span class="' + cur.cls + '">' + cur.prefix + "</span>" + typed + '<span class="intro-cursor"></span>';
+    }
+    termBody.innerHTML = html;
+  }
+
+  function stepType() {
+    if (finished) return;
+    if (lineIdx >= lines.length) {
+      typeTimer = setTimeout(startBlackHoleTransition, 260);
+      return;
+    }
+    var cur = lines[lineIdx];
+    charIdx++;
+    renderTerm();
+    if (charIdx >= cur.text.length) {
+      rendered.push('<span class="' + cur.cls + '">' + cur.prefix + "</span>" + cur.text);
+      lineIdx++;
+      charIdx = 0;
+      typeTimer = setTimeout(stepType, 120);
+    } else {
+      typeTimer = setTimeout(stepType, cur.speed);
+    }
   }
 
   function startBlackHoleTransition() {
+    if (finished) return;
     try {
-      if (dismissed) return;
-      if (collapsing) {
-        immediateDismiss();
-        return;
-      }
-      collapsing = true;
-      clearTimers();
-      watchdogId = setTimeout(immediateDismiss, 3200);
-      try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+      var ctx = canvas.getContext("2d");
+      if (!ctx) { finishNow(); return; }
 
-      var ctx = bhCanvas.getContext('2d');
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      var W = window.innerWidth;
-      var H = window.innerHeight;
-      bhCanvas.width = W * dpr;
-      bhCanvas.height = H * dpr;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var W = window.innerWidth || 1280;
+      var H = window.innerHeight || 720;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       var cx = W * 0.5;
       var cy = H * 0.5;
-      var horizonR = Math.max(46, Math.min(82, Math.min(W, H) * 0.11));
-      var rInner = horizonR * 1.18;
-      var rSpan = horizonR * 2.85;
-      var maxRadius = Math.hypot(W, H) * 0.62;
-      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      var backdropColor = isLight ? '#f3f6f4' : '#060908';
-      var tilt = -0.21; 
+      var TAU = Math.PI * 2;
+      var maxDim = Math.max(W, H);
+      var baseR = Math.min(W, H) * 0.13;
 
-      var sprite = buildGargantuaSprite(horizonR);
-
-      
-      var gasParticles = [];
-      for (var i = 0; i < 550; i++) {
-        var r = rInner + Math.pow(Math.random(), 2) * rSpan;
-        var norm = (r - rInner) / rSpan;
-        var hue = Math.round(152 - norm * 16);
-        var light = Math.round(90 - norm * 52);
-        gasParticles.push({
+      var P = [];
+      for (var i = 0; i < 240; i++) {
+        var r = baseR * (1.1 + Math.pow(Math.random(), 1.7) * 3.1);
+        P.push({
           r: r,
-          a: Math.random() * Math.PI * 2,
-          color: 'hsl(' + hue + ' 96% ' + light + '%)'
+          a: Math.random() * TAU,
+          l: 0.15 + Math.random() * 0.55,
+          w: 0.8 + Math.random() * 3.2
         });
       }
 
-      
-      ctx.fillStyle = backdropColor;
-      ctx.fillRect(0, 0, W, H);
-      overlay.classList.add('is-blackhole');
-      termCard.classList.add('is-sucked');
-      document.documentElement.classList.add('bh-reveal');
-
-      var start = performance.now();
-      var collapseMs = 900;
-      var totalMs = 1680;
-
-      function easeInOutCubic(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      var Halo = [];
+      for (var j = 0; j < 70; j++) {
+        Halo.push({
+          r: baseR * (1.03 + Math.pow(Math.random(), 2) * 0.36),
+          a: Math.random() * TAU,
+          l: 0.3 + Math.random() * 1.0,
+          w: 0.8 + Math.random() * 2.5
+        });
       }
 
-      function drawGas(front, scale) {
-        for (var i = 0; i < gasParticles.length; i++) {
-          var p = gasParticles[i];
-          var s = Math.sin(p.a);
-          if ((s > 0) !== front) continue;
-          var rx = Math.cos(p.a) * p.r * scale;
-          var ry = s * p.r * 0.23 * scale;
-          ctx.fillStyle = p.color;
-          ctx.fillRect(rx - 1.5, ry - 1, 3, 2);
+      var Stars = [];
+      for (var s = 0; s < 140; s++) {
+        Stars.push([Math.random() * W, Math.random() * H, 0.7 + Math.random() * 1.5, Math.random() * TAU]);
+      }
+
+      function glow(gx, gy, rx, ry, stops) {
+        if (rx <= 0 || ry <= 0) return;
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.scale(1, ry / rx);
+        var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        for (var k = 0; k < stops.length; k++) {
+          g.addColorStop(stops[k][0], stops[k][1]);
         }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, TAU);
+        ctx.fill();
+        ctx.restore();
       }
+
+      function disk(front, scale) {
+        var s = Math.max(0.05, scale);
+        ctx.save();
+        ctx.translate(cx, cy + 4 * s);
+        ctx.rotate(-0.37);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.beginPath();
+        ctx.rect(-W, front ? 0 : -H, W * 2, H);
+        ctx.clip();
+
+        glow(0, 0, baseR * 4.4 * s, baseR * 0.56 * s, [
+          [0, "rgba(209, 250, 229, 0.75)"],
+          [0.45, "rgba(34, 197, 94, 0.58)"],
+          [0.75, "rgba(5, 150, 105, 0.28)"],
+          [1, "rgba(0, 0, 0, 0)"]
+        ]);
+
+        for (var i = 0; i < P.length; i++) {
+          var p = P[i];
+          var pr = p.r * s;
+          var k = (p.r - baseR * 1.1) / (baseR * 3.1);
+          var hue = 152 - k * 14;
+          var sat = 92 - k * 28;
+          var lit = 82 - k * 38;
+          var alp = Math.max(0.08, 0.58 - k * 0.42);
+          ctx.strokeStyle = "hsla(" + hue + "," + sat + "%," + lit + "%," + alp + ")";
+          ctx.lineWidth = Math.max(0.5, p.w * s);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pr, pr * 0.12, 0, p.a, p.a + p.l);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      var transitionWatchdog = setTimeout(finishNow, 3200);
+      var startTs = performance.now();
+      var PHASE_A = 1250;
+      var PHASE_B = 850;
+      var TOTAL = PHASE_A + PHASE_B;
 
       function frame(now) {
-        if (dismissed) return;
-        var elapsed = now - start;
+        if (finished) return;
+        try {
+          var elapsed = now - startTs;
+          if (elapsed >= TOTAL) {
+            clearTimeout(transitionWatchdog);
+            finishNow();
+            return;
+          }
 
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = backdropColor;
-        ctx.fillRect(0, 0, W, H);
+          for (var i = 0; i < P.length; i++) {
+            P[i].a = (P[i].a + 18 / Math.pow(P[i].r, 1.35)) % TAU;
+          }
+          for (var j = 0; j < Halo.length; j++) {
+            Halo[j].a = (Halo[j].a + 0.018) % TAU;
+          }
 
-        
-        for (var i = 0; i < gasParticles.length; i++) {
-          var gp = gasParticles[i];
-          gp.a += 18 / Math.pow(gp.r, 1.5);
-        }
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#060908";
+          ctx.fillRect(0, 0, W, H);
 
-        if (elapsed < collapseMs) {
-          var p = elapsed / collapseMs;
-          var bhScale = 0.35 + 0.65 * Math.min(1, p * 1.35);
-          var curR = horizonR * bhScale;
+          var tSec = elapsed * 0.002;
+          for (var s = 0; s < Stars.length; s++) {
+            var st = Stars[s];
+            ctx.globalAlpha = 0.4 + 0.35 * Math.sin(st[3] + tSec);
+            ctx.fillStyle = "#d1fae5";
+            ctx.fillRect(st[0], st[1], st[2], st[2]);
+          }
+          ctx.globalAlpha = 1;
+
+          var bhScale = 1;
+          if (elapsed < PHASE_A) {
+            var pA = elapsed / PHASE_A;
+            var easeA = pA * pA * (3 - 2 * pA);
+            bhScale = 0.35 + easeA * 0.85;
+
+            var cardScale = Math.max(0.02, 1 - Math.pow(pA, 1.35));
+            var cardRot = pA * 22;
+            var cardOp = Math.max(0, 1 - Math.pow(pA, 1.6));
+            termCard.style.transform = "scale(" + cardScale + ") rotate(" + cardRot + "deg)";
+            termCard.style.opacity = String(cardOp);
+            if (pA > 0.72) termCard.style.pointerEvents = "none";
+          } else {
+            termCard.style.opacity = "0";
+            termCard.style.display = "none";
+            var pB = (elapsed - PHASE_A) / PHASE_B;
+            var easeB = pB * pB * (3 - 2 * pB);
+            bhScale = 1.2 + easeB * 0.55;
+          }
+
+          disk(false, bhScale);
+
+          var coreR = baseR * bhScale;
+          glow(cx, cy, coreR * 1.9, coreR * 1.9, [
+            [0, "#ecfdf5"],
+            [0.55, "rgba(187, 247, 208, 0.92)"],
+            [0.68, "rgba(52, 211, 153, 0.8)"],
+            [0.78, "rgba(5, 150, 105, 0.35)"],
+            [1, "rgba(0, 0, 0, 0)"]
+          ]);
 
           ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(tilt);
-
-          
-          var spSize = sprite.width * bhScale;
-          ctx.drawImage(sprite, -spSize * 0.5, -spSize * 0.5, spSize, spSize);
-
-          
-          drawGas(false, bhScale);
-
-          
-          ctx.fillStyle = '#000000';
-          ctx.strokeStyle = '#d1fae5';
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.arc(0, 0, curR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          
-          drawGas(true, bhScale);
-
-          ctx.restore();
-        } else {
-          
-          var rp = Math.min(1, (elapsed - collapseMs) / (totalMs - collapseMs));
-          var portalR = horizonR + (maxRadius - horizonR) * easeInOutCubic(rp);
-
-          ctx.globalCompositeOperation = 'destination-out';
-          ctx.beginPath();
-          ctx.arc(cx, cy, portalR, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.globalCompositeOperation = 'source-over';
-          var rimAlpha = Math.max(0, 1 - rp * 1.15);
-          if (rimAlpha > 0.01) {
-            ctx.strokeStyle = 'rgba(74, 222, 128, ' + rimAlpha.toFixed(2) + ')';
-            ctx.lineWidth = Math.max(1.5, 5 * (1 - rp));
+          ctx.lineCap = "round";
+          for (var h = 0; h < Halo.length; h++) {
+            var hl = Halo[h];
+            ctx.strokeStyle = "rgba(209, 250, 229, 0.38)";
+            ctx.lineWidth = Math.max(0.5, hl.w * bhScale);
             ctx.beginPath();
-            ctx.arc(cx, cy, portalR, 0, Math.PI * 2);
+            ctx.arc(cx, cy, hl.r * bhScale, hl.a, hl.a + hl.l);
             ctx.stroke();
           }
-        }
+          ctx.restore();
 
-        if (elapsed < totalMs) {
+          ctx.fillStyle = "#060908";
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR, 0, TAU);
+          ctx.fill();
+
+          ctx.strokeStyle = "#bbf7d0";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR * 0.94, 0, TAU);
+          ctx.stroke();
+
+          disk(true, bhScale);
+
+          if (elapsed >= PHASE_A) {
+            var pPortal = (elapsed - PHASE_A) / PHASE_B;
+            var easeP = pPortal * pPortal;
+            var portalR = easeP * (maxDim * 0.88);
+            ctx.save();
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.beginPath();
+            ctx.arc(cx, cy, portalR, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+            overlay.style.background = "transparent";
+          }
+
           rafId = requestAnimationFrame(frame);
-        } else {
-          immediateDismiss();
+        } catch (err) {
+          clearTimeout(transitionWatchdog);
+          finishNow();
         }
       }
 
       rafId = requestAnimationFrame(frame);
-    } catch (err) {
-      immediateDismiss();
+    } catch (e) {
+      finishNow();
     }
   }
 
-  function onKey(e) {
-    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      startBlackHoleTransition();
-    }
-  }
-
-  function runTerminalIntro(forceReplay) {
-    try {
-      if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
-        overlay.style.display = 'none';
-        return;
-      }
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        immediateDismiss();
-        return;
-      }
-
-      clearTimers();
-      if (rafId) cancelAnimationFrame(rafId);
-      collapsing = false;
-      dismissed = false;
-      watchdogId = setTimeout(immediateDismiss, 7000);
-
-      document.documentElement.classList.add('intro-pending');
-      document.documentElement.classList.remove('bh-reveal');
-      overlay.classList.remove('is-blackhole');
-      termCard.classList.remove('is-sucked');
-      overlay.style.display = 'flex';
-      bodyEl.innerHTML = '';
-
-      var cursor = document.createElement('span');
-      cursor.className = 'intro-term__cursor';
-      cursor.textContent = '█';
-
-      function addPromptLine(cb, cmd) {
-        var line = document.createElement('div');
-        line.className = 'intro-term__line';
-        var prompt = document.createElement('span');
-        prompt.className = 'intro-term__prompt';
-        prompt.textContent = 'karim@sec-ops:~$ ';
-        var typed = document.createElement('span');
-        typed.className = 'intro-term__cmd';
-        line.appendChild(prompt);
-        line.appendChild(typed);
-        line.appendChild(cursor);
-        bodyEl.appendChild(line);
-
-        var idx = 0;
-        function typeChar() {
-          if (collapsing || dismissed) return;
-          if (idx < cmd.length) {
-            typed.textContent += cmd.charAt(idx++);
-            timers.push(setTimeout(typeChar, 22 + Math.random() * 16));
-          } else {
-            timers.push(setTimeout(cb, 120));
-          }
-        }
-        timers.push(setTimeout(typeChar, 70));
-      }
-
-      function addOutputLine(text, cls) {
-        var out = document.createElement('div');
-        out.className = 'intro-term__out' + (cls ? ' ' + cls : '');
-        out.textContent = text;
-        bodyEl.appendChild(out);
-      }
-
-      var profileLines = [
-        { text: 'degree   : B.Sc. Cybersecurity (CGPA 3.83 · Excellent with Honors)', cls: '' },
-        { text: 'focus    : Penetration Testing · SIEM/XDR · Threat Detection', cls: '' },
-        { text: 'research : SetChain (Wazuh + 5-Layer AI + Hyperledger Fabric)', cls: '' },
-        { text: 'certs    : CCNA Security · CCNAv7 · AWS Cloud Security', cls: '' },
-        { text: 'status   : [ONLINE] Open to Opportunities', cls: 'is-accent' }
-      ];
-
-      addPromptLine(function () {
-        addOutputLine('Karim Abdelaziz — Cybersecurity Engineer', 'is-strong');
-        addPromptLine(function () {
-          var i = 0;
-          function nextProfileLine() {
-            if (collapsing || dismissed) return;
-            if (i < profileLines.length) {
-              addOutputLine(profileLines[i].text, profileLines[i].cls);
-              i++;
-              timers.push(setTimeout(nextProfileLine, 85));
-            } else {
-              addPromptLine(function () {
-                addOutputLine('[+] Mounting knowledge base... OK', 'is-accent');
-                timers.push(setTimeout(startBlackHoleTransition, 480));
-              }, './launch_blog.sh');
-            }
-          }
-          nextProfileLine();
-        }, 'cat profile.conf');
-      }, 'whoami');
-    } catch (err) {
-      immediateDismiss();
-    }
-  }
-
-  if (skipBtn) skipBtn.addEventListener('click', startBlackHoleTransition);
-  window.addEventListener('keydown', onKey);
-  window.replayIntroSlash = function () { runTerminalIntro(true); };
-
-  runTerminalIntro(false);
+  renderTerm();
+  typeTimer = setTimeout(stepType, 180);
 })();
-</script><canvas id="seasonal-bg" aria-hidden="true"></canvas>
+</script>
+<canvas id="seasonal-bg" aria-hidden="true"></canvas>
 
 <script>
 (function () {
-  var canvas = document.getElementById('seasonal-bg');
+  var canvas = document.getElementById("seasonal-bg");
   if (!canvas) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    canvas.style.display = 'none';
-    return;
-  }
+  var ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-  var ctx = canvas.getContext('2d');
-  var W = 0, H = 0;
-  var particles = [];
-  var bhSparks = [];
-  var burnEffects = [];
-  var count = window.innerWidth < 768 ? 11 : 20;
-  var rafId = null;
+  var STORAGE_KEY = "karim_season_mode";
+  var TAU = Math.PI * 2;
+  var W = 0;
+  var H = 0;
+  var dpr = 1;
+  var t = 0;
+  var rafId = 0;
+  var customHour = null;
 
-  var isReadingPage = false;
-  var leftLimit = 0, rightStart = 0;
-  var forcedHour = null;
-  var rayTick = 0;
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var isReadingPage = document.body.classList.contains("kind-page") || !!document.querySelector(".post-single");
 
   function detectSeason() {
     var m = new Date().getMonth();
-    if (m === 11 || m === 0 || m === 1) return 'winter';
-    if (m >= 2 && m <= 4) return 'spring';
-    if (m >= 5 && m <= 7) return 'summer';
-    return 'autumn';
+    if (m === 11 || m <= 1) return "winter";
+    if (m >= 2 && m <= 4) return "spring";
+    if (m >= 5 && m <= 7) return "summer";
+    return "autumn";
   }
 
-  var activeSeason = detectSeason();
-  window.getBlogSeason = function () { return activeSeason; };
-  window.setBlogSeason = function (s) {
-    activeSeason = (!s || s === 'auto') ? detectSeason() : s;
-    initParticles();
-    if (window.updateClockSeason) window.updateClockSeason(activeSeason);
-  };
-  window.setBlogHour = function (h) {
-    forcedHour = (h === null || h === undefined) ? null : Number(h);
-  };
+  var seasonMode = "auto";
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "auto" || saved === "winter" || saved === "spring" || saved === "summer" || saved === "autumn") {
+      seasonMode = saved;
+    }
+  } catch (e) {}
+
+  var season = seasonMode === "auto" ? detectSeason() : seasonMode;
+
+  function isDarkTheme() {
+    var attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "light") return false;
+    if (attr === "dark") return true;
+    return !document.body.classList.contains("light");
+  }
+
+  function getHour() {
+    if (typeof customHour === "number") return customHour;
+    return new Date().getHours();
+  }
 
   function getCelestialAnchors() {
     if (W >= 1200) {
@@ -484,559 +560,446 @@
     };
   }
 
-  
-  function makeMiniBhSprite(bhR, isLight) {
-    var size = Math.ceil(bhR * 7);
-    var sp = document.createElement('canvas');
-    sp.width = size;
-    sp.height = size;
-    var sctx = sp.getContext('2d');
-    var c = size * 0.5;
-
-    var halo = sctx.createRadialGradient(c, c, bhR * 0.85, c, c, bhR * 3.4);
-    halo.addColorStop(0, isLight ? 'rgba(22, 163, 74, 0.45)' : 'rgba(167, 243, 208, 0.55)');
-    halo.addColorStop(0.28, isLight ? 'rgba(22, 163, 74, 0.22)' : 'rgba(34, 197, 94, 0.30)');
-    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    sctx.fillStyle = halo;
-    sctx.beginPath();
-    sctx.arc(c, c, bhR * 3.4, 0, Math.PI * 2);
-    sctx.fill();
-
-    sctx.save();
-    sctx.translate(c, c);
-    for (var k = 0; k < 2; k++) {
-      sctx.strokeStyle = k === 1 ? 'rgba(209, 250, 229, 0.72)' : (isLight ? 'rgba(22, 163, 74, 0.4)' : 'rgba(34, 197, 94, 0.45)');
-      sctx.lineWidth = k === 1 ? 1.4 : 2.6;
-      sctx.beginPath();
-      sctx.ellipse(0, -bhR * 0.14, bhR * 1.45, bhR * 1.22, 0, Math.PI * 1.05, Math.PI * 1.95);
-      sctx.stroke();
-      sctx.beginPath();
-      sctx.ellipse(0, bhR * 0.14, bhR * 1.38, bhR * 1.12, 0, Math.PI * 0.08, Math.PI * 0.92);
-      sctx.stroke();
-    }
-    sctx.restore();
-    return sp;
+  var miniP = [];
+  var miniH = [];
+  for (var i = 0; i < 44; i++) {
+    miniP.push({
+      k: Math.pow(Math.random(), 1.7),
+      a: Math.random() * TAU,
+      l: 0.2 + Math.random() * 0.55,
+      w: 0.6 + Math.random() * 1.4
+    });
   }
-
-  var miniSprites = {};
-  function getMiniSprite(bhR, isLight) {
-    var key = bhR + '_' + (isLight ? 'L' : 'D');
-    if (!miniSprites[key]) miniSprites[key] = makeMiniBhSprite(bhR, isLight);
-    return miniSprites[key];
-  }
-
-  
-  var miniGas = [];
-  for (var mg = 0; mg < 55; mg++) {
-    var gr = 1.18 + Math.pow(Math.random(), 2) * 2.55;
-    var gnorm = (gr - 1.18) / 2.55;
-    miniGas.push({
-      rMult: gr,
-      a: Math.random() * Math.PI * 2,
-      color: 'hsl(' + Math.round(152 - gnorm * 16) + ' 95% ' + Math.round(88 - gnorm * 48) + '%)'
+  for (var j = 0; j < 18; j++) {
+    miniH.push({
+      k: Math.pow(Math.random(), 2),
+      a: Math.random() * TAU,
+      l: 0.35 + Math.random() * 0.9,
+      w: 0.5 + Math.random() * 1.1
     });
   }
 
-  function updateGutters() {
-    isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
-    if (!isReadingPage) {
-      leftLimit = W;
-      rightStart = W;
-      return;
-    }
-    var mainEl = document.querySelector('main.main');
-    if (!mainEl) {
-      leftLimit = 0;
-      rightStart = W;
-      return;
-    }
-    var rect = mainEl.getBoundingClientRect();
-    leftLimit = Math.max(0, Math.floor(rect.left - 24));
-    rightStart = Math.min(W, Math.ceil(rect.right + 24));
+  var particles = [];
+  var burns = [];
+
+  function spawnSideX() {
+    if (!isReadingPage || W < 1050) return Math.random() * W;
+    var margin = Math.max(80, (W - 760) * 0.5);
+    return Math.random() < 0.5 ? Math.random() * margin : W - Math.random() * margin;
   }
 
-  function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    updateGutters();
-  }
-
-  function makeParticle(randomY, forcedSide) {
-    var side = forcedSide || (Math.random() < 0.5 ? 'left' : 'right');
-    var x;
-    if (isReadingPage && leftLimit >= 36) {
-      x = side === 'left'
-        ? Math.random() * Math.max(10, leftLimit - 8)
-        : rightStart + 8 + Math.random() * Math.max(10, W - rightStart - 16);
-    } else {
-      
-      var rPick = Math.random();
-      if (!randomY && side === 'left' && rPick < 0.25) x = 15 + Math.random() * 145;
-      else if (!randomY && side === 'right' && rPick < 0.22) x = W - 165 + Math.random() * 145;
-      else x = Math.random() * (W + 100) - 50;
-    }
-    var isSummer = activeSeason === 'summer';
+  function makeParticle(randomY) {
+    var speedY = season === "winter" ? 0.55 + Math.random() * 0.95
+      : season === "summer" ? -0.25 + (Math.random() - 0.5) * 0.4
+      : 0.65 + Math.random() * 1.05;
     return {
-      side: side,
-      x: x,
-      y: randomY ? Math.random() * H : (isSummer ? H + 20 : -20 - Math.random() * 55),
-      size: 5 + Math.random() * 6,
-      vx: -0.25 + Math.random() * 0.5,
-      vy: isSummer ? -(0.22 + Math.random() * 0.38) : (0.38 + Math.random() * 0.55),
-      angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.014,
-      swayFreq: 0.006 + Math.random() * 0.01,
-      swayAmp: 0.25 + Math.random() * 0.45,
-      phase: Math.random() * Math.PI * 2,
-      flip: Math.random() * Math.PI,
-      alpha: 0.20 + Math.random() * 0.22,
-      colorIdx: Math.floor(Math.random() * 3),
+      x: spawnSideX(),
+      y: randomY ? Math.random() * H : (speedY < 0 ? H + 12 : -14),
+      size: season === "winter" ? 3.8 + Math.random() * 4.5
+        : season === "summer" ? 2.0 + Math.random() * 2.6
+        : 4.5 + Math.random() * 5.0,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: speedY,
+      angle: Math.random() * TAU,
+      spin: (Math.random() - 0.5) * 0.03,
+      swayFreq: 0.008 + Math.random() * 0.015,
+      swayAmp: 0.35 + Math.random() * 0.75,
+      phase: Math.random() * TAU,
+      alpha: 0.45 + Math.random() * 0.45,
+      colorIdx: Math.floor(Math.random() * 4),
       flop: 0,
-      flopAngle: 0,
-      burn: 0
+      flopAngle: 0
     };
   }
 
-  function applyFlopTransform(p) {
-    if (p.flop > 0.05) {
-      ctx.rotate(p.flopAngle);
-      var stretch = 1 + p.flop * 1.75;
-      var squash = Math.max(0.16, (1 - p.flop * 0.75) * Math.cos(p.phase * 7));
-      ctx.scale(stretch, squash);
-      ctx.rotate(p.angle * (1 + p.flop * 2.8));
-    } else {
-      ctx.rotate(p.angle);
-    }
-    if (p.burn > 0.05) {
-      var shrink = Math.max(0.35, 1 - p.burn * 0.55);
-      ctx.scale(shrink, shrink);
+  function resetParticle(p) {
+    var fresh = makeParticle(false);
+    p.x = fresh.x;
+    p.y = fresh.y;
+    p.size = fresh.size;
+    p.vx = fresh.vx;
+    p.vy = fresh.vy;
+    p.angle = fresh.angle;
+    p.spin = fresh.spin;
+    p.alpha = fresh.alpha;
+    p.colorIdx = fresh.colorIdx;
+    p.flop = 0;
+    p.flopAngle = 0;
+  }
+
+  function initParticles() {
+    particles = [];
+    var count = W < 768 ? 24 : 46;
+    for (var i = 0; i < count; i++) {
+      particles.push(makeParticle(true));
     }
   }
 
-  function drawWinterSnowflake(p, isLight) {
-    var r = p.size;
-    var stroke;
-    if (p.burn > 0.12) {
-      stroke = p.burn > 0.55 ? 'rgba(249, 115, 22, 0.85)' : 'rgba(251, 191, 36, 0.75)';
-    } else if (p.flop > 0.35) {
-      stroke = 'rgba(74, 222, 128, ' + Math.min(0.85, p.alpha + p.flop * 0.45).toFixed(2) + ')';
-    } else {
-      var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
-      stroke = 'rgba(' + rgb + ', ' + p.alpha.toFixed(2) + ')';
-    }
-
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    applyFlopTransform(p);
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = Math.max(0.9, r * 0.12);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    for (var i = 0; i < 6; i++) {
-      var a = (Math.PI / 3) * i;
-      var cos = Math.cos(a), sin = Math.sin(a);
-      ctx.moveTo(0, 0);
-      ctx.lineTo(cos * r, sin * r);
-      var bx = cos * r * 0.55, by = sin * r * 0.55;
-      var bLen = r * 0.34;
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(a + Math.PI * 0.28) * bLen, by + Math.sin(a + Math.PI * 0.28) * bLen);
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(a - Math.PI * 0.28) * bLen, by + Math.sin(a - Math.PI * 0.28) * bLen);
-    }
-    ctx.stroke();
-    ctx.restore();
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth || 1280;
+    H = window.innerHeight || 720;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (particles.length === 0) initParticles();
   }
 
-  function drawSpringSakura(p, isLight) {
-    var s = p.size;
-    var darkPal = ['rgba(249, 168, 212, 0.28)', 'rgba(244, 114, 182, 0.24)', 'rgba(251, 207, 232, 0.22)'];
-    var lightPal = ['rgba(219, 39, 119, 0.20)', 'rgba(236, 72, 153, 0.18)', 'rgba(190, 24, 93, 0.16)'];
-    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+  function drawGlow(gx, gy, rx, ry, stops) {
+    if (rx <= 0 || ry <= 0) return;
     ctx.save();
-    ctx.translate(p.x, p.y);
-    applyFlopTransform(p);
-    ctx.scale(1, scaleY);
-    ctx.fillStyle = p.burn > 0.25 ? 'rgba(249, 115, 22, 0.7)' : (isLight ? lightPal : darkPal)[p.colorIdx];
+    ctx.translate(gx, gy);
+    ctx.scale(1, ry / rx);
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    for (var k = 0; k < stops.length; k++) {
+      g.addColorStop(stops[k][0], stops[k][1]);
+    }
+    ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.moveTo(0, s * 0.6);
-    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
-    ctx.lineTo(0, -s * 0.38);
-    ctx.lineTo(s * 0.16, -s * 0.62);
-    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
-    ctx.closePath();
+    ctx.arc(0, 0, rx, 0, TAU);
     ctx.fill();
     ctx.restore();
   }
 
-  function drawSummerFirefly(p, isLight) {
-    var glow = 0.35 + 0.65 * Math.abs(Math.sin(p.phase * 1.4));
-    var r = p.size * 0.9;
-    var rgb = p.burn > 0.25 ? '251, 146, 60' : (isLight ? '22, 163, 74' : '163, 230, 53');
+  function drawMiniDisk(front, anchors, isDark) {
+    var R = anchors.bhR;
     ctx.save();
-    ctx.translate(p.x, p.y);
-    applyFlopTransform(p);
-    var grad = ctx.createRadialGradient(0, 0, 0.5, 0, 0, r * 1.4);
-    grad.addColorStop(0, 'rgba(' + rgb + ', ' + (glow * 0.65).toFixed(2) + ')');
-    grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
-    ctx.fillStyle = grad;
+    ctx.translate(anchors.bhX, anchors.bhY + 1.2);
+    ctx.rotate(-0.37);
+    ctx.globalCompositeOperation = isDark ? "lighter" : "source-over";
     ctx.beginPath();
-    ctx.arc(0, 0, r * 1.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
+    ctx.rect(-R * 5.2, front ? 0 : -R * 5.2, R * 10.4, R * 5.2);
+    ctx.clip();
 
-  function drawAutumnLeaf(p, isLight) {
-    var s = p.size * 1.05;
-    var darkPal = ['rgba(245, 158, 11, 0.30)', 'rgba(234, 88, 12, 0.26)', 'rgba(217, 119, 6, 0.28)'];
-    var lightPal = ['rgba(217, 119, 6, 0.24)', 'rgba(194, 65, 12, 0.22)', 'rgba(180, 83, 9, 0.22)'];
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    applyFlopTransform(p);
-    ctx.fillStyle = p.burn > 0.25 ? 'rgba(249, 115, 22, 0.75)' : (isLight ? lightPal : darkPal)[p.colorIdx];
-    ctx.beginPath();
-    ctx.moveTo(0, -s * 0.8);
-    ctx.quadraticCurveTo(s * 0.75, -s * 0.1, 0, s * 0.8);
-    ctx.quadraticCurveTo(-s * 0.75, -s * 0.1, 0, -s * 0.8);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
+    drawGlow(0, 0, R * 4.2, R * 0.54, isDark ? [
+      [0, "rgba(209, 250, 229, 0.72)"],
+      [0.45, "rgba(34, 197, 94, 0.55)"],
+      [0.75, "rgba(5, 150, 105, 0.25)"],
+      [1, "rgba(0, 0, 0, 0)"]
+    ] : [
+      [0, "rgba(22, 163, 74, 0.65)"],
+      [0.5, "rgba(5, 150, 105, 0.42)"],
+      [0.82, "rgba(20, 83, 45, 0.18)"],
+      [1, "rgba(0, 0, 0, 0)"]
+    ]);
 
-  function drawMiniGargantua(a, isLight) {
-    var x = a.bhX, y = a.bhY, r = a.bhR;
-    var sp = getMiniSprite(r, isLight);
-
-    for (var i = 0; i < miniGas.length; i++) {
-      var gp = miniGas[i];
-      gp.a += 5.5 / Math.pow(gp.rMult * r, 1.5);
-    }
-
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(-0.21); 
-
-    ctx.drawImage(sp, -sp.width * 0.5, -sp.height * 0.5);
-
-    
-    for (var i = 0; i < miniGas.length; i++) {
-      var p1 = miniGas[i];
-      var s1 = Math.sin(p1.a);
-      if (s1 > 0) continue;
-      ctx.fillStyle = p1.color;
-      ctx.fillRect(Math.cos(p1.a) * p1.rMult * r - 1, s1 * p1.rMult * r * 0.24 - 0.7, 2, 1.4);
-    }
-
-    
-    ctx.fillStyle = '#000000';
-    ctx.strokeStyle = isLight ? 'rgba(22, 163, 74, 0.78)' : '#d1fae5';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    
-    for (var i = 0; i < miniGas.length; i++) {
-      var p2 = miniGas[i];
-      var s2 = Math.sin(p2.a);
-      if (s2 <= 0) continue;
-      ctx.fillStyle = p2.color;
-      ctx.fillRect(Math.cos(p2.a) * p2.rMult * r - 1, s2 * p2.rMult * r * 0.24 - 0.7, 2, 1.4);
-    }
-
-    ctx.restore();
-
-    
-    for (var k = bhSparks.length - 1; k >= 0; k--) {
-      var spk = bhSparks[k];
-      spk.angle += 0.16;
-      spk.life -= 0.045;
-      if (spk.life <= 0) { bhSparks.splice(k, 1); continue; }
-      ctx.fillStyle = 'rgba(74, 222, 128, ' + spk.life.toFixed(2) + ')';
+    for (var i = 0; i < miniP.length; i++) {
+      var p = miniP[i];
+      var pr = R * (1.08 + p.k * 2.95);
+      ctx.strokeStyle = isDark
+        ? "hsla(" + (152 - p.k * 14) + "," + (92 - p.k * 28) + "%," + (80 - p.k * 36) + "%," + (0.58 - p.k * 0.4) + ")"
+        : "hsla(" + (150 - p.k * 12) + ",84%," + (34 - p.k * 14) + "%," + (0.72 - p.k * 0.45) + ")";
+      ctx.lineWidth = p.w;
       ctx.beginPath();
-      ctx.arc(x + Math.cos(spk.angle) * spk.dist, y + Math.sin(spk.angle) * spk.dist, 1.6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.ellipse(0, 0, pr, pr * 0.12, 0, p.a, p.a + p.l);
+      ctx.stroke();
     }
+    ctx.restore();
   }
 
-  function drawCelestialArc(a, isLight) {
-    rayTick += 0.015;
-    var now = new Date();
-    var h = forcedHour !== null ? forcedHour : (now.getHours() + now.getMinutes() / 60);
-    h = ((h % 24) + 24) % 24;
-    var isDay = (h >= 6 && h < 18);
-    var prog = isDay ? (h - 6) / 12 : ((h >= 18 ? h - 18 : h + 6) / 12);
-
-    var ang = Math.PI + prog * Math.PI;
-    var bx = a.arcX + Math.cos(ang) * a.arcR;
-    var by = a.arcY + Math.sin(ang) * a.arcR;
-
-    var lightR = W < 768 ? 170 : 280;
-    var amb = ctx.createRadialGradient(bx, by, 4, bx, by, lightR);
-    if (isDay) {
-      var warmAlpha = isLight ? 0.15 : 0.19;
-      amb.addColorStop(0, 'rgba(251, 191, 36, ' + warmAlpha + ')');
-      amb.addColorStop(0.5, 'rgba(245, 158, 11, ' + (warmAlpha * 0.35).toFixed(2) + ')');
-      amb.addColorStop(1, 'rgba(251, 191, 36, 0)');
-    } else {
-      var moonAlpha = isLight ? 0.10 : 0.16;
-      amb.addColorStop(0, 'rgba(147, 197, 253, ' + moonAlpha + ')');
-      amb.addColorStop(0.5, 'rgba(96, 165, 250, ' + (moonAlpha * 0.3).toFixed(2) + ')');
-      amb.addColorStop(1, 'rgba(147, 197, 253, 0)');
+  function drawMiniGargantua(anchors, isDark) {
+    var R = anchors.bhR;
+    for (var i = 0; i < miniP.length; i++) {
+      var pr = R * (1.08 + miniP[i].k * 2.95);
+      miniP[i].a = (miniP[i].a + 0.45 / Math.pow(pr, 1.15)) % TAU;
     }
-    ctx.fillStyle = amb;
-    ctx.beginPath();
-    ctx.arc(bx, by, lightR, 0, Math.PI * 2);
-    ctx.fill();
+    for (var j = 0; j < miniH.length; j++) {
+      miniH[j].a = (miniH[j].a + 0.015) % TAU;
+    }
+
+    drawMiniDisk(false, anchors, isDark);
+
+    drawGlow(anchors.bhX, anchors.bhY, R * 1.85, R * 1.85, isDark ? [
+      [0, "#ecfdf5"],
+      [0.54, "rgba(187, 247, 208, 0.88)"],
+      [0.68, "rgba(52, 211, 153, 0.72)"],
+      [0.8, "rgba(5, 150, 105, 0.25)"],
+      [1, "rgba(0, 0, 0, 0)"]
+    ] : [
+      [0, "#059669"],
+      [0.55, "rgba(22, 163, 74, 0.72)"],
+      [0.75, "rgba(20, 83, 45, 0.35)"],
+      [1, "rgba(0, 0, 0, 0)"]
+    ]);
 
     ctx.save();
-    ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(226, 232, 240, 0.16)';
+    ctx.lineCap = "round";
+    for (var h = 0; h < miniH.length; h++) {
+      var hl = miniH[h];
+      var hr = R * (1.03 + hl.k * 0.35);
+      ctx.strokeStyle = isDark ? "rgba(209, 250, 229, 0.4)" : "rgba(5, 150, 105, 0.45)";
+      ctx.lineWidth = hl.w;
+      ctx.beginPath();
+      ctx.arc(anchors.bhX, anchors.bhY, hr, hl.a, hl.a + hl.l);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.fillStyle = "#060908";
+    ctx.beginPath();
+    ctx.arc(anchors.bhX, anchors.bhY, R, 0, TAU);
+    ctx.fill();
+
+    ctx.strokeStyle = isDark ? "#bbf7d0" : "#16a34a";
     ctx.lineWidth = 1;
-    ctx.setLineDash([3, 3]);
     ctx.beginPath();
-    ctx.arc(a.arcX, a.arcY, a.arcR, Math.PI, Math.PI * 2);
+    ctx.arc(anchors.bhX, anchors.bhY, R * 0.92, 0, TAU);
     ctx.stroke();
-    ctx.setLineDash([]);
+
+    drawMiniDisk(true, anchors, isDark);
+  }
+
+  function drawCelestialArc(anchors, isDark, hour) {
+    var isDay = hour >= 6 && hour < 18;
+    var cx = anchors.arcX;
+    var cy = anchors.arcY;
+    var r = anchors.arcR;
+    var orbX = cx;
+    var orbY = cy - r * 0.35;
+
+    ctx.save();
+    ctx.strokeStyle = isDay
+      ? (isDark ? "rgba(251, 191, 36, 0.28)" : "rgba(217, 119, 6, 0.32)")
+      : (isDark ? "rgba(167, 243, 208, 0.22)" : "rgba(100, 116, 139, 0.25)");
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    ctx.moveTo(a.arcX - a.arcR - 6, a.arcY);
-    ctx.lineTo(a.arcX + a.arcR + 6, a.arcY);
+    ctx.arc(cx, cy + 10, r, Math.PI * 1.15, Math.PI * 1.85);
     ctx.stroke();
     ctx.restore();
 
     if (isDay) {
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.fillStyle = '#fbbf24';
+      drawGlow(orbX, orbY, 28, 28, [
+        [0, "rgba(253, 224, 71, 0.85)"],
+        [0.45, "rgba(245, 158, 11, 0.38)"],
+        [1, "rgba(245, 158, 11, 0)"]
+      ]);
+      ctx.fillStyle = "#fbbf24";
       ctx.beginPath();
-      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.arc(orbX, orbY, 9.5, 0, TAU);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
-      ctx.lineWidth = 1.1;
-      for (var r = 0; r < 8; r++) {
-        var ra = (Math.PI / 4) * r + rayTick * 0.4;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(ra) * 7.5, Math.sin(ra) * 7.5);
-        ctx.lineTo(Math.cos(ra) * 10.5, Math.sin(ra) * 10.5);
-        ctx.stroke();
-      }
-      ctx.restore();
     } else {
-      var starOffsets = [[-0.55, -0.58], [0.42, -0.72], [0.72, -0.35]];
-      for (var si = 0; si < starOffsets.length; si++) {
-        ctx.fillStyle = isLight ? 'rgba(30, 41, 59, 0.35)' : 'rgba(226, 232, 240, 0.55)';
-        ctx.beginPath();
-        ctx.arc(a.arcX + starOffsets[si][0] * a.arcR, a.arcY + starOffsets[si][1] * a.arcR, 1.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.save();
-      ctx.translate(bx, by);
-      ctx.fillStyle = isLight ? '#475569' : '#e2e8f0';
+      drawGlow(orbX, orbY, 24, 24, [
+        [0, "rgba(209, 250, 229, 0.35)"],
+        [0.5, "rgba(148, 163, 184, 0.16)"],
+        [1, "rgba(0, 0, 0, 0)"]
+      ]);
+      ctx.fillStyle = isDark ? "#e2e8f0" : "#64748b";
       ctx.beginPath();
-      ctx.arc(0, 0, 5.8, 0, Math.PI * 2);
+      ctx.arc(orbX, orbY, 8.5, 0, TAU);
       ctx.fill();
-      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = isDark ? "#0d1117" : "#f5f5f5";
       ctx.beginPath();
-      ctx.arc(2.6, -1.8, 4.8, 0, Math.PI * 2);
+      ctx.arc(orbX + 3.5, orbY - 2.5, 7.2, 0, TAU);
       ctx.fill();
-      ctx.restore();
     }
-
-    return { isDay: isDay, bx: bx, by: by };
+    return { orbX: orbX, orbY: orbY, isDay: isDay };
   }
 
   function spawnSunBurn(x, y) {
-    burnEffects.push({ kind: 'flash', x: x, y: y, r: 4, life: 1.0 });
-    for (var e = 0; e < 7; e++) {
-      var ang = Math.random() * Math.PI * 2;
-      var spd = 0.7 + Math.random() * 1.9;
-      burnEffects.push({
-        kind: 'ember',
-        x: x, y: y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 0.9,
-        size: 1.2 + Math.random() * 1.4,
-        life: 1.0
-      });
-    }
-    for (var s = 0; s < 2; s++) {
-      burnEffects.push({
-        kind: 'steam',
-        x: x + (Math.random() - 0.5) * 8,
+    for (var i = 0; i < 6; i++) {
+      var a = Math.random() * TAU;
+      var sp = 0.7 + Math.random() * 1.4;
+      burns.push({
+        x: x,
         y: y,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: -(0.55 + Math.random() * 0.45),
-        r: 2.5 + Math.random() * 2,
-        life: 0.75
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 0.5,
+        life: 1
       });
     }
   }
 
   function drawBurnEffects() {
-    for (var i = burnEffects.length - 1; i >= 0; i--) {
-      var fx = burnEffects[i];
-      if (fx.kind === 'flash') {
-        fx.r += 1.2;
-        fx.life -= 0.08;
-        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
-        ctx.strokeStyle = 'rgba(251, 146, 60, ' + (fx.life * 0.75).toFixed(2) + ')';
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (fx.kind === 'ember') {
-        fx.x += fx.vx;
-        fx.y += fx.vy;
-        fx.vy -= 0.03;
-        fx.vx *= 0.96;
-        fx.life -= 0.04;
-        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
-        ctx.fillStyle = fx.life > 0.5 ? 'rgba(251, 191, 36, ' + fx.life.toFixed(2) + ')' : 'rgba(249, 115, 22, ' + fx.life.toFixed(2) + ')';
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, fx.size, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        fx.x += fx.vx;
-        fx.y += fx.vy;
-        fx.r += 0.14;
-        fx.life -= 0.03;
-        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
-        ctx.fillStyle = 'rgba(226, 232, 240, ' + (fx.life * 0.35).toFixed(2) + ')';
-        ctx.beginPath();
-        ctx.arc(fx.x, fx.y, fx.r, 0, Math.PI * 2);
-        ctx.fill();
+    for (var i = burns.length - 1; i >= 0; i--) {
+      var b = burns[i];
+      b.x += b.vx;
+      b.y += b.vy;
+      b.life -= 0.045;
+      if (b.life <= 0) {
+        burns.splice(i, 1);
+        continue;
       }
+      ctx.fillStyle = "rgba(251, 146, 60, " + b.life.toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 1.8 * b.life + 0.6, 0, TAU);
+      ctx.fill();
     }
   }
 
-  function initParticles() {
-    updateGutters();
-    particles = [];
-    for (var i = 0; i < count; i++) particles.push(makeParticle(true, i % 2 === 0 ? 'left' : 'right'));
+  function drawSnowflake(s) {
+    ctx.beginPath();
+    for (var i = 0; i < 6; i++) {
+      var a = (i * Math.PI) / 3;
+      var x1 = Math.cos(a) * s;
+      var y1 = Math.sin(a) * s;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(x1, y1);
+      var bx = Math.cos(a) * (s * 0.55);
+      var by = Math.sin(a) * (s * 0.55);
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a + 0.55) * (s * 0.3), by + Math.sin(a + 0.55) * (s * 0.3));
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a - 0.55) * (s * 0.3), by + Math.sin(a - 0.55) * (s * 0.3));
+    }
+    ctx.stroke();
   }
 
-  resize();
-  initParticles();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initParticles);
+  function drawLeaf(s) {
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.quadraticCurveTo(s * 0.9, -s * 0.2, 0, s);
+    ctx.quadraticCurveTo(-s * 0.9, -s * 0.2, 0, -s);
+    ctx.fill();
   }
-  window.addEventListener('resize', resize);
+
+  function drawParticle(p, isDark) {
+    var scaleFactor = Math.max(0.18, 1 - p.flop * 0.78);
+    var alpha = p.alpha * Math.max(0.1, 1 - p.flop * 0.75);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    if (p.flop > 0.05) {
+      ctx.rotate(p.flopAngle);
+      ctx.scale(1 + p.flop * 2.4, Math.max(0.2, 1 - p.flop * 0.55));
+      ctx.rotate(p.angle - p.flopAngle);
+    } else {
+      ctx.rotate(p.angle);
+    }
+    ctx.scale(scaleFactor, scaleFactor);
+    ctx.globalAlpha = alpha;
+
+    if (season === "winter") {
+      ctx.strokeStyle = isDark ? "#f8fafc" : "#0f172a";
+      ctx.lineWidth = 1.1;
+      drawSnowflake(p.size);
+    } else if (season === "spring") {
+      var springPalette = isDark
+        ? ["#22c55e", "#4ade80", "#10b981", "#86efac"]
+        : ["#16a34a", "#15803d", "#059669", "#22c55e"];
+      ctx.fillStyle = springPalette[p.colorIdx];
+      drawLeaf(p.size);
+    } else if (season === "summer") {
+      var summerPalette = isDark
+        ? ["#fde047", "#4ade80", "#bef264", "#34d399"]
+        : ["#ca8a04", "#16a34a", "#65a30d", "#059669"];
+      ctx.fillStyle = summerPalette[p.colorIdx];
+      ctx.beginPath();
+      ctx.arc(0, 0, p.size, 0, TAU);
+      ctx.fill();
+    } else {
+      var autumnPalette = isDark
+        ? ["#f97316", "#f59e0b", "#ef4444", "#22c55e"]
+        : ["#ea580c", "#d97706", "#dc2626", "#16a34a"];
+      ctx.fillStyle = autumnPalette[p.colorIdx];
+      drawLeaf(p.size);
+    }
+    ctx.restore();
+  }
 
   function tick() {
-    if (document.hidden) {
-      rafId = null;
-      return;
-    }
-    
-    if (document.documentElement.classList.contains('intro-pending')) {
-      rafId = requestAnimationFrame(tick);
-      return;
-    }
-
-    updateGutters();
-    ctx.clearRect(0, 0, W, H);
-
-    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    t += 1;
+    var isDark = isDarkTheme();
+    var hour = getHour();
     var anchors = getCelestialAnchors();
 
-    var sunState = drawCelestialArc(anchors, isLight);
-    drawMiniGargantua(anchors, isLight);
+    ctx.clearRect(0, 0, W, H);
+
+    drawMiniGargantua(anchors, isDark);
+    var cel = drawCelestialArc(anchors, isDark, hour);
     drawBurnEffects();
 
-    if (isReadingPage && leftLimit < 36) {
-      rafId = requestAnimationFrame(tick);
-      return;
-    }
-
-    var heatR = W < 768 ? 90 : 140;
-    var burnCore = 38;
-
     ctx.save();
-    if (isReadingPage) {
+    if (isReadingPage && W >= 1050) {
+      var centerW = 760;
+      var leftW = Math.max(0, (W - centerW) * 0.5);
       ctx.beginPath();
-      ctx.rect(0, 0, leftLimit, H);
-      ctx.rect(rightStart, 0, Math.max(0, W - rightStart), H);
+      ctx.rect(0, 0, leftW, H);
+      ctx.rect(W - leftW, 0, leftW, H);
       ctx.clip();
     }
 
     for (var i = 0; i < particles.length; i++) {
       var p = particles[i];
-      p.phase += p.swayFreq;
-      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
-      p.y += p.vy;
-      p.angle += p.spin;
-      p.flip += 0.015;
-
-      
       var dx = anchors.bhX - p.x;
       var dy = anchors.bhY - p.y;
       var dist = Math.hypot(dx, dy);
-      if (dist < anchors.pullR && dist > 0.1) {
-        var pull = 1 - (dist / anchors.pullR);
+
+      if (dist < anchors.pullR) {
+        var pull = 1 - dist / anchors.pullR;
+        var ux = dx / (dist || 1);
+        var uy = dy / (dist || 1);
+        var tx = -uy;
+        var ty = ux;
+        var inwardStep = 1.8 + pull * 6.8;
+        var swirlStep = 0.9 + pull * 2.2;
+        p.x += ux * inwardStep + tx * swirlStep;
+        p.y += uy * inwardStep + ty * swirlStep;
         p.flop = pull;
         p.flopAngle = Math.atan2(dy, dx);
-        var nx = dx / dist, ny = dy / dist;
-        p.vx += (nx * 0.24 - ny * 0.16) * pull;
-        p.vy += (ny * 0.24 + nx * 0.16) * pull;
-        p.vx *= 0.96;
-        p.vy *= 0.96;
-        if (dist < anchors.bhR + 4) {
-          for (var sp = 0; sp < 4; sp++) {
-            bhSparks.push({ angle: Math.random() * Math.PI * 2, dist: anchors.bhR + 3 + Math.random() * 6, life: 1.0 });
-          }
-          particles[i] = makeParticle(false, p.side);
+        if (dist < anchors.bhR + 2) {
+          resetParticle(p);
           continue;
         }
       } else {
-        p.flop *= 0.85;
+        p.flop = 0;
+        p.x += p.vx + Math.sin(t * p.swayFreq + p.phase) * p.swayAmp;
+        p.y += p.vy;
       }
 
-      
-      if (sunState.isDay) {
-        var dSun = Math.hypot(p.x - sunState.bx, p.y - sunState.by);
-        if (dSun < heatR) {
-          p.burn = 1 - (dSun / heatR);
-          if (dSun < burnCore) {
-            spawnSunBurn(p.x, p.y);
-            particles[i] = makeParticle(false, p.side);
-            continue;
-          }
-        } else {
-          p.burn *= 0.85;
+      p.angle += p.spin;
+
+      if (season === "winter" && cel.isDay) {
+        var sdx = cel.orbX - p.x;
+        var sdy = cel.orbY - p.y;
+        if (Math.hypot(sdx, sdy) < 28) {
+          spawnSunBurn(p.x, p.y);
+          resetParticle(p);
+          continue;
         }
-      } else {
-        p.burn = 0;
       }
 
-      var outY = activeSeason === 'summer' ? (p.y < -30) : (p.y > H + 30);
-      var outSide = isReadingPage && (
-        (p.side === 'left' && p.x > leftLimit) ||
-        (p.side === 'right' && p.x < rightStart)
-      );
-      if (outY || p.x < -80 || p.x > W + 80 || outSide) {
-        particles[i] = makeParticle(false, p.side);
+      if (p.y > H + 18 || p.y < -22 || p.x < -25 || p.x > W + 25) {
+        resetParticle(p);
+        continue;
       }
 
-      if (activeSeason === 'winter') drawWinterSnowflake(p, isLight);
-      else if (activeSeason === 'spring') drawSpringSakura(p, isLight);
-      else if (activeSeason === 'summer') drawSummerFirefly(p, isLight);
-      else drawAutumnLeaf(p, isLight);
+      drawParticle(p, isDark);
     }
-    ctx.restore();
-    rafId = requestAnimationFrame(tick);
-  }
 
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && !rafId) {
+    ctx.restore();
+    if (!reducedMotion) {
       rafId = requestAnimationFrame(tick);
     }
-  });
+  }
 
-  rafId = requestAnimationFrame(tick);
+  window.setBlogSeason = function (mode) {
+    if (mode === "auto" || mode === "winter" || mode === "spring" || mode === "summer" || mode === "autumn") {
+      seasonMode = mode;
+      try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+    } else {
+      seasonMode = "auto";
+    }
+    season = seasonMode === "auto" ? detectSeason() : seasonMode;
+    initParticles();
+    if (typeof window.updateClockSeason === "function") {
+      window.updateClockSeason(seasonMode, season);
+    }
+  };
+
+  window.getBlogSeason = function () {
+    return { mode: seasonMode, season: season };
+  };
+
+  window.setBlogHour = function (h) {
+    customHour = typeof h === "number" ? h : null;
+  };
+
+  resize();
+  window.addEventListener("resize", resize);
+  if (typeof window.updateClockSeason === "function") {
+    window.updateClockSeason(seasonMode, season);
+  }
+  tick();
 })();
 </script>
 <header class="header">
@@ -1206,6 +1169,29 @@
     <div class="clock-time" id="clock-time">--:--:--</div>
     <div class="clock-date" id="clock-date"></div>
     <div class="clock-tz" id="clock-tz"></div>
+    <div class="season-bar" role="group" aria-label="Season selector">
+      <div class="season-bar__track"></div>
+      <button type="button" class="season-pt is-active" data-season-mode="auto" title="Auto season">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Auto</span>
+      </button>
+      <button type="button" class="season-pt" data-season-mode="winter" title="Winter">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Win</span>
+      </button>
+      <button type="button" class="season-pt" data-season-mode="spring" title="Spring">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Spr</span>
+      </button>
+      <button type="button" class="season-pt" data-season-mode="summer" title="Summer">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Sum</span>
+      </button>
+      <button type="button" class="season-pt" data-season-mode="autumn" title="Autumn">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Aut</span>
+      </button>
+    </div>
   </div>
 </aside><script>
 (function () {
@@ -1299,10 +1285,47 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  window.updateClockSeason = function (s) {
-    if (seasonEl) seasonEl.textContent = getSeasonName(s);
+  function syncSeasonButtons(activeMode) {
+    var btns = document.querySelectorAll(".season-pt");
+    for (var i = 0; i < btns.length; i++) {
+      var m = btns[i].getAttribute("data-season-mode");
+      if (m === activeMode) btns[i].classList.add("is-active");
+      else btns[i].classList.remove("is-active");
+    }
+  }
+
+  window.updateClockSeason = function (mode, resolvedSeason) {
+    var m = mode || "auto";
+    var s = resolvedSeason || m;
+    if (typeof mode === "object" && mode !== null) {
+      m = mode.mode || "auto";
+      s = mode.season || m;
+    }
+    if (seasonEl) {
+      var label = getSeasonName(s);
+      seasonEl.textContent = m === "auto" ? ("Auto · " + label) : label;
+    }
+    syncSeasonButtons(m);
   };
-  window.updateClockSeason(window.getBlogSeason ? window.getBlogSeason() : null);
+
+  var seasonBtns = document.querySelectorAll(".season-pt");
+  for (var sb = 0; sb < seasonBtns.length; sb++) {
+    seasonBtns[sb].addEventListener("click", function () {
+      var m = this.getAttribute("data-season-mode");
+      if (typeof window.setBlogSeason === "function") {
+        window.setBlogSeason(m);
+      }
+    });
+  }
+
+  var initialSeason = window.getBlogSeason ? window.getBlogSeason() : null;
+  if (initialSeason) {
+    window.updateClockSeason(initialSeason.mode, initialSeason.season);
+  } else {
+    var storedMode = "auto";
+    try { storedMode = localStorage.getItem("karim_season_mode") || "auto"; } catch (e) {}
+    window.updateClockSeason(storedMode, storedMode === "auto" ? getSeasonName(null) : storedMode);
+  }
 
   function updateClock() {
     if (document.hidden) return;
