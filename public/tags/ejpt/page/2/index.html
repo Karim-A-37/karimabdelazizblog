@@ -10,7 +10,7 @@
 <meta name="description" content="Security notes, CTF writeups, and projects by Karim Abdelaziz">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/tags/ejpt/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.f6ca7fa0ec874002dc7b1b740a6560b5fa25676b72b74ebe163942ae3798d8c6.css" integrity="sha256-9sp/oOyHQALcext0CmVgtfolZ2tyt06&#43;FjlCrjeY2MY=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.528b0c9db70bb894a60d47b445124ee867f5c296210f861a5ecab42b3ad04e3f.css" integrity="sha256-UosMnbcLuJSmDUe0RRJO6Gf1wpYhD4YaXsq0KzrQTj8=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -62,31 +62,55 @@
 
 </head>
 <body class="list" id="top"><div id="intro-slash-overlay" aria-hidden="true">
-  <div class="intro-curtain intro-curtain--top" id="intro-curtain-top"></div>
-  <div class="intro-curtain intro-curtain--bottom" id="intro-curtain-bottom"></div>
-  <div class="intro-seam-glow" id="intro-seam-glow"></div>
-  <canvas id="intro-thunder-canvas"></canvas>
+  <div class="intro-term" role="dialog" aria-label="Terminal Intro">
+    <div class="intro-term__bar">
+      <div class="intro-term__dots">
+        <span class="dot-r"></span>
+        <span class="dot-y"></span>
+        <span class="dot-g"></span>
+      </div>
+      <span class="intro-term__title">karim@sec-ops: ~</span>
+      <button type="button" class="intro-term__skip" id="intro-skip-btn">Skip [Esc]</button>
+    </div>
+    <div class="intro-term__body" id="intro-term-body"></div>
+  </div>
 </div>
 
 <script>
 (function () {
   var overlay = document.getElementById('intro-slash-overlay');
-  var topCurtain = document.getElementById('intro-curtain-top');
-  var botCurtain = document.getElementById('intro-curtain-bottom');
-  var seamGlow = document.getElementById('intro-seam-glow');
-  var canvas = document.getElementById('intro-thunder-canvas');
-  if (!overlay || !canvas) return;
+  var bodyEl = document.getElementById('intro-term-body');
+  var skipBtn = document.getElementById('intro-skip-btn');
+  if (!overlay || !bodyEl) return;
 
-  function buildBolt(x1, y1, x2, y2, displace, depth) {
-    if (depth <= 0) return [{ x1: x1, y1: y1, x2: x2, y2: y2 }];
-    var mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
-    var my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * displace;
-    var left = buildBolt(x1, y1, mx, my, displace * 0.55, depth - 1);
-    var right = buildBolt(mx, my, x2, y2, displace * 0.55, depth - 1);
-    return left.concat(right);
+  var timers = [];
+  var finished = false;
+
+  function clearTimers() {
+    while (timers.length) clearTimeout(timers.pop());
   }
 
-  function runIntroSlash(forceReplay) {
+  function finishIntro() {
+    if (finished) return;
+    finished = true;
+    clearTimers();
+    try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+    overlay.classList.add('is-exiting');
+    timers.push(setTimeout(function () {
+      document.documentElement.classList.remove('intro-pending');
+      overlay.classList.remove('is-exiting');
+      overlay.style.display = 'none';
+    }, 450));
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      finishIntro();
+    }
+  }
+
+  function runTerminalIntro(forceReplay) {
     if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
       overlay.style.display = 'none';
       return;
@@ -97,194 +121,85 @@
       return;
     }
 
+    clearTimers();
+    finished = false;
     document.documentElement.classList.add('intro-pending');
-    overlay.style.display = 'block';
-    overlay.classList.remove('is-splitting', 'is-done');
-    overlay.style.transform = '';
-    topCurtain.style.transform = '';
-    botCurtain.style.transform = '';
-    seamGlow.style.opacity = '0';
+    overlay.classList.remove('is-exiting');
+    overlay.style.display = 'flex';
+    bodyEl.innerHTML = '';
 
-    var ctx = canvas.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = window.innerWidth;
-    var H = window.innerHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cursor = document.createElement('span');
+    cursor.className = 'intro-term__cursor';
+    cursor.textContent = '█';
 
-    
-    var mainBolt = buildBolt(W * 0.94, H * 0.06, W * 0.06, H * 0.94, Math.min(W, H) * 0.14, 5);
-    var branches = [];
-    for (var b = 0; b < mainBolt.length; b += 7) {
-      if (Math.random() < 0.65) {
-        var seg = mainBolt[b];
-        var ang = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1) + (Math.random() < 0.5 ? 0.6 : -0.6);
-        var len = 70 + Math.random() * 140;
-        branches.push(buildBolt(seg.x1, seg.y1, seg.x1 + Math.cos(ang) * len, seg.y1 + Math.sin(ang) * len, 28, 3));
-      }
-    }
+    function addPromptLine(cb, cmd) {
+      var line = document.createElement('div');
+      line.className = 'intro-term__line';
+      var prompt = document.createElement('span');
+      prompt.className = 'intro-term__prompt';
+      prompt.textContent = 'karim@sec-ops:~$ ';
+      var typed = document.createElement('span');
+      typed.className = 'intro-term__cmd';
+      line.appendChild(prompt);
+      line.appendChild(typed);
+      line.appendChild(cursor);
+      bodyEl.appendChild(line);
 
-    
-    var sparks = [];
-    function emitSparks(count) {
-      for (var i = 0; i < count; i++) {
-        var seg = mainBolt[Math.floor(Math.random() * mainBolt.length)];
-        var t = Math.random();
-        var px = seg.x1 + (seg.x2 - seg.x1) * t;
-        var py = seg.y1 + (seg.y2 - seg.y1) * t;
-        var ang = Math.random() * Math.PI * 2;
-        var spd = 2.5 + Math.random() * 9.5;
-        sparks.push({
-          x: px, y: py,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 1.8,
-          life: 1.0,
-          decay: 0.016 + Math.random() * 0.02,
-          size: 1.4 + Math.random() * 2.4
-        });
-      }
-    }
-
-    var start = performance.now();
-    var restrikeSpawned = false;
-    var splitTriggered = false;
-    var totalDuration = 1950;
-    emitSparks(42);
-
-    function drawSegments(segs, width, color, alpha, progress) {
-      var limit = Math.max(1, Math.floor(segs.length * progress));
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      for (var i = 0; i < limit; i++) {
-        ctx.moveTo(segs[i].x1, segs[i].y1);
-        ctx.lineTo(segs[i].x2, segs[i].y2);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function frame(now) {
-      var elapsed = now - start;
-      var tSec = elapsed / 1000;
-
-      ctx.clearRect(0, 0, W, H);
-
-      
-      var strikeProg = Math.min(1, elapsed / 240);
-      var flash1 = Math.exp(-Math.pow(tSec - 0.10, 2) / 0.008);
-      var flash2 = Math.exp(-Math.pow(tSec - 0.36, 2) / 0.010) * 0.85;
-      var boltAlpha = Math.max(flash1, flash2);
-
-      if (tSec > 0.34 && !restrikeSpawned) {
-        restrikeSpawned = true;
-        emitSparks(34);
-      }
-
-      
-      if (boltAlpha > 0.04) {
-        ctx.fillStyle = 'rgba(200, 255, 225, ' + (boltAlpha * 0.22).toFixed(3) + ')';
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      
-      if (tSec >= 0.08 && tSec <= 0.62 && !splitTriggered) {
-        var dt = tSec - 0.08;
-        var amp = 11 * Math.exp(-dt * 6.5);
-        var sx = amp * Math.sin(dt * 72);
-        var sy = amp * Math.cos(dt * 58);
-        overlay.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
-      } else if (!splitTriggered) {
-        overlay.style.transform = '';
-      }
-
-      
-      if (tSec >= 0.10 && tSec <= 0.85) {
-        var swProg = (tSec - 0.10) / 0.75;
-        var swRad = swProg * Math.hypot(W, H) * 0.48;
-        ctx.save();
-        ctx.globalAlpha = (1 - swProg) * 0.45;
-        ctx.strokeStyle = '#86efac';
-        ctx.lineWidth = Math.max(1, 5 * (1 - swProg));
-        ctx.beginPath();
-        ctx.arc(W * 0.5, H * 0.5, swRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      
-      if (boltAlpha > 0.02) {
-        drawSegments(mainBolt, 14, 'rgba(34, 197, 94, 0.35)', boltAlpha, strikeProg);
-        drawSegments(mainBolt, 6, '#22c55e', boltAlpha, strikeProg);
-        drawSegments(mainBolt, 2.2, '#f8fafc', boltAlpha, strikeProg);
-        for (var bi = 0; bi < branches.length; bi++) {
-          drawSegments(branches[bi], 4, 'rgba(34, 197, 94, 0.35)', boltAlpha * 0.8, strikeProg);
-          drawSegments(branches[bi], 1.2, '#dcfce7', boltAlpha * 0.85, strikeProg);
+      var idx = 0;
+      function typeChar() {
+        if (finished) return;
+        if (idx < cmd.length) {
+          typed.textContent += cmd.charAt(idx++);
+          timers.push(setTimeout(typeChar, 26 + Math.random() * 20));
+        } else {
+          timers.push(setTimeout(cb, 140));
         }
       }
-
-      
-      if (tSec < 0.78) {
-        seamGlow.style.opacity = String(Math.min(1, tSec / 0.45) * 0.85);
-      }
-
-      
-      for (var i = sparks.length - 1; i >= 0; i--) {
-        var sp = sparks[i];
-        var ox = sp.x, oy = sp.y;
-        sp.vy += 0.24; 
-        sp.vx *= 0.965;
-        sp.vy *= 0.965;
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.life -= sp.decay;
-        if (sp.life <= 0) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = sp.life;
-        ctx.strokeStyle = sp.life > 0.6 ? '#f8fafc' : '#22c55e';
-        ctx.lineWidth = sp.size;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(ox, oy);
-        ctx.lineTo(sp.x, sp.y);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      
-      if (elapsed >= 780 && !splitTriggered) {
-        splitTriggered = true;
-        overlay.style.transform = '';
-        overlay.classList.add('is-splitting');
-        seamGlow.style.opacity = '0';
-      }
-
-      if (elapsed < totalDuration) {
-        requestAnimationFrame(frame);
-      } else {
-        try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
-        document.documentElement.classList.remove('intro-pending');
-        overlay.classList.add('is-done');
-        overlay.style.display = 'none';
-      }
+      timers.push(setTimeout(typeChar, 90));
     }
 
-    requestAnimationFrame(frame);
+    function addOutputLine(text, cls) {
+      var out = document.createElement('div');
+      out.className = 'intro-term__out' + (cls ? ' ' + cls : '');
+      out.textContent = text;
+      bodyEl.appendChild(out);
+    }
+
+    var profileLines = [
+      { text: 'degree   : B.Sc. Cybersecurity (CGPA 3.83 · Excellent with Honors)', cls: '' },
+      { text: 'focus    : Penetration Testing · SIEM/XDR · Threat Detection', cls: '' },
+      { text: 'research : SetChain (Wazuh + 5-Layer AI + Hyperledger Fabric)', cls: '' },
+      { text: 'certs    : CCNA Security · CCNAv7 · AWS Cloud Security', cls: '' },
+      { text: 'status   : [ONLINE] Open to Opportunities', cls: 'is-accent' }
+    ];
+
+    addPromptLine(function () {
+      addOutputLine('Karim Abdelaziz — Cybersecurity Engineer', 'is-strong');
+      addPromptLine(function () {
+        var i = 0;
+        function nextProfileLine() {
+          if (finished) return;
+          if (i < profileLines.length) {
+            addOutputLine(profileLines[i].text, profileLines[i].cls);
+            i++;
+            timers.push(setTimeout(nextProfileLine, 95));
+          } else {
+            addPromptLine(function () {
+              addOutputLine('[+] Mounting knowledge base... OK', 'is-accent');
+              timers.push(setTimeout(finishIntro, 420));
+            }, './launch_blog.sh');
+          }
+        }
+        nextProfileLine();
+      }, 'cat profile.conf');
+    }, 'whoami');
   }
 
-  window.replayIntroSlash = function () {
-    runIntroSlash(true);
-  };
+  if (skipBtn) skipBtn.addEventListener('click', finishIntro);
+  window.addEventListener('keydown', onKey);
+  window.replayIntroSlash = function () { runTerminalIntro(true); };
 
-  runIntroSlash(false);
+  runTerminalIntro(false);
 })();
 </script><canvas id="snow-bg" aria-hidden="true"></canvas>
 
