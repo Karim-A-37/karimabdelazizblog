@@ -20,7 +20,7 @@ if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw "Python not
 if (-not (Test-Path $VaultPath)) { throw "Obsidian vault not found at $VaultPath" }
 if (-not (Test-Path $WatcherScript)) { throw "BlogWatcher.ps1 not found at $WatcherScript" }
 
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+try { Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force -ErrorAction SilentlyContinue } catch {}
 
 Push-Location $HugoSitePath
 try {
@@ -72,15 +72,25 @@ $taskXml = @"
 </Task>
 "@
 
+$prevPref = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 schtasks /Delete /TN $TaskName /F 2>&1 | Out-Null
 $tmpXml = Join-Path $env:TEMP "KarimBlogWatcher.xml"
 [System.IO.File]::WriteAllText($tmpXml, $taskXml, [System.Text.Encoding]::Unicode)
-schtasks /Create /TN $TaskName /XML $tmpXml /F
+schtasks /Create /TN $TaskName /XML $tmpXml /F 2>&1 | Out-Null
+$taskExit = $LASTEXITCODE
 Remove-Item $tmpXml -Force -ErrorAction SilentlyContinue
+$ErrorActionPreference = $prevPref
 
-if ($LASTEXITCODE -ne 0) {
-    throw "Failed to register scheduled task '$TaskName'."
+if ($taskExit -eq 0) {
+    schtasks /Run /TN $TaskName | Out-Null
+    Write-Host "Task '$TaskName' registered in Task Scheduler and started! Logs: $HugoSitePath\watcher.log" -ForegroundColor Green
+} else {
+    Write-Host "Task Scheduler requires Administrator; installing user Startup-folder auto-launcher instead..." -ForegroundColor Yellow
+    $startupDir = [Environment]::GetFolderPath("Startup")
+    $vbsPath    = Join-Path $startupDir "KarimBlogWatcher.vbs"
+    $vbsContent = "Set shell = CreateObject(""WScript.Shell"")`r`nshell.Run ""powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File """"$WatcherScript"""""", 0, False`r`n"
+    [System.IO.File]::WriteAllText($vbsPath, $vbsContent, [System.Text.Encoding]::ASCII)
+    Start-Process -FilePath "powershell.exe" -ArgumentList "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$WatcherScript`"" -WorkingDirectory $HugoSitePath -WindowStyle Hidden
+    Write-Host "Startup launcher created at $vbsPath and watcher started in background! Logs: $HugoSitePath\watcher.log" -ForegroundColor Green
 }
-
-schtasks /Run /TN $TaskName
-Write-Host "Task '$TaskName' registered and started! Logs: $HugoSitePath\watcher.log" -ForegroundColor Green

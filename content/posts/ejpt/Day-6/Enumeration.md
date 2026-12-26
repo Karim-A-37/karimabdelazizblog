@@ -361,4 +361,4 @@ we can use telnet also to send it
 At conclusion, we can see as other enumeration SMTP enumeration is like them we try to find information as we can to use them for the later stages of penetration testing and operates other attacks.
 ---
 
-**Honest rating of today's session:** `[ ] 🔴 Struggling` | `[ ] 🟡 Getting it` | `[x] 🟢 Solid`
+<div class="session-rating session-rating--solid">Session Confidence: <span>🟢 Solid</span></div>

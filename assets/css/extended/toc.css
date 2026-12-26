@@ -104,7 +104,7 @@ details.toc .inner li > ul,
   position: relative !important;
   margin-left: 0.85rem !important;
   padding-left: 0.45rem !important;
-  border-left: 1.5px solid rgba(255, 255, 255, 0.1) !important;
+  border-left: 1.5px solid var(--border, rgba(128, 128, 128, 0.25)) !important;
   margin-top: 0.2rem !important;
   margin-bottom: 0.35rem !important;
 }
@@ -170,7 +170,7 @@ details.toc .inner > ul > li > ul > li > a,
 #TableOfContents > ul > li > ul > li > a {
   font-size: 0.80rem !important;
   font-weight: 600 !important;
-  color: #e4e4e7 !important;
+  color: var(--primary, #e4e4e7) !important;
   padding: 0.3rem 0.55rem !important;
   margin-top: 0.25rem !important; /* Space above each main section */
 }
@@ -181,7 +181,7 @@ details.toc .inner > ul > li > ul > li > ul > li > a,
 #TableOfContents > ul > li > ul > li > ul > li > a {
   font-size: 0.75rem !important;
   font-weight: 400 !important;
-  color: #a1a1aa !important;
+  color: var(--secondary, #a1a1aa) !important;
   padding: 0.22rem 0.5rem !important;
   margin-top: 0.08rem !important;
   margin-bottom: 0.08rem !important;

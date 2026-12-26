@@ -1,0 +1,161 @@
+{{- /* Green Arrow Slash Entrance — splits the blank curtain on first visit or manual replay */ -}}
+<div id="intro-slash-overlay" aria-hidden="true">
+  <div class="intro-curtain intro-curtain--top" id="intro-curtain-top"></div>
+  <div class="intro-curtain intro-curtain--bottom" id="intro-curtain-bottom"></div>
+  <div class="intro-seam-glow" id="intro-seam-glow"></div>
+  <canvas id="intro-spark-canvas"></canvas>
+  <svg id="intro-arrow-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="greenArrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#16a34a" stop-opacity="0" />
+        <stop offset="40%" stop-color="#22c55e" stop-opacity="0.9" />
+        <stop offset="85%" stop-color="#4ade80" stop-opacity="1" />
+        <stop offset="100%" stop-color="#dcfce7" stop-opacity="1" />
+      </linearGradient>
+      <filter id="greenArrowGlow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+    <!-- Luminous trailing beam -->
+    <line id="intro-arrow-beam" x1="60" y1="940" x2="940" y2="60" stroke="url(#greenArrowGrad)" stroke-width="6" stroke-linecap="round" filter="url(#greenArrowGlow)" />
+    <!-- Sharp Green Arrowhead -->
+    <g id="intro-arrowhead" filter="url(#greenArrowGlow)">
+      <polygon points="0,-16 42,0 0,16 10,0" fill="#86efac" stroke="#22c55e" stroke-width="2" />
+    </g>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var overlay = document.getElementById('intro-slash-overlay');
+  var topCurtain = document.getElementById('intro-curtain-top');
+  var botCurtain = document.getElementById('intro-curtain-bottom');
+  var seamGlow = document.getElementById('intro-seam-glow');
+  var beam = document.getElementById('intro-arrow-beam');
+  var head = document.getElementById('intro-arrowhead');
+  var sparkCanvas = document.getElementById('intro-spark-canvas');
+  if (!overlay || !beam || !head || !sparkCanvas) return;
+
+  function runIntroSlash(forceReplay) {
+    if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
+      overlay.style.display = 'none';
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.remove('intro-pending');
+      overlay.style.display = 'none';
+      return;
+    }
+
+    document.documentElement.classList.add('intro-pending');
+    overlay.style.display = 'block';
+    overlay.classList.remove('is-splitting', 'is-done');
+    topCurtain.style.transform = '';
+    botCurtain.style.transform = '';
+    seamGlow.style.opacity = '0';
+
+    var ctx = sparkCanvas.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    sparkCanvas.width = W * dpr;
+    sparkCanvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sparks = [];
+    var slashDuration = 420;
+    var totalDuration = 1250;
+    var start = performance.now();
+    var splitTriggered = false;
+
+    function spawnSparks(x, y, count) {
+      for (var i = 0; i < count; i++) {
+        var ang = (-Math.PI / 4) + (Math.random() - 0.5) * 1.9;
+        var spd = 2.5 + Math.random() * 7.5;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 3,
+          vy: Math.sin(ang) * spd + (Math.random() - 0.5) * 3,
+          life: 1.0,
+          decay: 0.028 + Math.random() * 0.03,
+          size: 1.5 + Math.random() * 2.8
+        });
+      }
+    }
+
+    function frame(now) {
+      var elapsed = now - start;
+      var p = Math.min(1, elapsed / slashDuration);
+      var eased = 1 - Math.pow(1 - p, 3);
+
+      // Diagonal path across 0..1000 SVG space: (60,940) -> (940,60)
+      var sx = 60 + 880 * eased;
+      var sy = 940 - 880 * eased;
+      var tailX = Math.max(60, sx - 260);
+      var tailY = Math.min(940, sy + 260);
+
+      beam.setAttribute('x1', tailX.toFixed(1));
+      beam.setAttribute('y1', tailY.toFixed(1));
+      beam.setAttribute('x2', sx.toFixed(1));
+      beam.setAttribute('y2', sy.toFixed(1));
+      beam.style.opacity = p < 1 ? '1' : String(Math.max(0, 1 - (elapsed - slashDuration) / 220));
+
+      head.setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') rotate(-45)');
+      head.style.opacity = p < 0.98 ? '1' : '0';
+
+      if (p < 1) {
+        spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
+        seamGlow.style.opacity = String(0.35 + 0.65 * eased);
+      } else if (!splitTriggered) {
+        splitTriggered = true;
+        spawnSparks(W * 0.92, H * 0.08, 18);
+        overlay.classList.add('is-splitting');
+        seamGlow.style.opacity = '0';
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vx *= 0.96;
+        sp.vy *= 0.96;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = sp.life;
+        ctx.fillStyle = sp.life > 0.55 ? '#86efac' : '#22c55e';
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      if (elapsed < totalDuration) {
+        requestAnimationFrame(frame);
+      } else {
+        try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+        document.documentElement.classList.remove('intro-pending');
+        overlay.classList.add('is-done');
+        overlay.style.display = 'none';
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.replayIntroSlash = function () {
+    runIntroSlash(true);
+  };
+
+  runIntroSlash(false);
+})();
+</script>
+{{- /* End Intro Slash */ -}}

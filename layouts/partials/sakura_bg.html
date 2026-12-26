@@ -1,0 +1,115 @@
+{{- /* Subtle Drifting Green Sakura Petals Background (Dark & Light Theme Aware) */ -}}
+<canvas id="sakura-bg" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var canvas = document.getElementById('sakura-bg');
+  if (!canvas) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  var ctx = canvas.getContext('2d');
+  var W = 0, H = 0;
+  var petals = [];
+  var count = window.innerWidth < 768 ? 9 : 16;
+  var rafId = null;
+
+  var darkColors = [
+    'rgba(34, 197, 94, 0.28)',
+    'rgba(74, 222, 128, 0.22)',
+    'rgba(16, 185, 129, 0.24)',
+    'rgba(134, 239, 172, 0.18)'
+  ];
+  var lightColors = [
+    'rgba(22, 163, 74, 0.22)',
+    'rgba(16, 185, 129, 0.19)',
+    'rgba(34, 197, 94, 0.20)',
+    'rgba(21, 128, 61, 0.16)'
+  ];
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makePetal(randomY) {
+    return {
+      x: Math.random() * (W + 120) - 60,
+      y: randomY ? Math.random() * H : -25 - Math.random() * 60,
+      size: 6 + Math.random() * 6,
+      vx: -0.35 + Math.random() * 0.75,
+      vy: 0.45 + Math.random() * 0.65,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.022,
+      swayFreq: 0.008 + Math.random() * 0.012,
+      swayAmp: 0.35 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2,
+      colorIdx: Math.floor(Math.random() * 4),
+      flip: Math.random() * Math.PI
+    };
+  }
+
+  function drawSakuraPetal(p, color) {
+    var s = p.size;
+    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    // Classic notched sakura petal silhouette
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+    ctx.lineTo(0, -s * 0.38);
+    ctx.lineTo(s * 0.16, -s * 0.62);
+    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  resize();
+  for (var i = 0; i < count; i++) petals.push(makePetal(true));
+  window.addEventListener('resize', resize);
+
+  function tick() {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var palette = isLight ? lightColors : darkColors;
+
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      p.phase += p.swayFreq;
+      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.flip += 0.015;
+
+      if (p.y > H + 30 || p.x < -80 || p.x > W + 80) {
+        petals[i] = makePetal(false);
+      }
+      drawSakuraPetal(p, palette[p.colorIdx]);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
+})();
+</script>

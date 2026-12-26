@@ -14,31 +14,31 @@ ShowToc: false
   border:1.5px solid var(--primary);
   color:var(--primary); text-decoration:none;
   font-size:0.88rem; font-weight:600;
-  transition:background 0.2s,color 0.2s;
+  transition:background 0.2s,color 0.2s,border-color 0.2s;
 }
-.socials a:hover { background:var(--primary); color:var(--theme); }
+.socials a:hover { background:#22c55e; border-color:#22c55e; color:#06120a; }
 .socials svg { width:18px; height:18px; fill:currentColor; flex-shrink:0; }
 
 /* ── Timeline ─────────────────────────────────── */
 .timeline { position:relative; padding-left:1.6rem; margin:1.5rem 0; }
 .timeline::before {
   content:''; position:absolute; left:0; top:6px;
-  width:2px; bottom:0; background:var(--primary); opacity:0.25;
+  width:2px; bottom:0; background:#22c55e; opacity:0.35;
 }
 .tl-item { position:relative; margin-bottom:2rem; }
 .tl-item::before {
   content:''; position:absolute; left:-1.6rem; top:5px;
   width:10px; height:10px; border-radius:50%;
-  background:var(--primary); border:2px solid var(--theme);
+  background:#22c55e; border:2px solid var(--theme);
 }
 .tl-date {
   font-size:0.78rem; font-weight:600; letter-spacing:0.04em;
-  opacity:0.55; margin-bottom:0.25rem; text-transform:uppercase;
+  opacity:0.65; margin-bottom:0.25rem; text-transform:uppercase;
 }
 .tl-title { font-size:1rem; font-weight:700; margin:0 0 0.1rem; }
-.tl-org { font-size:0.88rem; opacity:0.65; margin-bottom:0.5rem; }
+.tl-org { font-size:0.88rem; opacity:0.72; margin-bottom:0.5rem; }
 .tl-item ul { margin:0; padding-left:1.2rem; }
-.tl-item li { font-size:0.9rem; margin-bottom:0.2rem; opacity:0.85; }
+.tl-item li { font-size:0.9rem; margin-bottom:0.2rem; opacity:0.88; }
 
 /* ── Skills table ─────────────────────────────── */
 .skills-grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.5rem 0; }
@@ -46,24 +46,25 @@ ShowToc: false
 .skill-card {
   border:1px solid var(--border); border-radius:10px;
   padding:1rem 1.2rem;
+  background:var(--entry);
 }
-.skill-card h4 { margin:0 0 0.5rem; font-size:0.88rem; opacity:0.6; text-transform:uppercase; letter-spacing:0.05em; }
+.skill-card h4 { margin:0 0 0.5rem; font-size:0.88rem; opacity:0.65; text-transform:uppercase; letter-spacing:0.05em; }
 .skill-tags { display:flex; flex-wrap:wrap; gap:0.4rem; }
 .skill-tag {
   font-size:0.78rem; padding:0.2rem 0.55rem; border-radius:20px;
-  border:1px solid var(--primary); opacity:0.85;
+  border:1px solid rgba(34,197,94,0.45); opacity:0.9;
 }
 </style>
 
 <div style="text-align:center;padding:1.5rem 0 0.5rem">
   <h1 style="font-size:2rem;margin-bottom:0.2rem">Karim Abdelaziz</h1>
-  <p style="opacity:0.6;margin:0">Cybersecurity Student &nbsp;·&nbsp; Penetration Testing &nbsp;·&nbsp; Red Team Aspirant</p>
-  <p style="opacity:0.5;font-size:0.9rem;margin-top:0.3rem">📍 Alexandria, Egypt &nbsp;·&nbsp; karemabdelaziz082@gmail.com</p>
+  <p style="opacity:0.72;margin:0">Cybersecurity Engineer &nbsp;·&nbsp; Penetration Testing &amp; SIEM/XDR</p>
+  <p style="opacity:0.6;font-size:0.9rem;margin-top:0.3rem">📍 Alexandria, Egypt &nbsp;·&nbsp; karemabdelaziz082@gmail.com</p>
 </div>
 
 ---
 
-Final-year **B.Sc. Cybersecurity** student (GPA 3.8 / 4.0, graduating Jun 2026) with a focus on offensive security. I learn by doing — CTFs, SIEM labs, network internships, and pentesting tracks are how I build real skills. Currently pursuing the **eJPT** certification while finishing my graduation project on **Wazuh SIEM/XDR**.
+**B.Sc. Computer and Data Science (Cybersecurity Major) Graduate** — Class of **Jun 2026** with **CGPA 3.83 / 4.0 (Excellent with Honors)**. I learn by building and breaking systems — from enterprise **Wazuh SIEM/XDR + Suricata** deployments and **SetChain** (my AI & Hyperledger Fabric graduation research project) to hands-on offensive security labs and CTFs.
 
 ---
 
@@ -113,8 +114,8 @@ HackerOne
 ## Education
 
 **B.Sc. Computer and Data Science — Cybersecurity Major**
-Alexandria National University · Alexandria, Egypt · `Oct 2022 – Jun 2026`
-GPA **3.8 / 4.0** · Courses: Network Security · InfoSec Management · Blockchain & Data Integrity · DB Systems
+Alexandria National University · Alexandria, Egypt · `Oct 2022 – Jun 2026` (Graduated)
+CGPA **3.83 / 4.0 (Excellent with Honors)** · Courses: Network Security · InfoSec Management · Blockchain & Data Integrity · DB Systems
 
 ---
 
@@ -127,8 +128,8 @@ GPA **3.8 / 4.0** · Courses: Network Security · InfoSec Management · Blockcha
 <div class="tl-title">Network Intern</div>
 <div class="tl-org">NTI — National Telecommunication Institute · Remote</div>
 <ul>
-<li>Earned Cisco CCNA credential (Credly verified); 54 hands-on labs using Cisco hardware & Packet Tracer</li>
-<li>Configured switches, routers, end devices; applied IP addressing & data-link layer protocols</li>
+<li>Earned Cisco CCNA credentials; completed 54 hands-on labs using Cisco hardware & Packet Tracer</li>
+<li>Configured switches, routers, VLANs, ACLs, and end devices; applied IP addressing & data-link layer protocols</li>
 </ul>
 </div>
 
@@ -171,22 +172,22 @@ GPA **3.8 / 4.0** · Courses: Network Security · InfoSec Management · Blockcha
 
 <div class="tl-item">
 <div class="tl-date">2025 – 2026 · Graduation Project</div>
-<div class="tl-title">Wazuh SIEM/XDR</div>
-<div class="tl-org">Alexandria National University · <a href="https://github.com/Karim-A-37/Wazuh" target="_blank">github.com/Karim-A-37/Wazuh</a></div>
+<div class="tl-title">SetChain: AI & Blockchain SIEM/XDR Platform (Wazuh + Suricata)</div>
+<div class="tl-org">Alexandria National University · <a href="/projects/wazuh/research-paper/">Research Paper</a> · <a href="https://github.com/Karim-A-37/Wazuh" target="_blank">github.com/Karim-A-37/Wazuh</a></div>
 <ul>
-<li>Deployed Wazuh across a multi-agent lab simulating an enterprise network</li>
-<li>Designed detection rules for brute force, privilege escalation & lateral movement</li>
-<li>Performed log ingestion, correlation, IOC analysis; documented findings on GitHub</li>
+<li>Deployed Wazuh SIEM/XDR + Suricata NIDS across multi-VM lab environments with FIM, CDB lists, VirusTotal, and Sysmon</li>
+<li>Engineered a 5-layer AI threat analysis pipeline (Isolation Forest, XGBoost, LLM Playbook + RAG) orchestrated via n8n SOAR</li>
+<li>Anchored STIX 2.1 threat intelligence on IPFS and Hyperledger Fabric smart contracts for tamper-proof SOC auditability</li>
 </ul>
 </div>
 
 <div class="tl-item">
 <div class="tl-date">2026 – Present</div>
-<div class="tl-title">INE Penetration Testing Lab Track</div>
-<div class="tl-org">INE Security · TryHackMe · HackTheBox · Personal Labs</div>
+<div class="tl-title">Offensive Security & CTF Lab Portfolio</div>
+<div class="tl-org">TryHackMe · HackTheBox · Personal Labs</div>
 <ul>
-<li>Practising recon, scanning, exploitation & post-exploitation aligned with eJPT curriculum</li>
-<li>Solving CTF challenges to build a practical offensive skill set</li>
+<li>Practising reconnaissance, host discovery, Nmap firewall evasion, service enumeration, and exploitation techniques</li>
+<li>Documenting technical study notes and lab walkthroughs in Obsidian & published here</li>
 </ul>
 </div>
 
@@ -206,7 +207,7 @@ GPA **3.8 / 4.0** · Courses: Network Security · InfoSec Management · Blockcha
 <div class="skill-card">
 <h4>Defensive Security</h4>
 <div class="skill-tags">
-<span class="skill-tag">Wazuh SIEM/XDR</span><span class="skill-tag">Threat Detection</span><span class="skill-tag">Incident Response</span><span class="skill-tag">Log Analysis</span><span class="skill-tag">IOC Analysis</span>
+<span class="skill-tag">Wazuh SIEM/XDR</span><span class="skill-tag">Suricata NIDS</span><span class="skill-tag">Threat Detection</span><span class="skill-tag">Incident Response</span><span class="skill-tag">IOC Analysis</span>
 </div>
 </div>
 <div class="skill-card">
@@ -216,9 +217,9 @@ GPA **3.8 / 4.0** · Courses: Network Security · InfoSec Management · Blockcha
 </div>
 </div>
 <div class="skill-card">
-<h4>Programming</h4>
+<h4>Programming & Cloud</h4>
 <div class="skill-tags">
-<span class="skill-tag">Python</span><span class="skill-tag">SQL</span><span class="skill-tag">JavaScript</span><span class="skill-tag">HTML5</span><span class="skill-tag">CSS3</span><span class="skill-tag">Git</span>
+<span class="skill-tag">Python</span><span class="skill-tag">SQL</span><span class="skill-tag">JavaScript</span><span class="skill-tag">Git</span><span class="skill-tag">Docker</span><span class="skill-tag">AWS Security</span>
 </div>
 </div>
 </div>
@@ -229,44 +230,58 @@ GPA **3.8 / 4.0** · Courses: Network Security · InfoSec Management · Blockcha
 
 <div style="display:flex;flex-direction:column;gap:0.75rem;margin:1rem 0">
 
-  <div style="border-left:4px solid #22c55e;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
-    <strong>CCNA: Introduction to Networks</strong> — Cisco / NTI
-    <div style="font-size:0.85rem;opacity:0.65;margin-top:0.15rem">Jan 2026 · Credly Verified</div>
+  <div style="border-left:4px solid #0ea5e9;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
+    <strong>Cisco Certified Network Associate Security (CCNA Security)</strong> — Cisco
+    <div style="font-size:0.85rem;opacity:0.7;margin-top:0.15rem">Mar 2026 · Credly Verified</div>
   </div>
 
-  <div style="border-left:4px solid #22c55e;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
-    <strong>Quantum Computing Certificate</strong> — Alamein International University
-    <div style="font-size:0.85rem;opacity:0.65;margin-top:0.15rem">Sep 2025</div>
+  <div style="border-left:4px solid #06b6d4;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
+    <strong>CCNAv7: Switching, Routing &amp; Wireless</strong> — NTI
+    <div style="font-size:0.85rem;opacity:0.7;margin-top:0.15rem">Mar 2026 · Verified Credential</div>
   </div>
 
-  <div style="border-left:4px solid #3b82f6;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
-    <strong>eJPT — Junior Penetration Tester</strong> — INE Security
-    <div style="font-size:0.85rem;opacity:0.65;margin-top:0.15rem">2026 · In Progress</div>
+  <div style="border-left:4px solid #f59e0b;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
+    <strong>AWS Academy Cloud Security Foundations</strong> — Amazon Web Services
+    <div style="font-size:0.85rem;opacity:0.7;margin-top:0.15rem">May 2025 · Credly Verified</div>
+  </div>
+
+  <div style="border-left:4px solid #f97316;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
+    <strong>AWS Academy Cloud Foundations</strong> — Amazon Web Services
+    <div style="font-size:0.85rem;opacity:0.7;margin-top:0.15rem">Dec 2024 · Credly Verified</div>
+  </div>
+
+  <div style="border-left:4px solid #8b5cf6;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
+    <strong>Quantum Computing Certificate</strong> — Alamein International University (AIU)
+    <div style="font-size:0.85rem;opacity:0.7;margin-top:0.15rem">Oct 2025 · 12-Week Internship</div>
+  </div>
+
+  <div style="border-left:4px solid #ef4444;padding:0.6rem 1rem;border-radius:0 8px 8px 0;background:var(--entry)">
+    <strong>Digitopia Competition</strong> — Ministry of Communications &amp; IT (MCIT), Egypt
+    <div style="font-size:0.85rem;opacity:0.7;margin-top:0.15rem">Oct 2025 · National Competition</div>
   </div>
 
 </div>
 
 ---
 
-## 📄 Curriculum Vitae
+## 📄 Curriculum Vitae (1-Page ATS)
 
 <div style="margin:1rem 0 0.5rem">
-<a href="/files/karim-cv.pdf?v=2" target="_blank"
-   style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1.1rem;border-radius:8px;border:1.5px solid var(--primary);color:var(--primary);text-decoration:none;font-weight:600;font-size:0.9rem;transition:background 0.2s,color 0.2s"
-   onmouseover="this.style.background='var(--primary)';this.style.color='var(--theme)'"
-   onmouseout="this.style.background='';this.style.color='var(--primary)'">
-  ⬇ Download CV (PDF)
+<a href="/files/karim-cv.pdf?v=3" target="_blank"
+   style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.55rem 1.1rem;border-radius:8px;border:1.5px solid #22c55e;color:#22c55e;text-decoration:none;font-weight:600;font-size:0.9rem;transition:background 0.2s,color 0.2s"
+   onmouseover="this.style.background='#22c55e';this.style.color='#06120a'"
+   onmouseout="this.style.background='';this.style.color='#22c55e'">
+  ⬇ Download 1-Page ATS CV (PDF)
 </a>
 </div>
 
 <div class="cv-iframe-container" style="width:100%;height:880px;border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative">
-  <iframe src="/files/karim-cv.pdf?v=2" style="width:100%;height:100%;border:none" title="Karim Abdelaziz CV"></iframe>
+  <iframe src="/files/karim-cv.pdf?v=3" style="width:100%;height:100%;border:none" title="Karim Abdelaziz 1-Page ATS CV"></iframe>
   <noscript>
-    <p style="text-align:center;padding:2rem">Your browser cannot display PDFs inline. <a href="/files/karim-cv.pdf?v=2">Click here to download</a>.</p>
+    <p style="text-align:center;padding:2rem">Your browser cannot display PDFs inline. <a href="/files/karim-cv.pdf?v=3">Click here to download</a>.</p>
   </noscript>
 </div>
 
 <p style="font-size:0.8rem;color:var(--secondary);margin-top:0.5rem;text-align:center">
-  📱 On mobile or PDF not loading? <a href="/files/karim-cv.pdf?v=2" target="_blank" style="color:#22c55e">Download directly →</a>
+  📱 On mobile or PDF not loading? <a href="/files/karim-cv.pdf?v=3" target="_blank" style="color:#22c55e">Download directly →</a>
 </p>
-

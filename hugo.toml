@@ -69,7 +69,7 @@ theme   = "PaperMod"
     lineNos            = true
     lineNumbersInTable = false
     noClasses          = true
-    guessSyntax        = true
+    guessSyntax        = false
   [markup.tableOfContents]
     startLevel = 2
     endLevel   = 3

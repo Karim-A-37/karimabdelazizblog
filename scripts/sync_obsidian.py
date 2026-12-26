@@ -105,7 +105,7 @@ CALLOUT_ICONS = {
 
 RE_CALLOUT_START = re.compile(r"^>\s*\[!([A-Za-z0-9_-]+)\]([+-])?(?:\s+(.*))?$")
 RE_RATING_LINE = re.compile(
-    r"^\*\*Honest rating of today'?s session:\*\*\s*(.+)$", re.MULTILINE | re.IGNORECASE
+    r"^\*\*Honest rating of today['’]s session:\*\*\s*(.+)$", re.MULTILINE | re.IGNORECASE
 )
 RE_TAGS_SECTION = re.compile(
     r"(?:\n---\s*)?\n##\s*(?:📌\s*)?Tags\s*\n+(?:(?:#[A-Za-z][A-Za-z0-9_-]*|[ \t])+)\s*\Z",
@@ -215,7 +215,7 @@ def dump_frontmatter(fm: dict) -> str:
         "TocOpen",
     ]
     # Omit Obsidian-only workflow fields from Hugo frontmatter
-    skip_keys = {"status", "confidence", "publish"}
+    skip_keys = {"status", "confidence", "publish", "auto_series"}
     lines = ["---"]
     seen = set()
     for k in priority + [k for k in fm if k not in priority]:
@@ -550,7 +550,7 @@ def sync_section(
         fm.setdefault("draft", False)
         fm.setdefault("ShowToc", True)
 
-        if src_md in weight_lookup:
+        if src_md in weight_lookup and fm.get("auto_series") is not False:
             series_name, weight_num = weight_lookup[src_md]
             fm.setdefault("series", [series_name])
             if not fm.get("series"):
@@ -564,6 +564,9 @@ def sync_section(
         else:
             img_url_prefix = "/".join([*sub_parts, post_slug]) if sub_parts else post_slug
         dst_img_dir = static_dir / "images" / Path(*img_url_prefix.split("/"))
+
+        # Convert session rating before masking inline code (since checkboxes are wrapped in backticks)
+        body = convert_session_rating(body)
 
         # Mask code before body transformations
         masked, code_tokens = mask_code(body)
@@ -648,7 +651,6 @@ def sync_section(
         masked = RE_WIKILINK.sub(_repl_wikilink, masked)
         masked = convert_highlights(masked)
         masked = convert_callouts(masked)
-        masked = convert_session_rating(masked)
 
         final_body = unmask_code(masked, code_tokens).lstrip("\r\n")
         final_text = dump_frontmatter(fm) + "\n" + final_body

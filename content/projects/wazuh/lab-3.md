@@ -63,7 +63,7 @@ TocOpen: false
 
 ### End-to-End Pipeline
 
-```
+```text
 Network Traffic
       ↓
 Suricata IDS  (packet inspection · ET Open Rules)
@@ -111,7 +111,7 @@ File Log → AI Chatbot Memory  (RAG context for /chat)
 
 ### Lab Topology
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                      Lab Environment (VMware / VirtualBox)                  │
 │                                                                             │
@@ -139,7 +139,7 @@ File Log → AI Chatbot Memory  (RAG context for /chat)
 
 ### AI Pipeline (5 Layers)
 
-```
+```text
 Alert JSON
     ↓
 Layer 0 — Anomaly Detection
@@ -328,7 +328,7 @@ sudo nano /etc/suricata/threshold.config
 ```
 
 Add at the bottom:
-```
+```text
 # ET INFO pwd= rule — max 1 per source IP per 12 hours
 threshold gen_id 1, sig_id 2013504, type threshold, track by_src, count 1, seconds 43200
 ```
@@ -673,7 +673,7 @@ An intelligent middleware that sits between Wazuh and n8n:
 
 ### Decision Logic
 
-```
+```text
 Alert arrives
       ↓
 level < 3?               → DROP
@@ -887,7 +887,7 @@ sudo tail -f /var/ossec/logs/n8n-filter.log
 ```
 
 Sample output:
-```
+```text
 [2026-05-25T10:00:01Z] DROP     | rule=86601 lvl=3 agent=ubuntu | NEVER_FORWARD list
 [2026-05-25T10:00:03Z] FORWARD  | rule=5503  lvl=7 agent=ubuntu | count=1/3 → HTTP 200
 [2026-05-25T10:00:10Z] FORCE    | rule=550   lvl=7 agent=ubuntu | critical rule → HTTP 200
@@ -1044,7 +1044,7 @@ Open n8n at **http://192.168.100.34:5678** → New Workflow.
 
 ### Complete Workflow Shape
 
-```
+```text
 Webhook
    ↓
 AI-Models  (HTTP Request → POST /analyze)
@@ -1881,7 +1881,7 @@ sudo /var/ossec/bin/agent_control -L
 ```
 
 Expected output:
-```
+```text
 Wazuh agent_control. Available active responses:
 
    Response name: firewall-drop0, command: firewall-drop

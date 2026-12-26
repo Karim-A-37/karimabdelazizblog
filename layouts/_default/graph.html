@@ -127,7 +127,7 @@
   font-weight: 900;
   letter-spacing: -0.03em;
   margin: 0;
-  color: #f4f4f5;
+  color: var(--primary, #f4f4f5);
 }
 
 /* Toolbar */
@@ -135,8 +135,8 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  background: #18181b;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--entry, #18181b);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   border-radius: 8px;
   padding: 0.35rem 0.65rem;
 }
@@ -145,24 +145,24 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  background: #111113;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--theme, #111113);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.06));
   border-radius: 6px;
   padding: 0.25rem 0.6rem;
 }
 .graph-search svg {
-  color: #71717a;
+  color: var(--secondary, #71717a);
 }
 #graph-search {
   background: transparent;
   border: none;
   outline: none;
   font-size: 0.78rem;
-  color: #e4e4e7;
+  color: var(--primary, #e4e4e7);
   width: 140px;
 }
 #graph-search::placeholder {
-  color: #71717a;
+  color: var(--secondary, #71717a);
 }
 
 .graph-actions {
@@ -175,27 +175,48 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #111113;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--theme, #111113);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
   border-radius: 5px;
-  color: #a1a1aa;
+  color: var(--secondary, #a1a1aa);
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .graph-actions button:hover {
-  background: #27272a;
-  color: #f4f4f5;
-  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--entry, #27272a);
+  color: #22c55e;
+  border-color: #22c55e;
 }
 
 .graph-meta {
   font-size: 0.72rem;
-  color: #71717a;
+  color: var(--secondary, #71717a);
   font-family: monospace;
   padding-left: 0.3rem;
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid var(--border, rgba(255, 255, 255, 0.08));
 }
+
+[data-theme="light"] .obsidian-graph-wrapper {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 0 40px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .graph-tooltip {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+}
+[data-theme="light"] .graph-tooltip__title { color: #0f172a; }
+[data-theme="light"] .graph-tooltip__summary { color: #475569; }
+[data-theme="light"] .graph-legend {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.1);
+}
+[data-theme="light"] .legend-item { color: #334155; }
+[data-theme="light"] .legend-dot--hub { background: #0f172a; box-shadow: none; }
+[data-theme="light"] .legend-dot--note { background: #475569; }
+[data-theme="light"] .legend-dot--leaf { background: #94a3b8; }
 
 /* ── Canvas Viewport (Authentic Obsidian Dark Canvas) ──────────── */
 .obsidian-graph-wrapper {
@@ -378,7 +399,7 @@
     'Network Primer': ['TCP 3-Way Handshake', 'UDP Headers', 'OSI 7 Layers', 'CIDR Subnetting', 'Routing Gateway'],
     'Host Discovery': ['ARP Sweeps', 'ICMP Echo', 'TCP SYN Ping', 'UDP Discovery', 'Netdiscover'],
     'Port Scanning': ['SYN Stealth (-sS)', 'Connect Scan (-sT)', 'UDP Scan (-sU)', 'Service Version (-sV)', 'OS Detection (-O)', 'NSE Scripts'],
-    'Scanning Optmization': ['Timing Templates (T0-T5)', 'Packet Fragment (-f)', 'Decoy Scan (-D)', 'MTU Spoofing', 'ACK Probe (-sA)'],
+    'Scanning Optimization': ['Timing Templates (T0-T5)', 'Packet Fragment (-f)', 'Decoy Scan (-D)', 'MTU Spoofing', 'ACK Probe (-sA)'],
     'Enumeration': ['FTP Port 21', 'SMB/Samba (139/445)', 'Apache HTTP (80/443)', 'MySQL DB (3306)', 'SSH (22)', 'SMTP Mail (25)', 'Smbclient', 'Rpcclient Anonymous'],
     'Lab 1 - Wazuh + Suricata IDS Setup': ['Suricata NIDS Engine', 'Fast.log Alerts', 'Eve.json Stream', 'Promiscuous Mode', 'Ruleset Tuning'],
     'Lab 2 - Malware Detection with Wazuh': ['File Integrity Monitoring (FIM)', 'Sysmon Process Logs', 'VirusTotal API Integration', 'XML Alert Decoders'],
@@ -659,6 +680,7 @@
 
   function render() {
     tickPhysics();
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
     ctx.save();
     ctx.clearRect(0, 0, width, height);
@@ -676,13 +698,13 @@
       ctx.lineTo(l.target.x, l.target.y);
 
       if (isHighlighted) {
-        ctx.strokeStyle = '#22c55e';
+        ctx.strokeStyle = isLight ? '#16a34a' : '#22c55e';
         ctx.lineWidth = 1.6;
         ctx.globalAlpha = 0.95;
       } else {
-        ctx.strokeStyle = '#3f3f46';
+        ctx.strokeStyle = isLight ? '#cbd5e1' : '#3f3f46';
         ctx.lineWidth = 0.75;
-        ctx.globalAlpha = hoveredNode ? 0.08 : 0.38;
+        ctx.globalAlpha = hoveredNode ? 0.12 : (isLight ? 0.75 : 0.38);
       }
       ctx.stroke();
     }
@@ -697,9 +719,9 @@
 
       var alpha = 1;
       if (hoveredNode) {
-        alpha = (isHovered || isLinked) ? 1 : 0.12;
+        alpha = (isHovered || isLinked) ? 1 : 0.14;
       } else if (!isMatch) {
-        alpha = 0.12;
+        alpha = 0.14;
       }
       ctx.globalAlpha = alpha;
 
@@ -707,19 +729,22 @@
       if (isHovered || (searchQuery && isMatch)) {
         ctx.beginPath();
         ctx.arc(node.x, node.y, node.radius + 5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.35)';
+        ctx.fillStyle = isLight ? 'rgba(22, 163, 74, 0.25)' : 'rgba(34, 197, 94, 0.35)';
         ctx.fill();
       }
 
       // Solid Node Body
+      var baseColor = isLight
+        ? (node.type === 'category' ? '#0f172a' : (node.type === 'note' ? '#475569' : '#94a3b8'))
+        : node.color;
       ctx.beginPath();
       ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-      ctx.fillStyle = isHovered ? COLOR_HOVER : node.color;
+      ctx.fillStyle = isHovered ? (isLight ? '#16a34a' : COLOR_HOVER) : baseColor;
       ctx.fill();
 
       // Main Category Node Outline
       if (node.type === 'category') {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.25)' : 'rgba(255, 255, 255, 0.35)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
       }
@@ -731,12 +756,12 @@
       if (showLabel) {
         var isCat = (node.type === 'category');
         ctx.font = (isCat ? 'bold 12px' : '500 10px') + ' Inter, sans-serif';
-        ctx.fillStyle = isHovered ? '#22c55e' : (isCat ? '#ffffff' : '#d4d4d8');
+        ctx.fillStyle = isHovered ? (isLight ? '#16a34a' : '#22c55e') : (isCat ? (isLight ? '#0f172a' : '#ffffff') : (isLight ? '#334155' : '#d4d4d8'));
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
 
-        // Dark background shadow for maximum clarity
-        ctx.strokeStyle = '#141416';
+        // Background halo for maximum clarity
+        ctx.strokeStyle = isLight ? '#f8fafc' : '#141416';
         ctx.lineWidth = 3;
         ctx.strokeText(node.title, node.x, node.y + node.radius + 4);
         ctx.fillText(node.title, node.x, node.y + node.radius + 4);

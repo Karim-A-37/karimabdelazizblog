@@ -257,4 +257,4 @@ nmap -Pn -sS -sV - -F -D 192.168.210.120 192.168.210.121 192.168.210.122 -f --da
 
 ---
 
-**Honest rating of today's session:** `[ ] 🔴 Struggling` | `[ ] 🟡 Getting it` | `[x] 🟢 Solid`
+<div class="session-rating session-rating--solid">Session Confidence: <span>🟢 Solid</span></div>

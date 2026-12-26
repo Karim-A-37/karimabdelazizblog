@@ -194,4 +194,4 @@ as we can see in the image exactly the TCP 3 way handshake to build connection b
 
 ---
 
-**Honest rating of today's session:** `[ ] 🔴 Struggling` | `[ ] 🟡 Getting it` | `[x] 🟢 Solid`
+<div class="session-rating session-rating--solid">Session Confidence: <span>🟢 Solid</span></div>

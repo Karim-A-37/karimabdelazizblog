@@ -360,7 +360,7 @@ nmap -sn -v -T4 10.5.22.188 -PS -PU
 - [x] Can I run the key commands from memory? ✅ 2026-05-30
 - [x] Can I reproduce the lab attack chain without help? ✅ 2026-05-30
 
-**Honest rating of today's session:** `[ ] 🔴 Struggling` | `[ ] 🟡 Getting it` | `[x] 🟢 Solid`
+<div class="session-rating session-rating--solid">Session Confidence: <span>🟢 Solid</span></div>
 
 ---
 

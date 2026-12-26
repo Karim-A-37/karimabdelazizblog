@@ -402,4 +402,4 @@ option (-sC) which is performing default and safe categories of Nmap scripting e
 
 ## ✅ End-of-Session Self Test
 
-**Honest rating of today's session:** `[ ] 🔴 Struggling` | `[ ] 🟡 Getting it` | `[x] 🟢 Solid`
+<div class="session-rating session-rating--solid">Session Confidence: <span>🟢 Solid</span></div>

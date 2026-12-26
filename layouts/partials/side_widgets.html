@@ -1,0 +1,176 @@
+{{- /* Left & Right Side Widgets (Disabled on /graph/; Right side yields to TOC + TOC Graph on single articles) */ -}}
+{{- $isGraph := or (eq .Layout "graph") (eq .RelPermalink "/graph/") -}}
+{{- if not $isGraph -}}
+{{- $isArticle := and .IsPage (or (eq .Section "posts") (eq .Section "projects")) -}}
+{{- $notesCount := len (where site.RegularPages "Section" "posts") -}}
+{{- $projectsCount := len (where site.RegularPages "Section" "projects") -}}
+{{- $seriesCount := len site.Taxonomies.series -}}
+{{- $tagsCount := len site.Taxonomies.tags -}}
+
+<script id="side-cal-posts" type="application/json">
+[
+  {{- $first := true -}}
+  {{- range (where site.RegularPages "Section" "in" (slice "posts" "projects")) -}}
+    {{- if not $first }},{{- end -}}
+    {{- $first = false -}}
+    {"date":"{{ .Date.Format "2006-01-02" }}","title":{{ .Title }},"url":{{ .RelPermalink }},"section":{{ .Section }}}
+  {{- end -}}
+]
+</script>
+
+<!-- ── LEFT SIDEBAR: Interactive Calendar + Blog Overview ── -->
+<aside class="side-widgets side-widgets--left{{ if $isArticle }} side-widgets--article-left{{ end }}" aria-label="Blog Calendar and Quick Navigation">
+  <div class="widget-card cal-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Publish Calendar</span>
+    </div>
+    <div class="cal-nav">
+      <button type="button" id="cal-prev" aria-label="Previous month">‹</button>
+      <span id="cal-month-label" class="cal-month-label"></span>
+      <button type="button" id="cal-next" aria-label="Next month">›</button>
+    </div>
+    <div class="cal-weekdays">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-detail" id="cal-detail">Click a highlighted day to view posts</div>
+  </div>
+
+  <div class="widget-card stats-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Knowledge Base</span>
+    </div>
+    <div class="stats-grid">
+      <a href="/posts/" class="stat-box"><span class="stat-num">{{ $notesCount }}</span><span class="stat-lbl">Notes</span></a>
+      <a href="/projects/" class="stat-box"><span class="stat-num">{{ $projectsCount }}</span><span class="stat-lbl">Projects</span></a>
+      <a href="/series/" class="stat-box"><span class="stat-num">{{ $seriesCount }}</span><span class="stat-lbl">Series</span></a>
+      <a href="/tags/" class="stat-box"><span class="stat-num">{{ $tagsCount }}</span><span class="stat-lbl">Tags</span></a>
+    </div>
+    <div class="widget-links">
+      <a href="/projects/wazuh/research-paper/">📄 Research Paper</a>
+      <a href="/graph/">🕸️ Knowledge Graph</a>
+      <a href="/certs/">🏅 Certifications</a>
+      <a href="/files/karim-cv.pdf?v=3" target="_blank">📎 1-Page ATS CV</a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── RIGHT SIDEBAR: Shown only on non-article pages (articles keep TOC + TOC Graph on the right) ── -->
+{{- if not $isArticle -}}
+<aside class="side-widgets side-widgets--right" aria-label="Profile and Topics">
+  <div class="widget-card profile-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Profile Status</span>
+    </div>
+    <div class="profile-widget__name">Karim Abdelaziz</div>
+    <div class="profile-widget__role">B.Sc. Cybersecurity · CGPA 3.83 (Honors)</div>
+    <div class="profile-widget__badge">● Open to Opportunities</div>
+    <div class="profile-widget__cta">
+      <a href="/about/" class="widget-btn">About Me</a>
+      <a href="/files/karim-cv.pdf?v=3" target="_blank" class="widget-btn widget-btn--primary">ATS CV</a>
+    </div>
+  </div>
+
+  <div class="widget-card topics-widget">
+    <div class="widget-card__header">
+      <span class="widget-dot"></span>
+      <span>Series &amp; Topics</span>
+    </div>
+    <div class="series-pills">
+      {{- range $name, $tax := site.Taxonomies.series }}
+      <a href="/series/{{ $name | urlize }}/" class="series-pill">
+        <span>{{ $name }}</span>
+        <span class="series-pill__cnt">{{ len $tax.Pages }}</span>
+      </a>
+      {{- end }}
+    </div>
+    <div class="topic-cloud">
+      {{- range first 10 site.Taxonomies.tags.ByCount }}
+      <a href="{{ .Page.RelPermalink }}" class="topic-chip">#{{ .Page.Title }}</a>
+      {{- end }}
+    </div>
+  </div>
+</aside>
+{{- end -}}
+
+<script>
+(function () {
+  var dataEl = document.getElementById('side-cal-posts');
+  var gridEl = document.getElementById('cal-grid');
+  var labelEl = document.getElementById('cal-month-label');
+  var detailEl = document.getElementById('cal-detail');
+  var prevBtn = document.getElementById('cal-prev');
+  var nextBtn = document.getElementById('cal-next');
+  if (!dataEl || !gridEl || !labelEl) return;
+
+  var posts = [];
+  try { posts = JSON.parse(dataEl.textContent || '[]'); } catch (e) {}
+  var byDate = {};
+  posts.forEach(function (p) {
+    if (!byDate[p.date]) byDate[p.date] = [];
+    byDate[p.date].push(p);
+  });
+
+  var now = new Date();
+  var viewYear = now.getFullYear();
+  var viewMonth = now.getMonth();
+  var todayStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function renderCal() {
+    labelEl.textContent = months[viewMonth] + ' ' + viewYear;
+    gridEl.innerHTML = '';
+
+    var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (var i = 0; i < firstDay; i++) {
+      var pad = document.createElement('span');
+      pad.className = 'cal-cell cal-cell--empty';
+      gridEl.appendChild(pad);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = viewYear + '-' + String(viewMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      var cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cal-cell';
+      cell.textContent = d;
+
+      if (dateStr === todayStr) cell.classList.add('is-today');
+      if (byDate[dateStr]) {
+        cell.classList.add('has-post');
+        cell.title = byDate[dateStr].map(function (x) { return x.title; }).join(', ');
+        (function (ds, list) {
+          cell.addEventListener('click', function () {
+            detailEl.innerHTML = list.map(function (item) {
+              return '<a href="' + item.url + '">→ ' + item.title + '</a>';
+            }).join('');
+          });
+        })(dateStr, byDate[dateStr]);
+      } else {
+        cell.disabled = true;
+      }
+      gridEl.appendChild(cell);
+    }
+  }
+
+  prevBtn.addEventListener('click', function () {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCal();
+  });
+  nextBtn.addEventListener('click', function () {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCal();
+  });
+
+  renderCal();
+})();
+</script>
+{{- end -}}
