@@ -571,69 +571,81 @@
 
 <script>
 (function () {
-  var canvas = document.getElementById("seasonal-bg");
+  var canvas = document.getElementById('seasonal-bg');
   if (!canvas) return;
-  var ctx = canvas.getContext("2d");
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  var ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  var STORAGE_KEY = "karim_season_mode";
+  var STORAGE_KEY = 'karim_season_mode';
   var TAU = Math.PI * 2;
-  var W = 0;
-  var H = 0;
-  var dpr = 1;
-  var t = 0;
-  var rafId = 0;
-  var customHour = null;
+  var W = 0, H = 0;
+  var particles = [];
+  var bhSparks = [];
+  var burnEffects = [];
+  var count = window.innerWidth < 768 ? 11 : 20;
+  var rafId = null;
 
-  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var isReadingPage = document.body.classList.contains("kind-page") || !!document.querySelector(".post-single");
+  var isReadingPage = false;
+  var leftLimit = 0, rightStart = 0;
+  var forcedHour = null;
+  var rayTick = 0;
 
   function detectSeason() {
     var m = new Date().getMonth();
-    if (m === 11 || m <= 1) return "winter";
-    if (m >= 2 && m <= 4) return "spring";
-    if (m >= 5 && m <= 7) return "summer";
-    return "autumn";
+    if (m === 11 || m === 0 || m === 1) return 'winter';
+    if (m >= 2 && m <= 4) return 'spring';
+    if (m >= 5 && m <= 7) return 'summer';
+    return 'autumn';
   }
 
-  var seasonMode = "auto";
+  var seasonMode = 'auto';
   try {
     var saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "auto" || saved === "winter" || saved === "spring" || saved === "summer" || saved === "autumn") {
+    if (saved === 'auto' || saved === 'winter' || saved === 'spring' || saved === 'summer' || saved === 'autumn') {
       seasonMode = saved;
     }
   } catch (e) {}
 
-  var season = seasonMode === "auto" ? detectSeason() : seasonMode;
+  var activeSeason = seasonMode === 'auto' ? detectSeason() : seasonMode;
 
-  function isDarkTheme() {
-    var attr = document.documentElement.getAttribute("data-theme");
-    if (attr === "light") return false;
-    if (attr === "dark") return true;
-    return !document.body.classList.contains("light");
-  }
+  window.getBlogSeason = function () {
+    return { mode: seasonMode, season: activeSeason };
+  };
 
-  function getHour() {
-    if (typeof customHour === "number") return customHour;
-    return new Date().getHours();
-  }
+  window.setBlogSeason = function (mode) {
+    if (mode === 'auto' || mode === 'winter' || mode === 'spring' || mode === 'summer' || mode === 'autumn') {
+      seasonMode = mode;
+      try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
+    } else {
+      seasonMode = 'auto';
+    }
+    activeSeason = seasonMode === 'auto' ? detectSeason() : seasonMode;
+    initParticles();
+    if (typeof window.updateClockSeason === 'function') {
+      window.updateClockSeason(seasonMode, activeSeason);
+    }
+  };
+
+  window.setBlogHour = function (h) {
+    forcedHour = (h === null || h === undefined) ? null : Number(h);
+  };
 
   function getCelestialAnchors() {
-    if (W >= 1200) {
-      return {
-        bhX: 52, bhY: 42, bhR: 13, pullR: 185,
-        arcX: W - 76, arcY: 58, arcR: 44
-      };
-    }
     return {
-      bhX: 32, bhY: 74, bhR: 9, pullR: 120,
-      arcX: W - 56, arcY: 92, arcR: 32
+      showBodies: W >= 1280,
+      bhX: 52, bhY: 42, bhR: 13, pullR: 185,
+      arcX: W - 76, arcY: 58, arcR: 44
     };
   }
 
   var miniP = [];
   var miniH = [];
-  for (var i = 0; i < 44; i++) {
+  for (var mi = 0; mi < 44; mi++) {
     miniP.push({
       k: Math.pow(Math.random(), 1.7),
       a: Math.random() * TAU,
@@ -641,7 +653,7 @@
       w: 0.6 + Math.random() * 1.4
     });
   }
-  for (var j = 0; j < 18; j++) {
+  for (var mj = 0; mj < 18; mj++) {
     miniH.push({
       k: Math.pow(Math.random(), 2),
       a: Math.random() * TAU,
@@ -650,70 +662,173 @@
     });
   }
 
-  var particles = [];
-  var burns = [];
-
-  function spawnSideX() {
-    if (!isReadingPage || W < 1050) return Math.random() * W;
-    var margin = Math.max(80, (W - 760) * 0.5);
-    return Math.random() < 0.5 ? Math.random() * margin : W - Math.random() * margin;
-  }
-
-  function makeParticle(randomY) {
-    var speedY = season === "winter" ? 0.55 + Math.random() * 0.95
-      : season === "summer" ? -0.25 + (Math.random() - 0.5) * 0.4
-      : 0.65 + Math.random() * 1.05;
-    return {
-      x: spawnSideX(),
-      y: randomY ? Math.random() * H : (speedY < 0 ? H + 12 : -14),
-      size: season === "winter" ? 3.8 + Math.random() * 4.5
-        : season === "summer" ? 2.0 + Math.random() * 2.6
-        : 4.5 + Math.random() * 5.0,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: speedY,
-      angle: Math.random() * TAU,
-      spin: (Math.random() - 0.5) * 0.03,
-      swayFreq: 0.008 + Math.random() * 0.015,
-      swayAmp: 0.35 + Math.random() * 0.75,
-      phase: Math.random() * TAU,
-      alpha: 0.45 + Math.random() * 0.45,
-      colorIdx: Math.floor(Math.random() * 4),
-      flop: 0,
-      flopAngle: 0
-    };
-  }
-
-  function resetParticle(p) {
-    var fresh = makeParticle(false);
-    p.x = fresh.x;
-    p.y = fresh.y;
-    p.size = fresh.size;
-    p.vx = fresh.vx;
-    p.vy = fresh.vy;
-    p.angle = fresh.angle;
-    p.spin = fresh.spin;
-    p.alpha = fresh.alpha;
-    p.colorIdx = fresh.colorIdx;
-    p.flop = 0;
-    p.flopAngle = 0;
-  }
-
-  function initParticles() {
-    particles = [];
-    var count = W < 768 ? 24 : 46;
-    for (var i = 0; i < count; i++) {
-      particles.push(makeParticle(true));
+  function updateGutters() {
+    isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
+    if (!isReadingPage) {
+      leftLimit = W;
+      rightStart = W;
+      return;
     }
+    var mainEl = document.querySelector('main.main');
+    if (!mainEl) {
+      leftLimit = 0;
+      rightStart = W;
+      return;
+    }
+    var rect = mainEl.getBoundingClientRect();
+    leftLimit = Math.max(0, Math.floor(rect.left - 24));
+    rightStart = Math.min(W, Math.ceil(rect.right + 24));
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth || 1280;
-    H = window.innerHeight || 720;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (particles.length === 0) initParticles();
+    updateGutters();
+  }
+
+  function makeParticle(randomY, forcedSide) {
+    var side = forcedSide || (Math.random() < 0.5 ? 'left' : 'right');
+    var x;
+    if (isReadingPage && leftLimit >= 36) {
+      x = side === 'left'
+        ? Math.random() * Math.max(10, leftLimit - 8)
+        : rightStart + 8 + Math.random() * Math.max(10, W - rightStart - 16);
+    } else {
+      var rPick = Math.random();
+      if (!randomY && side === 'left' && rPick < 0.25) x = 15 + Math.random() * 145;
+      else if (!randomY && side === 'right' && rPick < 0.22) x = W - 165 + Math.random() * 145;
+      else x = Math.random() * (W + 100) - 50;
+    }
+    var isSummer = activeSeason === 'summer';
+    return {
+      side: side,
+      x: x,
+      y: randomY ? Math.random() * H : (isSummer ? H + 20 : -20 - Math.random() * 55),
+      size: 5 + Math.random() * 6,
+      vx: -0.25 + Math.random() * 0.5,
+      vy: isSummer ? -(0.22 + Math.random() * 0.38) : (0.38 + Math.random() * 0.55),
+      angle: Math.random() * TAU,
+      spin: (Math.random() - 0.5) * 0.014,
+      swayFreq: 0.006 + Math.random() * 0.01,
+      swayAmp: 0.25 + Math.random() * 0.45,
+      phase: Math.random() * TAU,
+      flip: Math.random() * Math.PI,
+      alpha: 0.20 + Math.random() * 0.22,
+      colorIdx: Math.floor(Math.random() * 3),
+      flop: 0,
+      flopAngle: 0,
+      burn: 0
+    };
+  }
+
+  function applyFlopTransform(p) {
+    if (p.flop > 0.05) {
+      ctx.rotate(p.flopAngle);
+      var stretch = 1 + p.flop * 1.75;
+      var squash = Math.max(0.16, (1 - p.flop * 0.75) * Math.cos(p.phase * 7));
+      ctx.scale(stretch, squash);
+      ctx.rotate(p.angle * (1 + p.flop * 2.8));
+    } else {
+      ctx.rotate(p.angle);
+    }
+    if (p.burn > 0.05) {
+      var shrink = Math.max(0.35, 1 - p.burn * 0.55);
+      ctx.scale(shrink, shrink);
+    }
+  }
+
+  function drawWinterSnowflake(p, isLight) {
+    var r = p.size;
+    var stroke;
+    if (p.burn > 0.12) {
+      stroke = p.burn > 0.55 ? 'rgba(249, 115, 22, 0.85)' : 'rgba(251, 191, 36, 0.75)';
+    } else if (p.flop > 0.35) {
+      stroke = 'rgba(74, 222, 128, ' + Math.min(0.85, p.alpha + p.flop * 0.45).toFixed(2) + ')';
+    } else {
+      var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
+      stroke = 'rgba(' + rgb + ', ' + p.alpha.toFixed(2) + ')';
+    }
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    applyFlopTransform(p);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = Math.max(0.9, r * 0.12);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (var i = 0; i < 6; i++) {
+      var a = (Math.PI / 3) * i;
+      var cos = Math.cos(a), sin = Math.sin(a);
+      ctx.moveTo(0, 0);
+      ctx.lineTo(cos * r, sin * r);
+      var bx = cos * r * 0.55, by = sin * r * 0.55;
+      var bLen = r * 0.34;
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a + Math.PI * 0.28) * bLen, by + Math.sin(a + Math.PI * 0.28) * bLen);
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a - Math.PI * 0.28) * bLen, by + Math.sin(a - Math.PI * 0.28) * bLen);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSpringSakura(p, isLight) {
+    var s = p.size;
+    var darkPal = ['rgba(249, 168, 212, 0.28)', 'rgba(244, 114, 182, 0.24)', 'rgba(251, 207, 232, 0.22)'];
+    var lightPal = ['rgba(219, 39, 119, 0.20)', 'rgba(236, 72, 153, 0.18)', 'rgba(190, 24, 93, 0.16)'];
+    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    applyFlopTransform(p);
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = p.burn > 0.25 ? 'rgba(249, 115, 22, 0.7)' : (isLight ? lightPal : darkPal)[p.colorIdx];
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+    ctx.lineTo(0, -s * 0.38);
+    ctx.lineTo(s * 0.16, -s * 0.62);
+    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSummerFirefly(p, isLight) {
+    var glow = 0.35 + 0.65 * Math.abs(Math.sin(p.phase * 1.4));
+    var r = p.size * 0.9;
+    var rgb = p.burn > 0.25 ? '251, 146, 60' : (isLight ? '22, 163, 74' : '163, 230, 53');
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    applyFlopTransform(p);
+    var grad = ctx.createRadialGradient(0, 0, 0.5, 0, 0, r * 1.4);
+    grad.addColorStop(0, 'rgba(' + rgb + ', ' + (glow * 0.65).toFixed(2) + ')');
+    grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.4, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAutumnLeaf(p, isLight) {
+    var s = p.size * 1.05;
+    var darkPal = ['rgba(245, 158, 11, 0.30)', 'rgba(234, 88, 12, 0.26)', 'rgba(217, 119, 6, 0.28)'];
+    var lightPal = ['rgba(217, 119, 6, 0.24)', 'rgba(194, 65, 12, 0.22)', 'rgba(180, 83, 9, 0.22)'];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    applyFlopTransform(p);
+    ctx.fillStyle = p.burn > 0.25 ? 'rgba(249, 115, 22, 0.75)' : (isLight ? lightPal : darkPal)[p.colorIdx];
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.8);
+    ctx.quadraticCurveTo(s * 0.75, -s * 0.1, 0, s * 0.8);
+    ctx.quadraticCurveTo(-s * 0.75, -s * 0.1, 0, -s * 0.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawGlow(gx, gy, rx, ry, stops) {
@@ -732,34 +847,34 @@
     ctx.restore();
   }
 
-  function drawMiniDisk(front, anchors, isDark) {
+  function drawMiniDisk(front, anchors, isLight) {
     var R = anchors.bhR;
     ctx.save();
     ctx.translate(anchors.bhX, anchors.bhY + 1.2);
     ctx.rotate(-0.37);
-    ctx.globalCompositeOperation = isDark ? "lighter" : "source-over";
+    ctx.globalCompositeOperation = isLight ? 'source-over' : 'lighter';
     ctx.beginPath();
     ctx.rect(-R * 5.2, front ? 0 : -R * 5.2, R * 10.4, R * 5.2);
     ctx.clip();
 
-    drawGlow(0, 0, R * 4.2, R * 0.54, isDark ? [
-      [0, "rgba(209, 250, 229, 0.72)"],
-      [0.45, "rgba(34, 197, 94, 0.55)"],
-      [0.75, "rgba(5, 150, 105, 0.25)"],
-      [1, "rgba(0, 0, 0, 0)"]
+    drawGlow(0, 0, R * 4.2, R * 0.54, isLight ? [
+      [0, 'rgba(22, 163, 74, 0.65)'],
+      [0.5, 'rgba(5, 150, 105, 0.42)'],
+      [0.82, 'rgba(20, 83, 45, 0.18)'],
+      [1, 'rgba(0, 0, 0, 0)']
     ] : [
-      [0, "rgba(22, 163, 74, 0.65)"],
-      [0.5, "rgba(5, 150, 105, 0.42)"],
-      [0.82, "rgba(20, 83, 45, 0.18)"],
-      [1, "rgba(0, 0, 0, 0)"]
+      [0, 'rgba(209, 250, 229, 0.72)'],
+      [0.45, 'rgba(34, 197, 94, 0.55)'],
+      [0.75, 'rgba(5, 150, 105, 0.25)'],
+      [1, 'rgba(0, 0, 0, 0)']
     ]);
 
     for (var i = 0; i < miniP.length; i++) {
       var p = miniP[i];
       var pr = R * (1.08 + p.k * 2.95);
-      ctx.strokeStyle = isDark
-        ? "hsla(" + (152 - p.k * 14) + "," + (92 - p.k * 28) + "%," + (80 - p.k * 36) + "%," + (0.58 - p.k * 0.4) + ")"
-        : "hsla(" + (150 - p.k * 12) + ",84%," + (34 - p.k * 14) + "%," + (0.72 - p.k * 0.45) + ")";
+      ctx.strokeStyle = isLight
+        ? 'hsla(' + (150 - p.k * 12) + ',84%,' + (34 - p.k * 14) + '%,' + (0.72 - p.k * 0.45) + ')'
+        : 'hsla(' + (152 - p.k * 14) + ',' + (92 - p.k * 28) + '%,' + (80 - p.k * 36) + '%,' + (0.58 - p.k * 0.4) + ')';
       ctx.lineWidth = p.w;
       ctx.beginPath();
       ctx.ellipse(0, 0, pr, pr * 0.12, 0, p.a, p.a + p.l);
@@ -768,309 +883,378 @@
     ctx.restore();
   }
 
-  function drawMiniGargantua(anchors, isDark) {
-    var R = anchors.bhR;
+  function drawMiniGargantua(a, isLight) {
+    
+    var gx = a.showBodies ? a.bhX : 0;
+    var gy = a.showBodies ? a.bhY : 0;
+    var gr = a.showBodies ? 270 : (W < 640 ? 155 : 220);
+    var greenAmb = ctx.createRadialGradient(gx, gy, 4, gx, gy, gr);
+    if (isLight) {
+      greenAmb.addColorStop(0, 'rgba(22, 163, 74, 0.13)');
+      greenAmb.addColorStop(0.5, 'rgba(22, 163, 74, 0.045)');
+      greenAmb.addColorStop(1, 'rgba(22, 163, 74, 0)');
+    } else {
+      greenAmb.addColorStop(0, 'rgba(74, 222, 128, 0.17)');
+      greenAmb.addColorStop(0.5, 'rgba(34, 197, 94, 0.06)');
+      greenAmb.addColorStop(1, 'rgba(34, 197, 94, 0)');
+    }
+    ctx.fillStyle = greenAmb;
+    ctx.beginPath();
+    ctx.arc(gx, gy, gr, 0, TAU);
+    ctx.fill();
+
+    if (!a.showBodies) return;
+
+    var x = a.bhX, y = a.bhY, r = a.bhR;
     for (var i = 0; i < miniP.length; i++) {
-      var pr = R * (1.08 + miniP[i].k * 2.95);
+      var pr = r * (1.08 + miniP[i].k * 2.95);
       miniP[i].a = (miniP[i].a + 0.45 / Math.pow(pr, 1.15)) % TAU;
     }
     for (var j = 0; j < miniH.length; j++) {
       miniH[j].a = (miniH[j].a + 0.015) % TAU;
     }
 
-    drawMiniDisk(false, anchors, isDark);
+    drawMiniDisk(false, a, isLight);
 
-    drawGlow(anchors.bhX, anchors.bhY, R * 1.85, R * 1.85, isDark ? [
-      [0, "#ecfdf5"],
-      [0.54, "rgba(187, 247, 208, 0.88)"],
-      [0.68, "rgba(52, 211, 153, 0.72)"],
-      [0.8, "rgba(5, 150, 105, 0.25)"],
-      [1, "rgba(0, 0, 0, 0)"]
+    drawGlow(x, y, r * 1.85, r * 1.85, isLight ? [
+      [0, '#059669'],
+      [0.55, 'rgba(22, 163, 74, 0.72)'],
+      [0.75, 'rgba(20, 83, 45, 0.35)'],
+      [1, 'rgba(0, 0, 0, 0)']
     ] : [
-      [0, "#059669"],
-      [0.55, "rgba(22, 163, 74, 0.72)"],
-      [0.75, "rgba(20, 83, 45, 0.35)"],
-      [1, "rgba(0, 0, 0, 0)"]
+      [0, '#ecfdf5'],
+      [0.54, 'rgba(187, 247, 208, 0.88)'],
+      [0.68, 'rgba(52, 211, 153, 0.72)'],
+      [0.8, 'rgba(5, 150, 105, 0.25)'],
+      [1, 'rgba(0, 0, 0, 0)']
     ]);
 
     ctx.save();
-    ctx.lineCap = "round";
+    ctx.lineCap = 'round';
     for (var h = 0; h < miniH.length; h++) {
       var hl = miniH[h];
-      var hr = R * (1.03 + hl.k * 0.35);
-      ctx.strokeStyle = isDark ? "rgba(209, 250, 229, 0.4)" : "rgba(5, 150, 105, 0.45)";
+      var hr = r * (1.03 + hl.k * 0.35);
+      ctx.strokeStyle = isLight ? 'rgba(5, 150, 105, 0.45)' : 'rgba(209, 250, 229, 0.4)';
       ctx.lineWidth = hl.w;
       ctx.beginPath();
-      ctx.arc(anchors.bhX, anchors.bhY, hr, hl.a, hl.a + hl.l);
+      ctx.arc(x, y, hr, hl.a, hl.a + hl.l);
       ctx.stroke();
     }
     ctx.restore();
 
-    ctx.fillStyle = "#060908";
+    ctx.fillStyle = '#060908';
     ctx.beginPath();
-    ctx.arc(anchors.bhX, anchors.bhY, R, 0, TAU);
+    ctx.arc(x, y, r, 0, TAU);
     ctx.fill();
 
-    ctx.strokeStyle = isDark ? "#bbf7d0" : "#16a34a";
+    ctx.strokeStyle = isLight ? '#16a34a' : '#bbf7d0';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(anchors.bhX, anchors.bhY, R * 0.92, 0, TAU);
+    ctx.arc(x, y, r * 0.92, 0, TAU);
     ctx.stroke();
 
-    drawMiniDisk(true, anchors, isDark);
+    drawMiniDisk(true, a, isLight);
+
+    for (var k = bhSparks.length - 1; k >= 0; k--) {
+      var spk = bhSparks[k];
+      spk.angle += 0.16;
+      spk.life -= 0.045;
+      if (spk.life <= 0) { bhSparks.splice(k, 1); continue; }
+      ctx.fillStyle = 'rgba(74, 222, 128, ' + spk.life.toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(spk.angle) * spk.dist, y + Math.sin(spk.angle) * spk.dist, 1.6, 0, TAU);
+      ctx.fill();
+    }
   }
 
-  function drawCelestialArc(anchors, isDark, hour) {
-    var isDay = hour >= 6 && hour < 18;
-    var cx = anchors.arcX;
-    var cy = anchors.arcY;
-    var r = anchors.arcR;
-    var orbX = cx;
-    var orbY = cy - r * 0.35;
+  function drawCelestialArc(a, isLight) {
+    rayTick += 0.015;
+    var now = new Date();
+    var h = forcedHour !== null ? forcedHour : (now.getHours() + now.getMinutes() / 60);
+    h = ((h % 24) + 24) % 24;
+    var isDay = (h >= 6 && h < 18);
+    var prog = isDay ? (h - 6) / 12 : ((h >= 18 ? h - 18 : h + 6) / 12);
+
+    var ang = Math.PI + prog * Math.PI;
+    var bx = a.showBodies ? (a.arcX + Math.cos(ang) * a.arcR) : W;
+    var by = a.showBodies ? (a.arcY + Math.sin(ang) * a.arcR) : 0;
+
+    var lightR = a.showBodies ? 280 : (W < 640 ? 155 : 220);
+    var amb = ctx.createRadialGradient(bx, by, 4, bx, by, lightR);
+    if (isDay) {
+      var warmAlpha = isLight ? 0.15 : 0.19;
+      amb.addColorStop(0, 'rgba(251, 191, 36, ' + warmAlpha + ')');
+      amb.addColorStop(0.5, 'rgba(245, 158, 11, ' + (warmAlpha * 0.35).toFixed(2) + ')');
+      amb.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    } else {
+      var moonAlpha = isLight ? 0.10 : 0.16;
+      amb.addColorStop(0, 'rgba(147, 197, 253, ' + moonAlpha + ')');
+      amb.addColorStop(0.5, 'rgba(96, 165, 250, ' + (moonAlpha * 0.3).toFixed(2) + ')');
+      amb.addColorStop(1, 'rgba(147, 197, 253, 0)');
+    }
+    ctx.fillStyle = amb;
+    ctx.beginPath();
+    ctx.arc(bx, by, lightR, 0, TAU);
+    ctx.fill();
+
+    if (!a.showBodies) {
+      return { isDay: isDay, bx: bx, by: by, active: false };
+    }
 
     ctx.save();
-    ctx.strokeStyle = isDay
-      ? (isDark ? "rgba(251, 191, 36, 0.28)" : "rgba(217, 119, 6, 0.32)")
-      : (isDark ? "rgba(167, 243, 208, 0.22)" : "rgba(100, 116, 139, 0.25)");
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.14)' : 'rgba(226, 232, 240, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
     ctx.beginPath();
-    ctx.arc(cx, cy + 10, r, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.arc(a.arcX, a.arcY, a.arcR, Math.PI, TAU);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(a.arcX - a.arcR - 6, a.arcY);
+    ctx.lineTo(a.arcX + a.arcR + 6, a.arcY);
     ctx.stroke();
     ctx.restore();
 
     if (isDay) {
-      drawGlow(orbX, orbY, 28, 28, [
-        [0, "rgba(253, 224, 71, 0.85)"],
-        [0.45, "rgba(245, 158, 11, 0.38)"],
-        [1, "rgba(245, 158, 11, 0)"]
-      ]);
-      ctx.fillStyle = "#fbbf24";
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
-      ctx.arc(orbX, orbY, 9.5, 0, TAU);
+      ctx.arc(0, 0, 5.5, 0, TAU);
       ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.78)';
+      ctx.lineWidth = 1.1;
+      for (var r = 0; r < 8; r++) {
+        var ra = (Math.PI / 4) * r + rayTick * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ra) * 7.5, Math.sin(ra) * 7.5);
+        ctx.lineTo(Math.cos(ra) * 10.5, Math.sin(ra) * 10.5);
+        ctx.stroke();
+      }
+      ctx.restore();
     } else {
-      drawGlow(orbX, orbY, 24, 24, [
-        [0, "rgba(209, 250, 229, 0.35)"],
-        [0.5, "rgba(148, 163, 184, 0.16)"],
-        [1, "rgba(0, 0, 0, 0)"]
-      ]);
-      ctx.fillStyle = isDark ? "#e2e8f0" : "#64748b";
+      var starOffsets = [[-0.55, -0.58], [0.42, -0.72], [0.72, -0.35]];
+      for (var si = 0; si < starOffsets.length; si++) {
+        ctx.fillStyle = isLight ? 'rgba(30, 41, 59, 0.35)' : 'rgba(226, 232, 240, 0.55)';
+        ctx.beginPath();
+        ctx.arc(a.arcX + starOffsets[si][0] * a.arcR, a.arcY + starOffsets[si][1] * a.arcR, 1.1, 0, TAU);
+        ctx.fill();
+      }
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.fillStyle = isLight ? '#475569' : '#e2e8f0';
       ctx.beginPath();
-      ctx.arc(orbX, orbY, 8.5, 0, TAU);
+      ctx.arc(0, 0, 5.8, 0, TAU);
       ctx.fill();
-      ctx.fillStyle = isDark ? "#0d1117" : "#f5f5f5";
+      ctx.globalCompositeOperation = 'destination-out';
       ctx.beginPath();
-      ctx.arc(orbX + 3.5, orbY - 2.5, 7.2, 0, TAU);
+      ctx.arc(2.6, -1.8, 4.8, 0, TAU);
       ctx.fill();
+      ctx.restore();
     }
-    return { orbX: orbX, orbY: orbY, isDay: isDay };
+
+    return { isDay: isDay, bx: bx, by: by, active: true };
   }
 
   function spawnSunBurn(x, y) {
-    for (var i = 0; i < 6; i++) {
-      var a = Math.random() * TAU;
-      var sp = 0.7 + Math.random() * 1.4;
-      burns.push({
-        x: x,
+    burnEffects.push({ kind: 'flash', x: x, y: y, r: 4, life: 1.0 });
+    for (var e = 0; e < 7; e++) {
+      var ang = Math.random() * TAU;
+      var spd = 0.7 + Math.random() * 1.9;
+      burnEffects.push({
+        kind: 'ember',
+        x: x, y: y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.9,
+        size: 1.2 + Math.random() * 1.4,
+        life: 1.0
+      });
+    }
+    for (var s = 0; s < 2; s++) {
+      burnEffects.push({
+        kind: 'steam',
+        x: x + (Math.random() - 0.5) * 8,
         y: y,
-        vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 0.5,
-        life: 1
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: -(0.55 + Math.random() * 0.45),
+        r: 2.5 + Math.random() * 2,
+        life: 0.75
       });
     }
   }
 
   function drawBurnEffects() {
-    for (var i = burns.length - 1; i >= 0; i--) {
-      var b = burns[i];
-      b.x += b.vx;
-      b.y += b.vy;
-      b.life -= 0.045;
-      if (b.life <= 0) {
-        burns.splice(i, 1);
-        continue;
+    for (var i = burnEffects.length - 1; i >= 0; i--) {
+      var fx = burnEffects[i];
+      if (fx.kind === 'flash') {
+        fx.r += 1.2;
+        fx.life -= 0.08;
+        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
+        ctx.strokeStyle = 'rgba(251, 146, 60, ' + (fx.life * 0.75).toFixed(2) + ')';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.r, 0, TAU);
+        ctx.stroke();
+      } else if (fx.kind === 'ember') {
+        fx.x += fx.vx;
+        fx.y += fx.vy;
+        fx.vy -= 0.03;
+        fx.vx *= 0.96;
+        fx.life -= 0.04;
+        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
+        ctx.fillStyle = fx.life > 0.5 ? 'rgba(251, 191, 36, ' + fx.life.toFixed(2) + ')' : 'rgba(249, 115, 22, ' + fx.life.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.size, 0, TAU);
+        ctx.fill();
+      } else {
+        fx.x += fx.vx;
+        fx.y += fx.vy;
+        fx.r += 0.14;
+        fx.life -= 0.03;
+        if (fx.life <= 0) { burnEffects.splice(i, 1); continue; }
+        ctx.fillStyle = 'rgba(226, 232, 240, ' + (fx.life * 0.35).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.r, 0, TAU);
+        ctx.fill();
       }
-      ctx.fillStyle = "rgba(251, 146, 60, " + b.life.toFixed(2) + ")";
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, 1.8 * b.life + 0.6, 0, TAU);
-      ctx.fill();
     }
   }
 
-  function drawSnowflake(s) {
-    ctx.beginPath();
-    for (var i = 0; i < 6; i++) {
-      var a = (i * Math.PI) / 3;
-      var x1 = Math.cos(a) * s;
-      var y1 = Math.sin(a) * s;
-      ctx.moveTo(0, 0);
-      ctx.lineTo(x1, y1);
-      var bx = Math.cos(a) * (s * 0.55);
-      var by = Math.sin(a) * (s * 0.55);
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(a + 0.55) * (s * 0.3), by + Math.sin(a + 0.55) * (s * 0.3));
-      ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(a - 0.55) * (s * 0.3), by + Math.sin(a - 0.55) * (s * 0.3));
-    }
-    ctx.stroke();
+  function initParticles() {
+    updateGutters();
+    particles = [];
+    for (var i = 0; i < count; i++) particles.push(makeParticle(true, i % 2 === 0 ? 'left' : 'right'));
   }
 
-  function drawLeaf(s) {
-    ctx.beginPath();
-    ctx.moveTo(0, -s);
-    ctx.quadraticCurveTo(s * 0.9, -s * 0.2, 0, s);
-    ctx.quadraticCurveTo(-s * 0.9, -s * 0.2, 0, -s);
-    ctx.fill();
+  resize();
+  initParticles();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initParticles);
   }
-
-  function drawParticle(p, isDark) {
-    var scaleFactor = Math.max(0.18, 1 - p.flop * 0.78);
-    var alpha = p.alpha * Math.max(0.1, 1 - p.flop * 0.75);
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    if (p.flop > 0.05) {
-      ctx.rotate(p.flopAngle);
-      ctx.scale(1 + p.flop * 2.4, Math.max(0.2, 1 - p.flop * 0.55));
-      ctx.rotate(p.angle - p.flopAngle);
-    } else {
-      ctx.rotate(p.angle);
-    }
-    ctx.scale(scaleFactor, scaleFactor);
-    ctx.globalAlpha = alpha;
-
-    if (season === "winter") {
-      ctx.strokeStyle = isDark ? "#f8fafc" : "#0f172a";
-      ctx.lineWidth = 1.1;
-      drawSnowflake(p.size);
-    } else if (season === "spring") {
-      var springPalette = isDark
-        ? ["#22c55e", "#4ade80", "#10b981", "#86efac"]
-        : ["#16a34a", "#15803d", "#059669", "#22c55e"];
-      ctx.fillStyle = springPalette[p.colorIdx];
-      drawLeaf(p.size);
-    } else if (season === "summer") {
-      var summerPalette = isDark
-        ? ["#fde047", "#4ade80", "#bef264", "#34d399"]
-        : ["#ca8a04", "#16a34a", "#65a30d", "#059669"];
-      ctx.fillStyle = summerPalette[p.colorIdx];
-      ctx.beginPath();
-      ctx.arc(0, 0, p.size, 0, TAU);
-      ctx.fill();
-    } else {
-      var autumnPalette = isDark
-        ? ["#f97316", "#f59e0b", "#ef4444", "#22c55e"]
-        : ["#ea580c", "#d97706", "#dc2626", "#16a34a"];
-      ctx.fillStyle = autumnPalette[p.colorIdx];
-      drawLeaf(p.size);
-    }
-    ctx.restore();
+  window.addEventListener('resize', resize);
+  if (typeof window.updateClockSeason === 'function') {
+    window.updateClockSeason(seasonMode, activeSeason);
   }
 
   function tick() {
-    t += 1;
-    var isDark = isDarkTheme();
-    var hour = getHour();
-    var anchors = getCelestialAnchors();
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+    if (document.documentElement.classList.contains('intro-pending')) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
 
+    updateGutters();
     ctx.clearRect(0, 0, W, H);
 
-    drawMiniGargantua(anchors, isDark);
-    var cel = drawCelestialArc(anchors, isDark, hour);
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var anchors = getCelestialAnchors();
+
+    var sunState = drawCelestialArc(anchors, isLight);
+    drawMiniGargantua(anchors, isLight);
     drawBurnEffects();
 
+    if (isReadingPage && leftLimit < 36) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
+    var heatR = 140;
+    var burnCore = 38;
+
     ctx.save();
-    if (isReadingPage && W >= 1050) {
-      var centerW = 760;
-      var leftW = Math.max(0, (W - centerW) * 0.5);
+    if (isReadingPage) {
       ctx.beginPath();
-      ctx.rect(0, 0, leftW, H);
-      ctx.rect(W - leftW, 0, leftW, H);
+      ctx.rect(0, 0, leftLimit, H);
+      ctx.rect(rightStart, 0, Math.max(0, W - rightStart), H);
       ctx.clip();
     }
 
     for (var i = 0; i < particles.length; i++) {
       var p = particles[i];
-      var dx = anchors.bhX - p.x;
-      var dy = anchors.bhY - p.y;
-      var dist = Math.hypot(dx, dy);
+      p.phase += p.swayFreq;
+      p.angle += p.spin;
+      p.flip += 0.015;
 
-      if (dist < anchors.pullR) {
-        var pull = 1 - dist / anchors.pullR;
-        var ux = dx / (dist || 1);
-        var uy = dy / (dist || 1);
-        var tx = -uy;
-        var ty = ux;
-        var inwardStep = 1.8 + pull * 6.8;
-        var swirlStep = 0.9 + pull * 2.2;
-        p.x += ux * inwardStep + tx * swirlStep;
-        p.y += uy * inwardStep + ty * swirlStep;
-        p.flop = pull;
-        p.flopAngle = Math.atan2(dy, dx);
-        if (dist < anchors.bhR + 2) {
-          resetParticle(p);
-          continue;
+      
+      if (anchors.showBodies) {
+        var dx = anchors.bhX - p.x;
+        var dy = anchors.bhY - p.y;
+        var dist = Math.hypot(dx, dy);
+        if (dist < anchors.pullR) {
+          var pull = 1 - (dist / anchors.pullR);
+          var ux = dx / (dist || 1);
+          var uy = dy / (dist || 1);
+          var tx = -uy;
+          var ty = ux;
+          var inwardStep = 1.8 + pull * 6.8;
+          var swirlStep = 0.9 + pull * 2.2;
+          p.x += ux * inwardStep + tx * swirlStep;
+          p.y += uy * inwardStep + ty * swirlStep;
+          p.flop = pull;
+          p.flopAngle = Math.atan2(dy, dx);
+          if (dist < anchors.bhR + 2) {
+            for (var sp = 0; sp < 4; sp++) {
+              bhSparks.push({ angle: Math.random() * TAU, dist: anchors.bhR + 3 + Math.random() * 6, life: 1.0 });
+            }
+            particles[i] = makeParticle(false, p.side);
+            continue;
+          }
+        } else {
+          p.flop *= 0.85;
+          p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
+          p.y += p.vy;
         }
       } else {
-        p.flop = 0;
-        p.x += p.vx + Math.sin(t * p.swayFreq + p.phase) * p.swayAmp;
+        p.flop *= 0.85;
+        p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
         p.y += p.vy;
       }
 
-      p.angle += p.spin;
-
-      if (season === "winter" && cel.isDay) {
-        var sdx = cel.orbX - p.x;
-        var sdy = cel.orbY - p.y;
-        if (Math.hypot(sdx, sdy) < 28) {
-          spawnSunBurn(p.x, p.y);
-          resetParticle(p);
-          continue;
+      
+      if (sunState.active && sunState.isDay) {
+        var dSun = Math.hypot(p.x - sunState.bx, p.y - sunState.by);
+        if (dSun < heatR) {
+          p.burn = 1 - (dSun / heatR);
+          if (dSun < burnCore) {
+            spawnSunBurn(p.x, p.y);
+            particles[i] = makeParticle(false, p.side);
+            continue;
+          }
+        } else {
+          p.burn *= 0.85;
         }
+      } else {
+        p.burn = 0;
       }
 
-      if (p.y > H + 18 || p.y < -22 || p.x < -25 || p.x > W + 25) {
-        resetParticle(p);
-        continue;
+      var outY = activeSeason === 'summer' ? (p.y < -30) : (p.y > H + 30);
+      var outSide = isReadingPage && (
+        (p.side === 'left' && p.x > leftLimit) ||
+        (p.side === 'right' && p.x < rightStart)
+      );
+      if (outY || p.x < -80 || p.x > W + 80 || outSide) {
+        particles[i] = makeParticle(false, p.side);
       }
 
-      drawParticle(p, isDark);
+      if (activeSeason === 'winter') drawWinterSnowflake(p, isLight);
+      else if (activeSeason === 'spring') drawSpringSakura(p, isLight);
+      else if (activeSeason === 'summer') drawSummerFirefly(p, isLight);
+      else drawAutumnLeaf(p, isLight);
     }
-
     ctx.restore();
-    if (!reducedMotion) {
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !rafId) {
       rafId = requestAnimationFrame(tick);
     }
-  }
+  });
 
-  window.setBlogSeason = function (mode) {
-    if (mode === "auto" || mode === "winter" || mode === "spring" || mode === "summer" || mode === "autumn") {
-      seasonMode = mode;
-      try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) {}
-    } else {
-      seasonMode = "auto";
-    }
-    season = seasonMode === "auto" ? detectSeason() : seasonMode;
-    initParticles();
-    if (typeof window.updateClockSeason === "function") {
-      window.updateClockSeason(seasonMode, season);
-    }
-  };
-
-  window.getBlogSeason = function () {
-    return { mode: seasonMode, season: season };
-  };
-
-  window.setBlogHour = function (h) {
-    customHour = typeof h === "number" ? h : null;
-  };
-
-  resize();
-  window.addEventListener("resize", resize);
-  if (typeof window.updateClockSeason === "function") {
-    window.updateClockSeason(seasonMode, season);
-  }
-  tick();
+  rafId = requestAnimationFrame(tick);
 })();
 </script>
 <header class="header">
