@@ -18,7 +18,7 @@ Firewalls are considered filters of any type of server if we need to filter ping
 so we want to detect if there is a firewall on target or not, to do this we will use option (-sA) which is scanning uses ACK packet which sees if the ports are filtered or not based on the response, it work like following">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/posts/ejpt/day-5/scanning-optimization/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.0a0f7ec8868c9e3632a8e532dd66fc8c40a326fa1e841a7e312fdbf1f7831fd5.css" integrity="sha256-Cg9&#43;yIaMnjYyqOUy3Wb8jECjJvoehBp&#43;MS/b8feDH9U=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.f6ca7fa0ec874002dc7b1b740a6560b5fa25676b72b74ebe163942ae3798d8c6.css" integrity="sha256-9sp/oOyHQALcext0CmVgtfolZ2tyt06&#43;FjlCrjeY2MY=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -148,30 +148,7 @@ so we want to detect if there is a firewall on target or not, to do this we will
   <div class="intro-curtain intro-curtain--top" id="intro-curtain-top"></div>
   <div class="intro-curtain intro-curtain--bottom" id="intro-curtain-bottom"></div>
   <div class="intro-seam-glow" id="intro-seam-glow"></div>
-  <canvas id="intro-spark-canvas"></canvas>
-  <svg id="intro-arrow-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-    <defs>
-      <linearGradient id="greenArrowGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#16a34a" stop-opacity="0" />
-        <stop offset="40%" stop-color="#22c55e" stop-opacity="0.9" />
-        <stop offset="85%" stop-color="#4ade80" stop-opacity="1" />
-        <stop offset="100%" stop-color="#dcfce7" stop-opacity="1" />
-      </linearGradient>
-      <filter id="greenArrowGlow" x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="5" result="blur" />
-        <feMerge>
-          <feMergeNode in="blur" />
-          <feMergeNode in="SourceGraphic" />
-        </feMerge>
-      </filter>
-    </defs>
-    
-    <line id="intro-arrow-beam" x1="60" y1="940" x2="940" y2="60" stroke="url(#greenArrowGrad)" stroke-width="6" stroke-linecap="round" filter="url(#greenArrowGlow)" />
-    
-    <g id="intro-arrowhead" filter="url(#greenArrowGlow)">
-      <polygon points="0,-16 42,0 0,16 10,0" fill="#86efac" stroke="#22c55e" stroke-width="2" />
-    </g>
-  </svg>
+  <canvas id="intro-thunder-canvas"></canvas>
 </div>
 
 <script>
@@ -180,10 +157,17 @@ so we want to detect if there is a firewall on target or not, to do this we will
   var topCurtain = document.getElementById('intro-curtain-top');
   var botCurtain = document.getElementById('intro-curtain-bottom');
   var seamGlow = document.getElementById('intro-seam-glow');
-  var beam = document.getElementById('intro-arrow-beam');
-  var head = document.getElementById('intro-arrowhead');
-  var sparkCanvas = document.getElementById('intro-spark-canvas');
-  if (!overlay || !beam || !head || !sparkCanvas) return;
+  var canvas = document.getElementById('intro-thunder-canvas');
+  if (!overlay || !canvas) return;
+
+  function buildBolt(x1, y1, x2, y2, displace, depth) {
+    if (depth <= 0) return [{ x1: x1, y1: y1, x2: x2, y2: y2 }];
+    var mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
+    var my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * displace;
+    var left = buildBolt(x1, y1, mx, my, displace * 0.55, depth - 1);
+    var right = buildBolt(mx, my, x2, y2, displace * 0.55, depth - 1);
+    return left.concat(right);
+  }
 
   function runIntroSlash(forceReplay) {
     if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
@@ -199,90 +183,172 @@ so we want to detect if there is a firewall on target or not, to do this we will
     document.documentElement.classList.add('intro-pending');
     overlay.style.display = 'block';
     overlay.classList.remove('is-splitting', 'is-done');
+    overlay.style.transform = '';
     topCurtain.style.transform = '';
     botCurtain.style.transform = '';
     seamGlow.style.opacity = '0';
 
-    var ctx = sparkCanvas.getContext('2d');
-    var dpr = window.devicePixelRatio || 1;
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W = window.innerWidth;
     var H = window.innerHeight;
-    sparkCanvas.width = W * dpr;
-    sparkCanvas.height = H * dpr;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    var sparks = [];
-    var slashDuration = 780;
-    var splitDelay = 180;
-    var totalDuration = 1980;
-    var start = performance.now();
-    var splitTriggered = false;
+    
+    var mainBolt = buildBolt(W * 0.94, H * 0.06, W * 0.06, H * 0.94, Math.min(W, H) * 0.14, 5);
+    var branches = [];
+    for (var b = 0; b < mainBolt.length; b += 7) {
+      if (Math.random() < 0.65) {
+        var seg = mainBolt[b];
+        var ang = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1) + (Math.random() < 0.5 ? 0.6 : -0.6);
+        var len = 70 + Math.random() * 140;
+        branches.push(buildBolt(seg.x1, seg.y1, seg.x1 + Math.cos(ang) * len, seg.y1 + Math.sin(ang) * len, 28, 3));
+      }
+    }
 
-    function spawnSparks(x, y, count) {
+    
+    var sparks = [];
+    function emitSparks(count) {
       for (var i = 0; i < count; i++) {
-        var ang = (-Math.PI / 4) + (Math.random() - 0.5) * 1.9;
-        var spd = 2.5 + Math.random() * 7.5;
+        var seg = mainBolt[Math.floor(Math.random() * mainBolt.length)];
+        var t = Math.random();
+        var px = seg.x1 + (seg.x2 - seg.x1) * t;
+        var py = seg.y1 + (seg.y2 - seg.y1) * t;
+        var ang = Math.random() * Math.PI * 2;
+        var spd = 2.5 + Math.random() * 9.5;
         sparks.push({
-          x: x,
-          y: y,
-          vx: Math.cos(ang) * spd + (Math.random() - 0.5) * 3,
-          vy: Math.sin(ang) * spd + (Math.random() - 0.5) * 3,
+          x: px, y: py,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.8,
           life: 1.0,
-          decay: 0.028 + Math.random() * 0.03,
-          size: 1.5 + Math.random() * 2.8
+          decay: 0.016 + Math.random() * 0.02,
+          size: 1.4 + Math.random() * 2.4
         });
       }
     }
 
+    var start = performance.now();
+    var restrikeSpawned = false;
+    var splitTriggered = false;
+    var totalDuration = 1950;
+    emitSparks(42);
+
+    function drawSegments(segs, width, color, alpha, progress) {
+      var limit = Math.max(1, Math.floor(segs.length * progress));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (var i = 0; i < limit; i++) {
+        ctx.moveTo(segs[i].x1, segs[i].y1);
+        ctx.lineTo(segs[i].x2, segs[i].y2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function frame(now) {
       var elapsed = now - start;
-      var p = Math.min(1, elapsed / slashDuration);
-      var eased = 1 - Math.pow(1 - p, 3);
-
-      
-      var sx = 60 + 880 * eased;
-      var sy = 940 - 880 * eased;
-      var tailX = Math.max(60, sx - 260);
-      var tailY = Math.min(940, sy + 260);
-
-      beam.setAttribute('x1', tailX.toFixed(1));
-      beam.setAttribute('y1', tailY.toFixed(1));
-      beam.setAttribute('x2', sx.toFixed(1));
-      beam.setAttribute('y2', sy.toFixed(1));
-      beam.style.opacity = p < 1 ? '1' : String(Math.max(0, 1 - (elapsed - slashDuration) / 220));
-
-      head.setAttribute('transform', 'translate(' + sx.toFixed(1) + ',' + sy.toFixed(1) + ') rotate(-45)');
-      head.style.opacity = p < 0.98 ? '1' : '0';
-
-      if (p < 1) {
-        spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
-        seamGlow.style.opacity = String(0.35 + 0.65 * eased);
-      } else if (!splitTriggered && elapsed >= slashDuration + splitDelay) {
-        splitTriggered = true;
-        spawnSparks(W * 0.92, H * 0.08, 18);
-        overlay.classList.add('is-splitting');
-        seamGlow.style.opacity = '0';
-      }
+      var tSec = elapsed / 1000;
 
       ctx.clearRect(0, 0, W, H);
+
+      
+      var strikeProg = Math.min(1, elapsed / 240);
+      var flash1 = Math.exp(-Math.pow(tSec - 0.10, 2) / 0.008);
+      var flash2 = Math.exp(-Math.pow(tSec - 0.36, 2) / 0.010) * 0.85;
+      var boltAlpha = Math.max(flash1, flash2);
+
+      if (tSec > 0.34 && !restrikeSpawned) {
+        restrikeSpawned = true;
+        emitSparks(34);
+      }
+
+      
+      if (boltAlpha > 0.04) {
+        ctx.fillStyle = 'rgba(200, 255, 225, ' + (boltAlpha * 0.22).toFixed(3) + ')';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      
+      if (tSec >= 0.08 && tSec <= 0.62 && !splitTriggered) {
+        var dt = tSec - 0.08;
+        var amp = 11 * Math.exp(-dt * 6.5);
+        var sx = amp * Math.sin(dt * 72);
+        var sy = amp * Math.cos(dt * 58);
+        overlay.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+      } else if (!splitTriggered) {
+        overlay.style.transform = '';
+      }
+
+      
+      if (tSec >= 0.10 && tSec <= 0.85) {
+        var swProg = (tSec - 0.10) / 0.75;
+        var swRad = swProg * Math.hypot(W, H) * 0.48;
+        ctx.save();
+        ctx.globalAlpha = (1 - swProg) * 0.45;
+        ctx.strokeStyle = '#86efac';
+        ctx.lineWidth = Math.max(1, 5 * (1 - swProg));
+        ctx.beginPath();
+        ctx.arc(W * 0.5, H * 0.5, swRad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      
+      if (boltAlpha > 0.02) {
+        drawSegments(mainBolt, 14, 'rgba(34, 197, 94, 0.35)', boltAlpha, strikeProg);
+        drawSegments(mainBolt, 6, '#22c55e', boltAlpha, strikeProg);
+        drawSegments(mainBolt, 2.2, '#f8fafc', boltAlpha, strikeProg);
+        for (var bi = 0; bi < branches.length; bi++) {
+          drawSegments(branches[bi], 4, 'rgba(34, 197, 94, 0.35)', boltAlpha * 0.8, strikeProg);
+          drawSegments(branches[bi], 1.2, '#dcfce7', boltAlpha * 0.85, strikeProg);
+        }
+      }
+
+      
+      if (tSec < 0.78) {
+        seamGlow.style.opacity = String(Math.min(1, tSec / 0.45) * 0.85);
+      }
+
+      
       for (var i = sparks.length - 1; i >= 0; i--) {
         var sp = sparks[i];
+        var ox = sp.x, oy = sp.y;
+        sp.vy += 0.24; 
+        sp.vx *= 0.965;
+        sp.vy *= 0.965;
         sp.x += sp.vx;
         sp.y += sp.vy;
-        sp.vx *= 0.96;
-        sp.vy *= 0.96;
         sp.life -= sp.decay;
         if (sp.life <= 0) {
           sparks.splice(i, 1);
           continue;
         }
+        ctx.save();
         ctx.globalAlpha = sp.life;
-        ctx.fillStyle = sp.life > 0.55 ? '#86efac' : '#22c55e';
+        ctx.strokeStyle = sp.life > 0.6 ? '#f8fafc' : '#22c55e';
+        ctx.lineWidth = sp.size;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(sp.x, sp.y);
+        ctx.stroke();
+        ctx.restore();
       }
-      ctx.globalAlpha = 1;
+
+      
+      if (elapsed >= 780 && !splitTriggered) {
+        splitTriggered = true;
+        overlay.style.transform = '';
+        overlay.classList.add('is-splitting');
+        seamGlow.style.opacity = '0';
+      }
 
       if (elapsed < totalDuration) {
         requestAnimationFrame(frame);
@@ -303,11 +369,11 @@ so we want to detect if there is a firewall on target or not, to do this we will
 
   runIntroSlash(false);
 })();
-</script><canvas id="sakura-bg" aria-hidden="true"></canvas>
+</script><canvas id="snow-bg" aria-hidden="true"></canvas>
 
 <script>
 (function () {
-  var canvas = document.getElementById('sakura-bg');
+  var canvas = document.getElementById('snow-bg');
   if (!canvas) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     canvas.style.display = 'none';
@@ -316,25 +382,12 @@ so we want to detect if there is a firewall on target or not, to do this we will
 
   var ctx = canvas.getContext('2d');
   var W = 0, H = 0;
-  var petals = [];
-  var count = window.innerWidth < 768 ? 9 : 16;
+  var flakes = [];
+  var count = window.innerWidth < 768 ? 10 : 18;
   var rafId = null;
 
   var isReadingPage = false;
   var leftLimit = 0, rightStart = 0;
-
-  var darkColors = [
-    'rgba(34, 197, 94, 0.28)',
-    'rgba(74, 222, 128, 0.22)',
-    'rgba(16, 185, 129, 0.24)',
-    'rgba(134, 239, 172, 0.18)'
-  ];
-  var lightColors = [
-    'rgba(22, 163, 74, 0.22)',
-    'rgba(16, 185, 129, 0.19)',
-    'rgba(34, 197, 94, 0.20)',
-    'rgba(21, 128, 61, 0.16)'
-  ];
 
   function updateGutters() {
     isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
@@ -364,7 +417,7 @@ so we want to detect if there is a firewall on target or not, to do this we will
     updateGutters();
   }
 
-  function makePetal(randomY, forcedSide) {
+  function makeFlake(randomY, forcedSide) {
     var side = forcedSide || (Math.random() < 0.5 ? 'left' : 'right');
     var x;
     if (isReadingPage && leftLimit >= 36) {
@@ -378,48 +431,59 @@ so we want to detect if there is a firewall on target or not, to do this we will
       side: side,
       x: x,
       y: randomY ? Math.random() * H : -25 - Math.random() * 60,
-      size: 6 + Math.random() * 6,
-      vx: -0.35 + Math.random() * 0.75,
-      vy: 0.45 + Math.random() * 0.65,
+      size: 5 + Math.random() * 6,
+      vx: -0.25 + Math.random() * 0.5,
+      vy: 0.35 + Math.random() * 0.55,
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.022,
-      swayFreq: 0.008 + Math.random() * 0.012,
-      swayAmp: 0.35 + Math.random() * 0.55,
+      spin: (Math.random() - 0.5) * 0.012,
+      swayFreq: 0.006 + Math.random() * 0.01,
+      swayAmp: 0.25 + Math.random() * 0.4,
       phase: Math.random() * Math.PI * 2,
-      colorIdx: Math.floor(Math.random() * 4),
-      flip: Math.random() * Math.PI
+      alpha: 0.20 + Math.random() * 0.22
     };
   }
 
-  function drawSakuraPetal(p, color) {
-    var s = p.size;
-    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+  function drawHexSnowflake(f, rgb) {
+    var r = f.size;
     ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.angle);
-    ctx.scale(1, scaleY);
-    ctx.fillStyle = color;
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.angle);
+    ctx.strokeStyle = 'rgba(' + rgb + ', ' + f.alpha.toFixed(2) + ')';
+    ctx.lineWidth = Math.max(0.9, r * 0.12);
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(0, s * 0.6);
-    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
-    ctx.lineTo(0, -s * 0.38);
-    ctx.lineTo(s * 0.16, -s * 0.62);
-    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
-    ctx.closePath();
-    ctx.fill();
+
+    
+    for (var i = 0; i < 6; i++) {
+      var a = (Math.PI / 3) * i;
+      var cos = Math.cos(a), sin = Math.sin(a);
+      var ex = cos * r, ey = sin * r;
+      ctx.moveTo(0, 0);
+      ctx.lineTo(ex, ey);
+
+      
+      var bx = cos * r * 0.55, by = sin * r * 0.55;
+      var bLen = r * 0.34;
+      var a1 = a + Math.PI * 0.28, a2 = a - Math.PI * 0.28;
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a1) * bLen, by + Math.sin(a1) * bLen);
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(a2) * bLen, by + Math.sin(a2) * bLen);
+    }
+    ctx.stroke();
     ctx.restore();
   }
 
-  function initPetals() {
+  function initFlakes() {
     updateGutters();
-    petals = [];
-    for (var i = 0; i < count; i++) petals.push(makePetal(true, i % 2 === 0 ? 'left' : 'right'));
+    flakes = [];
+    for (var i = 0; i < count; i++) flakes.push(makeFlake(true, i % 2 === 0 ? 'left' : 'right'));
   }
 
   resize();
-  initPetals();
+  initFlakes();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initPetals);
+    document.addEventListener('DOMContentLoaded', initFlakes);
   }
   window.addEventListener('resize', resize);
 
@@ -437,7 +501,7 @@ so we want to detect if there is a firewall on target or not, to do this we will
     }
 
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    var palette = isLight ? lightColors : darkColors;
+    var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
 
     ctx.save();
     if (isReadingPage) {
@@ -447,22 +511,21 @@ so we want to detect if there is a firewall on target or not, to do this we will
       ctx.clip();
     }
 
-    for (var i = 0; i < petals.length; i++) {
-      var p = petals[i];
-      p.phase += p.swayFreq;
-      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
-      p.y += p.vy;
-      p.angle += p.spin;
-      p.flip += 0.015;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.phase += f.swayFreq;
+      f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
+      f.y += f.vy;
+      f.angle += f.spin;
 
       var outOfSide = isReadingPage && (
-        (p.side === 'left' && p.x > leftLimit) ||
-        (p.side === 'right' && p.x < rightStart)
+        (f.side === 'left' && f.x > leftLimit) ||
+        (f.side === 'right' && f.x < rightStart)
       );
-      if (p.y > H + 30 || p.x < -80 || p.x > W + 80 || outOfSide) {
-        petals[i] = makePetal(false, p.side);
+      if (f.y > H + 30 || f.x < -80 || f.x > W + 80 || outOfSide) {
+        flakes[i] = makeFlake(false, f.side);
       }
-      drawSakuraPetal(p, palette[p.colorIdx]);
+      drawHexSnowflake(f, rgb);
     }
     ctx.restore();
     rafId = requestAnimationFrame(tick);
@@ -551,7 +614,6 @@ so we want to detect if there is a firewall on target or not, to do this we will
 <aside class="side-widgets side-widgets--left side-widgets--article-left" aria-label="Blog Calendar and Quick Navigation">
   <div class="widget-card cal-widget">
     <div class="widget-card__header">
-      <span class="widget-dot"></span>
       <span>Publish Calendar</span>
     </div>
     <div class="cal-nav">
@@ -563,12 +625,11 @@ so we want to detect if there is a firewall on target or not, to do this we will
       <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
     </div>
     <div class="cal-grid" id="cal-grid"></div>
-    <div class="cal-detail" id="cal-detail">Click a highlighted day to view posts</div>
+    <div class="cal-detail" id="cal-detail">Select a highlighted day</div>
   </div>
 
   <div class="widget-card stats-widget">
     <div class="widget-card__header">
-      <span class="widget-dot"></span>
       <span>Knowledge Base</span>
     </div>
     <div class="stats-grid">
@@ -578,10 +639,22 @@ so we want to detect if there is a firewall on target or not, to do this we will
       <a href="/tags/" class="stat-box"><span class="stat-num">24</span><span class="stat-lbl">Tags</span></a>
     </div>
     <div class="widget-links">
-      <a href="/projects/wazuh/research-paper/">📄 Research Paper</a>
-      <a href="/graph/">🕸️ Knowledge Graph</a>
-      <a href="/certs/">🏅 Certifications</a>
-      <a href="/files/karim-cv.pdf?v=3" target="_blank">📎 1-Page ATS CV</a>
+      <a href="/projects/wazuh/research-paper/">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Research Paper</span>
+      </a>
+      <a href="/graph/">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><line x1="8" y1="7.5" x2="11" y2="15.8"/><line x1="16" y1="7.5" x2="13" y2="15.8"/><line x1="8.5" y1="6" x2="15.5" y2="6"/></svg>
+        <span>Knowledge Graph</span>
+      </a>
+      <a href="/certs/">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>Certifications</span>
+      </a>
+      <a href="/files/karim-cv.pdf?v=4" target="_blank">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>ATS Resume (PDF)</span>
+      </a>
     </div>
   </div>
 </aside>
@@ -1804,8 +1877,6 @@ document.addEventListener('DOMContentLoaded', () => {
 .medium-zoom-image--opened { z-index: 1001; }
 </style>
 
-
-<button type="button" id="replay-intro-btn" title="Replay Green Arrow Intro" onclick="if(window.replayIntroSlash) window.replayIntroSlash();" style="position:fixed;bottom:1.4rem;left:1.2rem;z-index:150;background:var(--entry);color:var(--secondary);border:1px solid var(--border);border-radius:999px;padding:0.35rem 0.72rem;font-size:0.72rem;font-weight:600;cursor:pointer;opacity:0.78;transition:opacity 0.15s,border-color 0.15s,color 0.15s;" onmouseover="this.style.opacity='1';this.style.borderColor='#22c55e';this.style.color='#22c55e'" onmouseout="this.style.opacity='0.78';this.style.borderColor='var(--border)';this.style.color='var(--secondary)'">⚡ Intro</button>
 
 
 <script>
