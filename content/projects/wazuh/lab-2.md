@@ -1,18 +1,18 @@
 ---
 title: "Lab 2 - Malware Detection with Wazuh"
-date: "2025-12-09"
-slug: "wazuh-lab-2-malware-detection"
+date: 2025-12-09
+slug: wazuh-lab-2-malware-detection
 description: "Malware detection using Wazuh FIM, CDB hash lists, VirusTotal, Windows Defender log forwarding, and Sysmon for fileless malware detection."
-tags:
-  - "wazuh"
-  - "malware"
-  - "fim"
-  - "virustotal"
-  - "sysmon"
-series:
-  - "wazuh"
-weight: 2
 draft: false
+series:
+  - wazuh
+weight: 2
+tags:
+  - wazuh
+  - malware
+  - fim
+  - virustotal
+  - sysmon
 ShowToc: true
 TocOpen: false
 ---

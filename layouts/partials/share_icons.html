@@ -1,5 +1,5 @@
 {{- $pageurl := .Permalink }}
-{{- $title := printf "%s | Karim's Security Blog" .Title }}
+{{- $title := printf "%s | %s" .Title site.Title }}
 
 {{- $.Scratch.Set "tags" ""}}
 

@@ -2,7 +2,9 @@ baseURL = "https://karimabdelazizblog.tech/"
 locale  = "en-us"
 title   = "Karim's Blog"
 theme   = "PaperMod"
-paginate = 6
+
+[pagination]
+  pagerSize = 6
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]
@@ -57,6 +59,11 @@ paginate = 6
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
+    [markup.goldmark.extensions.passthrough]
+      enable = true
+      [markup.goldmark.extensions.passthrough.delimiters]
+        block = [['$$', '$$'], ['\[', '\]']]
+        inline = [['$', '$'], ['\(', '\)']]
   [markup.highlight]
     style              = "monokai"
     lineNos            = true

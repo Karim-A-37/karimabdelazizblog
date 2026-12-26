@@ -1,0 +1,50 @@
+name: Build Hugo Public Site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'content/**'
+      - 'static/**'
+      - 'layouts/**'
+      - 'assets/**'
+      - 'hugo.toml'
+      - 'themes/**'
+      - '.github/workflows/build-public.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: "!contains(github.event.head_commit.message, '[skip ci]') && github.actor != 'github-actions[bot]'"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository with PaperMod submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup Hugo Extended 0.161.1
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.161.1'
+          extended: true
+
+      - name: Build site with Hugo
+        run: hugo --gc
+
+      - name: Commit and push updated public/ if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: rebuild public/ via Hugo CI [skip ci]"
+            git push
+          else
+            echo "No changes in public/."
+          fi

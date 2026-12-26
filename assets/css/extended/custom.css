@@ -377,3 +377,103 @@
   transform: translateY(-1px);
 }
 
+
+/* ── Obsidian Callouts ─────────────────────────────────────── */
+.obs-callout {
+  --callout-color: #3b82f6;
+  margin: 1.4rem 0;
+  border-radius: 10px;
+  border: 1px solid var(--border, #333);
+  border-left: 4px solid var(--callout-color);
+  background: rgba(59, 130, 246, 0.06);
+  overflow: hidden;
+}
+.obs-callout-tip, .obs-callout-success { --callout-color: #22c55e; background: rgba(34, 197, 94, 0.07); }
+.obs-callout-warning, .obs-callout-question { --callout-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+.obs-callout-danger, .obs-callout-failure, .obs-callout-bug { --callout-color: #ef4444; background: rgba(239, 68, 68, 0.08); }
+.obs-callout-example, .obs-callout-abstract { --callout-color: #a855f7; background: rgba(168, 85, 247, 0.07); }
+.obs-callout-quote { --callout-color: #64748b; background: rgba(100, 116, 139, 0.07); }
+
+.obs-callout-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--primary, #fff);
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.14);
+}
+details.obs-callout > summary.obs-callout-title {
+  cursor: pointer;
+  list-style: none;
+}
+details.obs-callout > summary.obs-callout-title::after {
+  content: "▸";
+  margin-left: auto;
+  font-size: 0.85rem;
+  transition: transform 0.15s ease;
+}
+details.obs-callout[open] > summary.obs-callout-title::after {
+  transform: rotate(90deg);
+}
+.obs-callout-body {
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+}
+.obs-callout-body > :first-child { margin-top: 0; }
+.obs-callout-body > :last-child { margin-bottom: 0; }
+
+/* ── Obsidian Highlights ───────────────────────────────────── */
+mark.obs-hl {
+  background: rgba(250, 204, 21, 0.25);
+  color: inherit;
+  padding: 0.06em 0.3em;
+  border-radius: 4px;
+}
+mark.obs-hl-green { background: rgba(34, 197, 94, 0.24); }
+mark.obs-hl-red { background: rgba(239, 68, 68, 0.24); }
+mark.obs-hl-orange { background: rgba(249, 115, 22, 0.24); }
+mark.obs-hl-blue { background: rgba(59, 130, 246, 0.24); }
+mark.obs-hl-purple { background: rgba(168, 85, 247, 0.24); }
+
+/* ── Obsidian Images & Session Confidence ──────────────────── */
+.post-content img {
+  display: block;
+  margin: 1rem auto;
+}
+figure.obs-img {
+  max-width: min(100%, var(--img-max-w, 100%));
+  margin: 1.25rem auto;
+  text-align: center;
+}
+figure.obs-img img {
+  width: 100%;
+  height: auto;
+}
+.session-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--entry, #1e1e2e);
+  border: 1px solid var(--border, #333);
+}
+.session-rating--solid { border-color: rgba(34, 197, 94, 0.45); }
+.session-rating--getting { border-color: rgba(245, 158, 11, 0.45); }
+.session-rating--struggling { border-color: rgba(239, 68, 68, 0.45); }
+
+/* ── Mermaid Diagrams ──────────────────────────────────────── */
+pre.mermaid {
+  background: transparent !important;
+  border: 1px solid var(--border, #333);
+  border-radius: 10px;
+  padding: 1rem;
+  text-align: center;
+  overflow-x: auto;
+}

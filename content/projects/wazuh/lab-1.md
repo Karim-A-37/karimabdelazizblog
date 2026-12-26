@@ -1,18 +1,18 @@
 ---
 title: "Lab 1 - Wazuh + Suricata IDS Setup"
-date: "2025-10-31"
-slug: "wazuh-lab-1-ids-setup"
+date: 2025-10-31
+slug: wazuh-lab-1-ids-setup
 description: "Setting up Wazuh SIEM with Suricata NIDS to detect port scans, SQL injection, XSS, and Tor connections using Emerging Threats rules."
-tags:
-  - "wazuh"
-  - "suricata"
-  - "ids"
-  - "siem"
-  - "network-security"
-series:
-  - "wazuh"
-weight: 1
 draft: false
+series:
+  - wazuh
+weight: 1
+tags:
+  - wazuh
+  - suricata
+  - ids
+  - siem
+  - network-security
 ShowToc: true
 TocOpen: false
 ---

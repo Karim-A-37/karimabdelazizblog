@@ -1,14 +1,17 @@
 ---
-title: Host Discovery
+title: "Host Discovery"
 date: 2026-05-30
 slug: host-discovery
 draft: false
 series:
-  - "eJPT"
+  - eJPT
 weight: 5
+tags:
+  - ejpt
+  - week-1
+  - host-discovery
 ShowToc: true
 ---
-
 
 ##  Session Goals
 
@@ -56,7 +59,11 @@ there are two utilities used for doing ICMP echo requests or ping messages:
 - ping -->> it is utility based on ICMP echo requests that sends them and wait for reply
 - fping -->> it is the same function of ping but differs from it that we can specify any number of targets
 - we can do ping sweeps with namp with -sn option
+
+
 ![ping-sweeps-visual](/images/ejpt/day-3/host-discovery/ping-sweeps-visual.png)
+
+
 
 ---
 
@@ -65,11 +72,23 @@ there are two utilities used for doing ICMP echo requests or ping messages:
 **What it is:**
 for ping sweeps by using it, it disable port scan and do host discovery only, it consist of three techniques of host discovery
 - ICMP echo request + TCP SYN(443 port) + TCP ACK(80 port)
-	- ![-sn](/images/ejpt/day-3/host-discovery/sn.png)
+	- 
+
+![sn](/images/ejpt/day-3/host-discovery/sn.png)
+
+
 - if we are in local network Nmap will use ARP in ping
-	- ![nmap-sn-arp-localnetwork](/images/ejpt/day-3/host-discovery/nmap-sn-arp-localnetwork.png)
+	- 
+
+![nmap-sn-arp-localnetwork](/images/ejpt/day-3/host-discovery/nmap-sn-arp-localnetwork.png)
+
+
 - use (--send-ip) to override ARP in local network and use other requests like ICMP
-	- ![local-network-sn-use-icmp-by--send-ip-to-override-on-arp](/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp.png)
+	- 
+
+![local-network-sn-use-icmp-by-send-ip-to-override-on-arp](/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp.png)
+
+
 
 
 ---
@@ -77,7 +96,11 @@ for ping sweeps by using it, it disable port scan and do host discovery only, it
 
 **What it is:**
 is used to make Nmap take IPs from a text file instead of writing IP
-![-iL-to-put-ips-into-file](/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file.png)
+
+
+![il-to-put-ips-into-file](/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file.png)
+
+
 
 
 ---
@@ -138,8 +161,16 @@ ping -c 5 google.com
 #for windows
 ping -n 5 google.com
 ```
-for Linux![ping-linux](/images/ejpt/day-3/host-discovery/ping-linux.png)
-for windows![ping-windows](/images/ejpt/day-3/host-discovery/ping-windows.png)
+for Linux
+
+![ping-linux](/images/ejpt/day-3/host-discovery/ping-linux.png)
+
+
+for windows
+
+![ping-windows](/images/ejpt/day-3/host-discovery/ping-windows.png)
+
+
 
 2. fping utility
 ```bash
@@ -148,79 +179,155 @@ fping -a -g 142.251.208.0/24
 # -a for showing live hosts
 # -g for generate target list to secify subnet or network CIDR
 ```
+
+
 ![fping-with-g](/images/ejpt/day-3/host-discovery/fping-with-g.png)
+
+
+
+
 ![fping-without-g](/images/ejpt/day-3/host-discovery/fping-without-g.png)
+
+
 3. namp for ping sweeps
 ```bash
 # -sn
 nmap -sn 142.251.208.238
 ```
+
+
 ![nmap-sn-linux](/images/ejpt/day-3/host-discovery/nmap-sn-linux.png)
+
+
 
 ```bash
 # this target is windows system so it is blocking our ping request
 nmap -sn 10.5.22.188
 ```
-![-sn--nmap](/images/ejpt/day-3/host-discovery/sn-nmap.png)
+
+
+![sn-nmap](/images/ejpt/day-3/host-discovery/sn-nmap.png)
+
+
 
 ```bash
 # to override arp if i scan local network
 nmap -sn 10.10.44.0/24 --send-ip
 
 ```
-![local-network-sn-use-icmp-by--send-ip-to-override-on-arp--nmap](/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp-nmap.png)
-![local-network-sn-use-icmp-by--send-ip-to-override-on-arp 1](/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp-1.png)
+
+
+![local-network-sn-use-icmp-by-send-ip-to-override-on-arp-nmap](/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp-nmap.png)
+
+
+
+
+![local-network-sn-use-icmp-by-send-ip-to-override-on-arp-1](/images/ejpt/day-3/host-discovery/local-network-sn-use-icmp-by-send-ip-to-override-on-arp-1.png)
+
+
 4. IPs inside file
 ```bash
 # to take target IPs as file
 nmap -sn -iL IPs.txt
 ```
-![-iL-to-put-ips-into-file--nmap](/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file-nmap.png)
-![-iL-to-put-ips-into-file--wireshark](/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file-wireshark.png)
+
+
+![il-to-put-ips-into-file-nmap](/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file-nmap.png)
+
+
+
+
+![il-to-put-ips-into-file-wireshark](/images/ejpt/day-3/host-discovery/il-to-put-ips-into-file-wireshark.png)
+
+
 5. using TCP SYN Ping
 ```bash
 # -PS overrides on -sn , and uses only TCP SYN ping on default port 80
 nmap -sn -PS 10.5.22.188
 ```
-![-ps--nmap](/images/ejpt/day-3/host-discovery/ps-nmap.png)
-![-ps--wireshark](/images/ejpt/day-3/host-discovery/ps-wireshark.png)
+
+
+![ps-nmap](/images/ejpt/day-3/host-discovery/ps-nmap.png)
+
+
+
+
+![ps-wireshark](/images/ejpt/day-3/host-discovery/ps-wireshark.png)
+
+
 
 ```bash
 # we can change the port to any othr ports or range of ports as following
 nmap -sn -PS1-1000 10.5.22.188
 ```
-![-ps--nmap-different-ports](/images/ejpt/day-3/host-discovery/ps-nmap-different-ports.png)
-![-ps--wireshark-different-ports](/images/ejpt/day-3/host-discovery/ps-wireshark-different-ports.png)
+
+
+![ps-nmap-different-ports](/images/ejpt/day-3/host-discovery/ps-nmap-different-ports.png)
+
+
+
+
+![ps-wireshark-different-ports](/images/ejpt/day-3/host-discovery/ps-wireshark-different-ports.png)
+
+
 
 6. Using TCP ACK Ping
 ```bash
 # -PS overrides on -sn , and uses only TCP ACK ping on default port 80
 nmap -sn -PA1-1000 10.5.22.188
 ```
-![-pa--nmap](/images/ejpt/day-3/host-discovery/pa-nmap.png)
-![-pa--wireshark](/images/ejpt/day-3/host-discovery/pa-wireshark.png)
+
+
+![pa-nmap](/images/ejpt/day-3/host-discovery/pa-nmap.png)
+
+
+
+
+![pa-wireshark](/images/ejpt/day-3/host-discovery/pa-wireshark.png)
+
+
 
 7. ICMP echo request only
 ```bash
 # uses to send ICMP echo request and waiting for reply it it is replying with ICMP reply so it is online, if there is no reply then it is offline
 nmap -sn -PE 10.5.22.188
 ```
-![-pe--nmap](/images/ejpt/day-3/host-discovery/pe-nmap.png)
-![-pe--wireshark](/images/ejpt/day-3/host-discovery/pe-wireshark.png)
+
+
+![pe-nmap](/images/ejpt/day-3/host-discovery/pe-nmap.png)
+
+
+
+
+![pe-wireshark](/images/ejpt/day-3/host-discovery/pe-wireshark.png)
+
+
 
 ```bash
 # --send-ip --> it is overriding on ARP in local network to use ICMP echo requests
 nmap -sn -PE 10.10.44.0/24 --send-ip
 ```
-![-pe--nmap--send-ip](/images/ejpt/day-3/host-discovery/pe-nmap-send-ip.png)
-![-pe--wireshark--send-ip 1](/images/ejpt/day-3/host-discovery/pe-wireshark-send-ip-1.png)
+
+
+![pe-nmap-send-ip](/images/ejpt/day-3/host-discovery/pe-nmap-send-ip.png)
+
+
+
+
+![pe-wireshark-send-ip-1](/images/ejpt/day-3/host-discovery/pe-wireshark-send-ip-1.png)
+
+
 
 8. skipping host scanning and ping discovery
 ```bash
 # to skip ping discovery if the target is windows which block ping requests by default
 nmap -sn -Pn 10.5.22.188
 ```
-![-pn--nmap](/images/ejpt/day-3/host-discovery/pn-nmap.png)
+
+
+![pn-nmap](/images/ejpt/day-3/host-discovery/pn-nmap.png)
+
+
 
 9. the full test architecture
 ```bash
@@ -232,8 +339,16 @@ nmap -sn -v -T4 10.5.22.188 -PS -PU
 # -PS --> TCP SYN Ping scan 
 # -PU --> UDP scan , to scan services that are running via UDP to see if there any response which means it is reachable
 ```
+
+
 ![full-flow](/images/ejpt/day-3/host-discovery/full-flow.png)
+
+
+
+
 ![full-flow-wireshark](/images/ejpt/day-3/host-discovery/full-flow-wireshark.png)
+
+
 
 ---
 

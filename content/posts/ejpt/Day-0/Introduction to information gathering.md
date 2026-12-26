@@ -1,26 +1,12 @@
 ---
-title: Introduction to information gathering
+title: "Introduction to information gathering"
 date: 2026-05-01
 slug: introduction-to-information-gathering
 draft: false
 series:
-  - "eJPT"
+  - eJPT
 weight: 1
 ShowToc: true
----
-
-
----
-
-# Information Gathering (Reconnaissance)
-
-Reconnaissance is the first phase in penetration testing operation and is to collect or gather information that is public available (passive reconnaissance) or private (active reconnaissance) about organization or individual or system or website and so on (information about our target)
-
-## Types of Reconnaissance
-
-1. **Passive information gathering** → collect information that is public available without any active engaging with the target (IP and DNS information - Domain names - web technologies - subdomains and so on)
-2. **Active information gathering** → collecting information that isn't public available with active engaging with the target (need authorization from target) (port scanning - information about internal network infrastructure - enumeration of gathered information)
-
 ---
 
 ## Target Scoping (In-Scope - Out-Scope)
@@ -38,7 +24,11 @@ Target scoping is the process of defining what systems, apps and networks are al
 - **In Scope** → assets i allowed to (collect info from - scan - enumerate)
 - **Out Scope** → assets i am not allowed to test or interact with (third party services - external domains not listed in scope - systems owned by other organization)
 
+
+
 ![scope](/images/ejpt/day-0/introduction-to-information-gathering/scope.png)
+
+
 
 > Reconnaissance is about collecting useful information not all information with well defined scope i keep reconnaissance focused and efficient and relevant to later stages.
 
@@ -69,13 +59,19 @@ Collecting information that isn't public available with active engaging with the
 - running services
 - network responses
 
-> [!tip] Hint Always perform passive reconnaissance before active reconnaissance.
+<div class="obs-callout obs-callout-tip">
+<div class="obs-callout-title"><span class="obs-callout-icon">💡</span>Hint</div>
+<div class="obs-callout-body">
+
+Always perform passive reconnaissance before active reconnaissance.
+
+</div></div>
 
 ---
 
 ## Building a Map of the Target
 
-During info gathering we are trying ==to build map of target==, examples of those information:
+During info gathering we are trying <mark class="obs-hl">to build map of target</mark>, examples of those information:
 
 - Domains and Subdomains
 - IP addresses
@@ -84,7 +80,11 @@ During info gathering we are trying ==to build map of target==, examples of thos
 - Open ports
 - Publicly exposed information
 
-![recon157](/images/ejpt/day-0/introduction-to-information-gathering/recon.png)
+
+
+![recon](/images/ejpt/day-0/introduction-to-information-gathering/recon.png)
+
+
 
 ---
 
@@ -127,13 +127,17 @@ During info gathering we are trying ==to build map of target==, examples of thos
 
 ## Common Mistakes to Avoid
 
-> [!warning] Mistakes to Avoid
-> 
-> 1. Starting scanning without defining scope
-> 2. Skipping passive recon
-> 3. Scanning everything instead of relevant to target
-> 4. Not documenting results
-> 5. Trusting tools output without verification
+<div class="obs-callout obs-callout-warning">
+<div class="obs-callout-title"><span class="obs-callout-icon">⚠️</span>Mistakes to Avoid</div>
+<div class="obs-callout-body">
+
+1. Starting scanning without defining scope
+2. Skipping passive recon
+3. Scanning everything instead of relevant to target
+4. Not documenting results
+5. Trusting tools output without verification
+
+</div></div>
 
 By avoiding those mistakes the accuracy will increased.
 
@@ -141,11 +145,17 @@ By avoiding those mistakes the accuracy will increased.
 
 ## Key Takeaways
 
-> [!tip] Hint Always avoid to gather all info about the target try to get only useful info about in scope only (not quantity but useful)
+<div class="obs-callout obs-callout-tip">
+<div class="obs-callout-title"><span class="obs-callout-icon">💡</span>Hint</div>
+<div class="obs-callout-body">
+
+Always avoid to gather all info about the target try to get only useful info about in scope only (not quantity but useful)
+
+</div></div>
 
 1. Target scoping defines what you are allowed to test
 2. Passive recon comes before active recon
-3. ==Reconnaissance== is about gathering ==meaningful data==
+3. <mark class="obs-hl">Reconnaissance</mark> is about gathering <mark class="obs-hl">meaningful data</mark>
 4. A structured and documented approach improves results and efficiency
 
 ---

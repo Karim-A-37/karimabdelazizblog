@@ -54,6 +54,7 @@
   {{- end }}
 
   {{- /* ── Series Navigation ─────────────────────────────────── */ -}}
+  {{- $hasSeriesNav := false -}}
   {{- $currentPage := . -}}
   {{- with .Params.series -}}
     {{- range . -}}
@@ -64,6 +65,7 @@
       {{- $seriesPages = $seriesPages.ByParam "weight" -}}
       {{- $total := len $seriesPages -}}
       {{- if gt $total 1 -}}
+        {{- $hasSeriesNav = true -}}
         {{- $foundIdx := -1 -}}
         {{- range $i, $p := $seriesPages -}}
           {{- if eq $p.File.UniqueID $currentPage.File.UniqueID -}}
@@ -115,7 +117,7 @@
       <li><a href="{{ .Permalink }}">{{ .LinkTitle }}</a></li>
       {{- end }}
     </ul>
-    {{- if (.Param "ShowPostNavLinks") }}
+    {{- if and (.Param "ShowPostNavLinks") (not $hasSeriesNav) }}
     {{- partial "post_nav_links.html" . }}
     {{- end }}
     {{- if (and site.Params.ShowShareButtons (ne .Params.disableShare true)) }}

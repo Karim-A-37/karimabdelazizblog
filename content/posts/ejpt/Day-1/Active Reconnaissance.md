@@ -4,7 +4,7 @@ date: 2026-05-08
 slug: active-reconnaissance
 draft: false
 series:
-  - "eJPT"
+  - eJPT
 weight: 2
 tags:
   - ejpt
@@ -150,7 +150,11 @@ A full zone transfer copies the entire contents of a zone file from the primary 
 
   
 
+
+
 ![zone-transfer-diagram](/images/ejpt/day-1/active-reconnaissance/zone-transfer-diagram.png)
+
+
 
   
 
@@ -174,9 +178,17 @@ This is DNS dumpster results on zonetransfer.me:
 
   
 
-1. ![dnsdumpster-1](/images/ejpt/day-1/active-reconnaissance/dnsdumpster-1.png)
+1. 
 
-2. ![dnsdumpster-2](/images/ejpt/day-1/active-reconnaissance/dnsdumpster-2.png)
+![dnsdumpster-1](/images/ejpt/day-1/active-reconnaissance/dnsdumpster-1.png)
+
+
+
+2. 
+
+![dnsdumpster-2](/images/ejpt/day-1/active-reconnaissance/dnsdumpster-2.png)
+
+
 
   
 
@@ -206,7 +218,11 @@ This is the dnsrecon cli tool results on zonetransfer.me. Here is what dnsrecon 
 
   
 
+
+
 ![dnsrecon](/images/ejpt/day-1/active-reconnaissance/dnsrecon.png)
+
+
 
   
 
@@ -222,7 +238,11 @@ This first part is what we have checked on it before which is passive reconnaiss
 
   
 
+
+
 ![dnsenum-passive](/images/ejpt/day-1/active-reconnaissance/dnsenum-passive.png)
+
+
 
   
 
@@ -234,7 +254,11 @@ This is the trail on the first NS, and as we can see it reveals very different s
 
   
 
+
+
 ![dnsenum-active-1](/images/ejpt/day-1/active-reconnaissance/dnsenum-active-1.png)
+
+
 
   
 
@@ -242,7 +266,11 @@ This the trial on the second NS, as we can see also it reveals very different se
 
   
 
+
+
 ![dnsenum-active-2](/images/ejpt/day-1/active-reconnaissance/dnsenum-active-2.png)
+
+
 
   
 
@@ -258,9 +286,17 @@ This is zone transfer using dig with axfr (to get copy of the zone file from the
 
   
 
-1. ![dig-zonetransfer](/images/ejpt/day-1/active-reconnaissance/dig-zonetransfer.png)
+1. 
 
-2. ![dig-zonetransfer-2](/images/ejpt/day-1/active-reconnaissance/dig-zonetransfer-2.png)
+![dig-zonetransfer](/images/ejpt/day-1/active-reconnaissance/dig-zonetransfer.png)
+
+
+
+2. 
+
+![dig-zonetransfer-2](/images/ejpt/day-1/active-reconnaissance/dig-zonetransfer-2.png)
+
+
 
   
 
@@ -276,9 +312,17 @@ DNS zone transfer using Fierce tool:
 
   
 
-1. ![fierce-1](/images/ejpt/day-1/active-reconnaissance/fierce-1.png)
+1. 
 
-2. ![fierce-2](/images/ejpt/day-1/active-reconnaissance/fierce-2.png)
+![fierce-1](/images/ejpt/day-1/active-reconnaissance/fierce-1.png)
+
+
+
+2. 
+
+![fierce-2](/images/ejpt/day-1/active-reconnaissance/fierce-2.png)
+
+
 
   
 
@@ -294,11 +338,19 @@ Now we will test website that hides or disables zone transfer, so it is protecte
 
 - It will apply the passive recon part successfully
 
-  ![dnsenum-protected-1](/images/ejpt/day-1/active-reconnaissance/dnsenum-protected-1.png)
+  
+
+![dnsenum-protected-1](/images/ejpt/day-1/active-reconnaissance/dnsenum-protected-1.png)
+
+
 
 - In the active recon part it will not apply the dns zone transfer due to that is disabled by dns owner or provider
 
-  ![dnsenum-protected-2](/images/ejpt/day-1/active-reconnaissance/dnsenum-protected-2.png)
+  
+
+![dnsenum-protected-2](/images/ejpt/day-1/active-reconnaissance/dnsenum-protected-2.png)
+
+
 
   
 
@@ -306,7 +358,11 @@ Now we will test website that hides or disables zone transfer, so it is protecte
 
   
 
+
+
 ![dig-protected](/images/ejpt/day-1/active-reconnaissance/dig-protected.png)
+
+
 
   
 
@@ -314,7 +370,11 @@ Now we will test website that hides or disables zone transfer, so it is protecte
 
   
 
+
+
 ![fierce-protected](/images/ejpt/day-1/active-reconnaissance/fierce-protected.png)
+
+
 
   
 
@@ -348,7 +408,11 @@ This tool is active/passive ARP reconnaissance tool, initially developed to gain
 
   
 
+
+
 ![nestdiscover](/images/ejpt/day-1/active-reconnaissance/nestdiscover.png)
+
+
 
   
 
@@ -380,7 +444,11 @@ Nmap ("Network Mapper") is an open source tool for network exploration and secur
 
   
 
+
+
 ![nmap-host-discovery](/images/ejpt/day-1/active-reconnaissance/nmap-host-discovery.png)
+
+
 
   
 
@@ -442,7 +510,11 @@ First thing we will do is host discovery to see live hosts, and we will choose o
 
   
 
+
+
 ![nmap-port-scan-1](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-1.png)
+
+
 
   
 
@@ -450,9 +522,17 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
-1. ![nmap-port-scan-2](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-2.png)
+1. 
 
-2. ![nmap-port-scan-3](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-3.png)
+![nmap-port-scan-2](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-2.png)
+
+
+
+2. 
+
+![nmap-port-scan-3](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-3.png)
+
+
 
   
 
@@ -460,7 +540,11 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
+
+
 ![nmap-port-scan-4](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-4.png)
+
+
 
   
 
@@ -468,13 +552,25 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
-1. ![nmap-port-scan-5](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-5.png)
+1. 
 
-2. ![nmap-port-scan-6](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-6.png)
+![nmap-port-scan-5](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-5.png)
+
+
+
+2. 
+
+![nmap-port-scan-6](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-6.png)
+
+
 
 3. We can see the closed one also, instead of closed we could see filtered which mean it is filtered by a firewall or IDS
 
-   ![nmap-port-scan-7](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-7.png)
+   
+
+![nmap-port-scan-7](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-7.png)
+
+
 
   
 
@@ -482,7 +578,11 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
+
+
 ![nmap-port-scan-8](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-8.png)
+
+
 
   
 
@@ -490,7 +590,11 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
+
+
 ![nmap-port-scan-9](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-9.png)
+
+
 
   
 
@@ -498,7 +602,11 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
+
+
 ![nmap-port-scan-10](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-10.png)
+
+
 
   
 
@@ -506,7 +614,11 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
+
+
 ![nmap-port-scan-11](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-11.png)
+
+
 
   
 
@@ -514,9 +626,17 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
-1. ![nmap-port-scan-12](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-12.png)
+1. 
 
-2. ![nmap-port-scan-13](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-13.png)
+![nmap-port-scan-12](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-12.png)
+
+
+
+2. 
+
+![nmap-port-scan-13](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-13.png)
+
+
 
   
 
@@ -524,9 +644,17 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
-1. ![nmap-port-scan-14](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-14.png)
+1. 
 
-2. ![nmap-port-scan-15](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-15.png)
+![nmap-port-scan-14](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-14.png)
+
+
+
+2. 
+
+![nmap-port-scan-15](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-15.png)
+
+
 
   
 
@@ -534,9 +662,17 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
-1. ![nmap-port-scan-16](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-16.png)
+1. 
 
-2. ![nmap-port-scan-17](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-17.png)
+![nmap-port-scan-16](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-16.png)
+
+
+
+2. 
+
+![nmap-port-scan-17](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-17.png)
+
+
 
   
 
@@ -544,7 +680,11 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
   
 
+
+
 ![nmap-port-scan-18](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-18.png)
+
+
 
   
 
@@ -554,19 +694,35 @@ Then we will apply port scanning on this port, we will use default nmap scan, we
 
 - **Normal**
 
-  ![nmap-port-scan-19-N](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-19-n.png)
+  
+
+![nmap-port-scan-19-n](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-19-n.png)
+
+
 
 - **XML**
 
-  ![nmap-port-scan-20-X](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-20-x.png)
+  
+
+![nmap-port-scan-20-x](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-20-x.png)
+
+
 
 - **Script Kiddie**
 
-  ![nmap-port-scan-21-S](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-21-s.png)
+  
+
+![nmap-port-scan-21-s](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-21-s.png)
+
+
 
 - **Grepable**
 
-  ![nmap-port-scan-22-G](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-22-g.png)
+  
+
+![nmap-port-scan-22-g](/images/ejpt/day-1/active-reconnaissance/nmap-port-scan-22-g.png)
+
+
 
   
 

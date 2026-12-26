@@ -1,20 +1,20 @@
 ---
 title: "Lab 3 - SetChain: AI + Blockchain Threat Detection"
-date: "2026-05-25"
-slug: "wazuh-lab-3-setchain"
+date: 2026-05-25
+slug: wazuh-lab-3-setchain
 description: "Graduation project: automated cybersecurity pipeline — Wazuh, Suricata, n8n, 5-layer AI (Isolation Forest + XGBoost + LLM), STIX 2.1, IPFS, and Hyperledger Fabric blockchain."
-tags:
-  - "wazuh"
-  - "ai"
-  - "blockchain"
-  - "hyperledger"
-  - "n8n"
-  - "ipfs"
-  - "graduation-project"
-series:
-  - "wazuh"
-weight: 3
 draft: false
+series:
+  - wazuh
+weight: 3
+tags:
+  - wazuh
+  - ai
+  - blockchain
+  - hyperledger
+  - n8n
+  - ipfs
+  - graduation-project
 ShowToc: true
 TocOpen: false
 ---

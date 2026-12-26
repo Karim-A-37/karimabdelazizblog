@@ -1,11 +1,14 @@
 ---
-title: Network Primer
+title: "Network Primer"
 date: 2026-05-14
 slug: network-primer
 draft: false
 series:
-  - "eJPT"
+  - eJPT
 weight: 4
+tags:
+  - ejpt
+  - Networking
 ShowToc: true
 ---
 
@@ -41,7 +44,11 @@ packet is stream of bits that is represent data in the network layer(data + IP(N
 
 **What it is:**
 OSI(Open System Interconnection) is conceptual model representation of network and is divided into 7 layers each layer represent specific phase of network and how it works, it is theoretical model to facilitate the network in studying of troubleshooting, but actually in real word TCP/IP model is being used, the 7 layers are ( Application(7) --> Presentation(6) --> Session(5) --> Transport(4) --> Network(3) --> Data Link(2) --> Physical(1) )
-![OSI-Model](/images/ejpt/day-2/network-primer/osi-model.png)
+
+
+![osi-model](/images/ejpt/day-2/network-primer/osi-model.png)
+
+
 
 ---
 
@@ -56,9 +63,17 @@ It is the layer responsible for logical addressing(IPs) and routing(routers), id
 
 **What it is:**
 it enables communication between different hosts by providing standardized way to identify hosts in different networks, it is responsible for addressing, routing, fragmentation, packets reassembling, packet structure, and subnetting(it is techniques to divides large IP networks into subnetworks or smaller networks to be easy to manage and enhance security and efficiency), it has two versions (IPv4 --> (x.x.x.x) set of 4 octets, 32 bits this is the foundation of the communication of the internet , IPv6 --> (x:x:x:x:x:x:x:x) represented in hexadecimals,128 bits this provides broader scope for IPs ), IPs can be classified into 3 types(unicast(1 to 1) , broadcast (1 to all) , multicast(1 to many in group)), there are classes of IPs as it is illustrated in this figure
-![IP-classes](/images/ejpt/day-2/network-primer/ip-classes.png)
+
+
+![ip-classes](/images/ejpt/day-2/network-primer/ip-classes.png)
+
+
 in IP header there are various data is written in binary values that IPv4 services references as they forward packets
-![IP-header-format](/images/ejpt/day-2/network-primer/ip-header-format.png)
+
+
+![ip-header-format](/images/ejpt/day-2/network-primer/ip-header-format.png)
+
+
 - **Version** — Identifies the IP version being used (IPv4 = 4).
 - **Internet Header Length (IHL)** — Specifies the size of the IPv4 header.
 - **Type of Service (ToS) / DSCP + ECN** — Defines packet priority, QoS handling, and congestion notification.
@@ -87,9 +102,17 @@ Transport Layer is the 4th layer and it is responsible for end to end communicat
 
 **What it is:**
 TCP(Transmission Control Protocol) which is connection oriented(which establishes a connection between client and server before any data is exchanging), reliable(which this connection is reliable or guarantee the delivery of data that the data has been delivered and not lost on the way and if it finds it is lost it resents it again) and is ordered data transfer(it ensures that data is delivered in correct order), TCP achieves the connection oriented via Three way handshake which is method used to achieve connection orientation between client and server, the client send packet with SYN(Synchronization) flag activated to the server with ISN(Initial Sequence Number --> random unique value) (1st way), then the server respond with SYN+ACK flags activated, and ACK is set as one more the ISN of SYN of client and the server SYN ISN is set to random number also(2nd way), then the client respond with only ACK flag activated which is one more the ISN of SYN of the server that was sent with SYN+ACK packet (3rd way) then the connection is established and after that client start sending the data
+
+
 ![three-way-handshake](/images/ejpt/day-2/network-primer/three-way-handshake.png)
+
+
 and TCP header will be as the following
-![TCP-header-fields](/images/ejpt/day-2/network-primer/tcp-header-fields.png)
+
+
+![tcp-header-fields](/images/ejpt/day-2/network-primer/tcp-header-fields.png)
+
+
 - **Source Port** — Port number of the sending application.
 - **Destination Port** — Port number of the receiving application.
 - **Sequence Number** — Indicates the order number of the first byte in this TCP segment.
@@ -109,7 +132,11 @@ and TCP header will be as the following
 
 **What it is:**
 UDP(User Datagram Protocol) is the opposite of TCP which is connectionless(does not depend on creating conation between client and server), unreliable(which doesn't care about data is delivered or not it just sent it and doesn't check if packet lost or not), it is stateless(doesn't save the client state so the server doesn't recognize him each time so it doesn't save the client info or states on server),it is used for streaming(VoIP) and online gaming, UDP header format will be as following
-![UDP-header-fields](/images/ejpt/day-2/network-primer/udp-header-fields.png)
+
+
+![udp-header-fields](/images/ejpt/day-2/network-primer/udp-header-fields.png)
+
+
 - **Source Port** — Port number of the sending application.
 - **Destination Port** — Port number of the receiving application.
 - **Length** — Specifies the total size of the UDP header and data.
@@ -126,14 +153,22 @@ this command is used to list active TCP connections that our device is connected
 # for linux
 netstat -antp
 ```
+
+
 ![netstat-linux](/images/ejpt/day-2/network-primer/netstat-linux.png)
+
+
 
 ```bash
 # for windows
 netstat -ano
 
 ```
+
+
 ![netstat-win](/images/ejpt/day-2/network-primer/netstat-win.png)
+
+
 
 
 ---
@@ -141,16 +176,22 @@ netstat -ano
 ## ⚙️ Tools Used
 ### Wireshark
 we have used tool called Wireshark, and it is one the best tools to analyze traffic on network, it shows it as OSI layers each layer with all the information sent via it or it role inside the sending operation, and here we have used it to analyze the Transport layer and Network layer as following
-- ![wireshark-network](/images/ejpt/day-2/network-primer/wireshark-network.png) as we can see in the image of Wireshark this represents the Network layer and IP and its header values we have discussed it in section of IP like (TTL : 64 , Flags : Don't fragment is set , source and destination IPs , IP Version : 4) those info shows us the exactly packet that is sent via internet and let us to see what is inside each layer.
-- ![wireshark-transport](/images/ejpt/day-2/network-primer/wireshark-transport.png)as we can see in the image exactly the TCP 3 way handshake to build connection between client and server, as we discussed it before in TCP section
-- ![wireshark-transport-tcp](/images/ejpt/day-2/network-primer/wireshark-transport-tcp.png) here we can find all info about TCP protocol and all header info we have discussed in the TCP section, and the ISN of SYN packet and only flag of SYN is set because this is the first packet in the 3 way handshake method, also we can see that the port numbers(source + destination) is set to the data.
+- 
+
+![wireshark-network](/images/ejpt/day-2/network-primer/wireshark-network.png)
+
+ as we can see in the image of Wireshark this represents the Network layer and IP and its header values we have discussed it in section of IP like (TTL : 64 , Flags : Don't fragment is set , source and destination IPs , IP Version : 4) those info shows us the exactly packet that is sent via internet and let us to see what is inside each layer.
+- 
+
+![wireshark-transport](/images/ejpt/day-2/network-primer/wireshark-transport.png)
+
+as we can see in the image exactly the TCP 3 way handshake to build connection between client and server, as we discussed it before in TCP section
+- 
+
+![wireshark-transport-tcp](/images/ejpt/day-2/network-primer/wireshark-transport-tcp.png)
+
+ here we can find all info about TCP protocol and all header info we have discussed in the TCP section, and the ISN of SYN packet and only flag of SYN is set because this is the first packet in the 3 way handshake method, also we can see that the port numbers(source + destination) is set to the data.
 
 ---
 
 **Honest rating of today's session:** `[ ] 🔴 Struggling` | `[ ] 🟡 Getting it` | `[x] 🟢 Solid`
-
----
-
-## 📌 Tags
-
-#ejpt #Networking
