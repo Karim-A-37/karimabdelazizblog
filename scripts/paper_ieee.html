@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Threat Detection</title>
+<style>
+  @page {
+    size: Letter;
+    margin: 0.62in 0.58in;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 9.6pt;
+    line-height: 1.32;
+    color: #111111;
+    margin: 0;
+    padding: 0;
+  }
+  .preprint-bar {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 7.5pt;
+    color: #4b5563;
+    border-bottom: 0.75pt solid #d1d5db;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .paper-header {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  h1.paper-title {
+    font-size: 16.5pt;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    color: #000000;
+  }
+  .paper-author {
+    font-size: 10.5pt;
+    font-weight: 600;
+    margin: 0 0 2px;
+  }
+  .paper-affil {
+    font-size: 8.8pt;
+    font-style: italic;
+    color: #374151;
+    margin: 0 0 2px;
+  }
+  .paper-links {
+    font-size: 8.2pt;
+    color: #374151;
+    margin: 0;
+  }
+  .abstract-block {
+    border-top: 1pt solid #111111;
+    border-bottom: 1pt solid #111111;
+    padding: 7px 0;
+    margin-bottom: 12px;
+    text-align: justify;
+    font-size: 9.0pt;
+  }
+  .abstract-block p {
+    margin: 0 0 4px;
+  }
+  .abstract-block p:last-child {
+    margin-bottom: 0;
+  }
+  .two-col {
+    column-count: 2;
+    column-gap: 0.26in;
+    text-align: justify;
+  }
+  h2 {
+    font-size: 9.8pt;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 10px 0 5px;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 9.3pt;
+    font-weight: 700;
+    font-style: italic;
+    margin: 7px 0 3px;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 5px;
+  }
+  ul, ol {
+    margin: 0 0 5px;
+    padding-left: 15px;
+  }
+  li {
+    margin-bottom: 2px;
+  }
+  .span-all {
+    column-span: all;
+    margin: 8px 0 10px;
+    break-inside: avoid;
+  }
+  .fig-box {
+    border: 0.75pt solid #d1d5db;
+    padding: 8px 10px 6px;
+    background: #fafafa;
+    text-align: center;
+  }
+  .fig-caption {
+    font-size: 8.2pt;
+    margin-top: 5px;
+    text-align: center;
+    color: #1f2937;
+  }
+  .table-caption {
+    font-size: 8.2pt;
+    text-align: center;
+    font-weight: 700;
+    margin: 0 0 4px;
+    text-transform: uppercase;
+  }
+  table.booktabs {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.2pt;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+  table.booktabs thead th {
+    border-top: 1.2pt solid #111111;
+    border-bottom: 0.75pt solid #111111;
+    padding: 4px 5px;
+    font-weight: 700;
+  }
+  table.booktabs tbody td {
+    padding: 3.5px 5px;
+    vertical-align: top;
+  }
+  table.booktabs tbody tr:last-child td {
+    border-bottom: 1.2pt solid #111111;
+  }
+  .refs {
+    font-size: 8.2pt;
+    line-height: 1.26;
+    text-align: left;
+  }
+  .refs p {
+    padding-left: 18px;
+    text-indent: -18px;
+    margin-bottom: 3px;
+  }
+  code {
+    font-family: "Consolas", monospace;
+    font-size: 8.2pt;
+  }
+</style>
+</head>
+<body>
+
+<div class="preprint-bar">
+  <span>PREPRINT · cs.CR (Cryptography and Security) · cs.AI</span>
+  <span>Alexandria National University · June 2026</span>
+</div>
+
+<div class="paper-header">
+  <h1 class="paper-title">SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Autonomous Threat Detection</h1>
+  <p class="paper-author">Karim Abdelaziz</p>
+  <p class="paper-affil">Department of Cybersecurity, Faculty of Computer and Data Science, Alexandria National University, Alexandria, Egypt</p>
+  <p class="paper-links">karemabdelaziz082@gmail.com &nbsp;|&nbsp; github.com/Karim-A-37/Wazuh &nbsp;|&nbsp; karimabdelazizblog.tech/projects/wazuh/research-paper/</p>
+</div>
+
+<div class="abstract-block">
+  <p><strong><em>Abstract</em>—Modern Security Operations Centers (SOCs) face three compounding challenges: overwhelming alert fatigue from noisy network sensors, fragmented visibility between perimeter intrusion detection and endpoint telemetry, and mutable audit logs that can be tampered with after a breach. This paper presents SetChain, an end-to-end automated threat detection, triage, and immutable response architecture built atop Wazuh SIEM/XDR and Suricata NIDS. Across three progressive implementation phases—network intrusion detection, multi-layered endpoint malware defense, and autonomous AI-blockchain orchestration—SetChain filters low-value telemetry at the Wazuh Manager, evaluates high-signal events through a 5-layer AI pipeline (Isolation Forest anomaly detection, XGBoost classification, MITRE/CVE enrichment, LLM playbook synthesis, and a RAG-enabled SOC analyst assistant), packages indicators in STIX 2.1, stores forensic artifacts on IPFS, anchors cryptographic hashes onto a Hyperledger Fabric permissioned ledger, and triggers automated Wazuh Active Response containment.</strong></p>
+  <p><strong><em>Index Terms</em>—Wazuh SIEM/XDR, Suricata NIDS, SOAR (n8n), 5-Layer AI, STIX 2.1, IPFS, Hyperledger Fabric, Active Response.</strong></p>
+</div>
+
+<div class="two-col">
+  <h2>I. Introduction</h2>
+  <p>Enterprise security monitoring frequently suffers from disconnected tooling: network intrusion detection systems (NIDS) emit thousands of alerts per hour without host context, while endpoint agents record file and process events in isolation. Moreover, traditional centralized SIEM databases remain exposed to privileged log alteration, undermining forensic provenance during incident response.</p>
+  <p>SetChain addresses four operational gaps observed in real SOC deployments: (1) <em>Alert Fatigue</em> caused by high-frequency rules such as <code>ET INFO</code> HTTP triggers; (2) <em>Perimeter–Endpoint Blindness</em> between network flows and host Sysmon/FIM telemetry; (3) <em>Slow Manual Triage</em> from raw JSON alerts to host containment; and (4) <em>Log Mutability</em> lacking cryptographic proof of when an indicator was observed and remediated.</p>
+
+  <h2>II. System Architecture &amp; Testbed</h2>
+  <p>SetChain unifies network sensing, endpoint telemetry, SOAR workflow orchestration, multi-layer AI triage, and permissioned blockchain immutability into a single closed-loop pipeline. Telemetry from Suricata NIDS and Wazuh Agents converges at the Wazuh Manager, where a custom Smart Alert Filter enforces rate limits before forwarding high-signal events to n8n.</p>
+</div>
+
+<div class="fig-box" style="margin: 8px 0 10px;">
+    <svg viewBox="0 0 740 130" width="100%" height="115" xmlns="http://www.w3.org/2000/svg" style="font-family:Arial,sans-serif;">
+      <defs>
+        <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="#111111"/>
+        </marker>
+      </defs>
+      <rect x="6" y="34" width="118" height="58" rx="5" fill="#fff" stroke="#111" stroke-width="1.2"/>
+      <text x="65" y="57" font-size="8.5" font-weight="700" text-anchor="middle">Suricata + Agents</text>
+      <text x="65" y="70" font-size="7.2" text-anchor="middle" fill="#374151">Rocky / Ubuntu / Win10</text>
+      <line x1="124" y1="63" x2="146" y2="63" stroke="#111" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="148" y="34" width="118" height="58" rx="5" fill="#fff" stroke="#111" stroke-width="1.2"/>
+      <text x="207" y="57" font-size="8.5" font-weight="700" text-anchor="middle">Wazuh Manager</text>
+      <text x="207" y="70" font-size="7.2" text-anchor="middle" fill="#374151">Smart Alert Filter</text>
+      <line x1="266" y1="63" x2="288" y2="63" stroke="#111" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="290" y="34" width="106" height="58" rx="5" fill="#fff" stroke="#111" stroke-width="1.2"/>
+      <text x="343" y="57" font-size="8.5" font-weight="700" text-anchor="middle">n8n SOAR</text>
+      <text x="343" y="70" font-size="7.2" text-anchor="middle" fill="#374151">Webhook &amp; Routing</text>
+      <line x1="396" y1="63" x2="418" y2="63" stroke="#111" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="420" y="34" width="124" height="58" rx="5" fill="#fff" stroke="#111" stroke-width="1.2"/>
+      <text x="482" y="55" font-size="8.5" font-weight="700" text-anchor="middle">5-Layer AI Engine</text>
+      <text x="482" y="68" font-size="7.0" text-anchor="middle" fill="#374151">IsoForest · XGB · LLM</text>
+      <text x="482" y="79" font-size="7.0" text-anchor="middle" fill="#374151">+ RAG Chatbot</text>
+      <line x1="544" y1="45" x2="574" y2="24" stroke="#111" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="544" y1="63" x2="574" y2="63" stroke="#111" stroke-width="1.2" marker-end="url(#arr)"/>
+      <line x1="544" y1="81" x2="574" y2="102" stroke="#111" stroke-width="1.2" marker-end="url(#arr)"/>
+
+      <rect x="576" y="6" width="156" height="32" rx="4" fill="#fff" stroke="#111" stroke-width="1.1"/>
+      <text x="654" y="25" font-size="8" font-weight="700" text-anchor="middle">IPFS Forensic Storage</text>
+      <rect x="576" y="47" width="156" height="32" rx="4" fill="#fff" stroke="#111" stroke-width="1.1"/>
+      <text x="654" y="66" font-size="8" font-weight="700" text-anchor="middle">Hyperledger Fabric Ledger</text>
+      <rect x="576" y="88" width="156" height="32" rx="4" fill="#fff" stroke="#111" stroke-width="1.1"/>
+      <text x="654" y="107" font-size="8" font-weight="700" text-anchor="middle">Wazuh Active Response</text>
+    </svg>
+    <div class="fig-caption"><strong>Fig. 1.</strong> End-to-end SetChain closed-loop detection, 5-layer AI triage, STIX 2.1 / IPFS / Hyperledger Fabric immutability, and Active Response pipeline.</div>
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <div class="table-caption">TABLE I. Multi-VM Laboratory Testbed Topology</div>
+    <table class="booktabs">
+      <thead>
+        <tr><th>Node</th><th>Operating System</th><th>Primary Role &amp; Services</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Wazuh Server</strong></td><td>Rocky Linux / Ubuntu</td><td>Wazuh Manager, Indexer, Dashboard, Smart Alert Filter (<code>custom-n8n-smart</code>)</td></tr>
+        <tr><td><strong>Sensor &amp; AI Host</strong></td><td>Ubuntu Linux</td><td>Suricata NIDS (<code>eve.json</code>), Docker (n8n, IPFS), Fabric Peers, FastAPI AI API</td></tr>
+        <tr><td><strong>Endpoint Target</strong></td><td>Windows 10</td><td>Wazuh Agent, Sysmon, Windows Defender, APTSimulator evaluation</td></tr>
+        <tr><td><strong>Adversary Node</strong></td><td>Kali Linux</td><td>Nmap port scans, DVWA SQLi/XSS, <code>tmNIDS</code>, SSH brute-force</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+<div class="two-col">
+
+  <h2>III. Phase I: Network Intrusion Detection</h2>
+  <p>Phase I establishes perimeter visibility by deploying Suricata NIDS with the Emerging Threats Open ruleset and ingesting <code>eve.json</code> into the Wazuh Manager. Controlled SQL Injection (<code>' OR '1'='1</code>) and XSS payloads against DVWA from Kali Linux triggered HTTP signature rules decoded by Wazuh. Automated <code>tmNIDS</code> validation (Test ID 3 malicious User-Agent and Test ID 5 Tor exit-node traffic) confirmed real-time packet-to-SIEM alerting (Lab 1).</p>
+
+  <h2>IV. Phase II: Endpoint &amp; Fileless Malware Defense</h2>
+  <p>Phase II adds four host-level defense layers: (1) File Integrity Monitoring (<code>syscheck</code>) detecting unauthorized PHP webshells; (2) Constant Database (CDB) hash lists matching known-bad MD5/SHA256 digests; (3) VirusTotal API enrichment on FIM events; and (4) Windows Defender + Sysmon telemetry forwarding to detect fileless execution and simulated adversary TTPs via <code>APTSimulator</code> (Lab 2).</p>
+
+  <h2>V. Phase III: SetChain AI &amp; Blockchain Pipeline</h2>
+  <h3>A. Pre-SOAR Smart Alert Filter</h3>
+  <p>To prevent webhook storms, <code>custom-n8n-smart</code> applies per-rule sliding windows (<code>max_count</code>, <code>window_seconds</code>, <code>silence_seconds</code>), bypasses throttling for critical rules, and suppresses known low-value noise at the Manager.</p>
+
+  <h3>B. 5-Layer AI Triage &amp; RAG Assistant</h3>
+  <p>A FastAPI service evaluates forwarded alerts through Isolation Forest anomaly scoring, XGBoost classification (<code>ACTION_REQUIRED</code> vs. <code>IGNORE</code>), threat-intel enrichment, and LLM playbook synthesis (<code>llama3-70b-8192</code> via Groq). A companion RAG chatbot (<code>/n8n-log</code>, <code>/chat</code>) grounds SOC Q&amp;A in live n8n execution history.</p>
+
+  <h3>C. STIX 2.1, IPFS &amp; Hyperledger Fabric</h3>
+  <p>For <code>ACTION_REQUIRED</code> events, n8n constructs a STIX 2.1 bundle, pins forensic artifacts to IPFS, and calls a Node.js Blockchain Connector API to commit the immutable record and IPFS CID to the <code>ThreatIntel</code> chaincode across <code>org1</code> and <code>org2</code> peers, while triggering Wazuh Active Response containment (Lab 3).</p>
+
+  <h2>VI. Experimental Validation &amp; Mitigations</h2>
+  <p>All seven end-to-end validation scenarios passed in the live multi-VM testbed, covering real SSH brute-force containment, low-severity suppression, RAG chatbot recall, and direct Hyperledger Fabric ledger verification.</p>
+
+  <div class="span-all">
+    <div class="table-caption">TABLE II. End-to-End Validation &amp; Key Engineering Mitigations</div>
+    <table class="booktabs">
+      <thead>
+        <tr><th>Validation Scenario / Issue</th><th>Mechanism / Root Cause</th><th>Verified Outcome / Fix</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Real SSH Brute-Force → Full Pipeline</td><td>Suricata + Wazuh → n8n → AI → IPFS/Fabric</td><td>Classified <code>ACTION_REQUIRED</code>; CID anchored; Active Response executed</td></tr>
+        <tr><td>Low-Severity / Noisy Event</td><td>Smart Alert Filter + AI Classifier</td><td>Suppressed or classified <code>IGNORE</code> with zero false containment</td></tr>
+        <tr><td>n8n Code Node HTTP &amp; Cookie Errors</td><td>Missing <code>fetch</code> / <code>N8N_SECURE_COOKIE</code></td><td>Replaced with <code>this.helpers.httpRequest</code> &amp; lab HTTP cookie config</td></tr>
+        <tr><td>Wazuh API Active Response Error 1652</td><td>Nested JSON &amp; command name prefix</td><td>Formatted <code>{"command": "!..."}</code> matching <code>ossec.conf</code></td></tr>
+        <tr><td>Fabric Peer Endorsement Mismatch</td><td>Single-peer endorsement policy</td><td>Configured <code>PEER_TLS</code> endorsement across <code>org1</code> and <code>org2</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>VII. Conclusion &amp; Future Work</h2>
+  <p>SetChain demonstrates that open-source SIEM/XDR tooling (Wazuh + Suricata) can be elevated into an autonomous, tamper-evident SOC platform without proprietary licensing. Combining rate-limited alert forwarding, multi-layer ML/LLM triage, and permissioned blockchain provenance reduces analyst dwell time while preserving cryptographic auditability. Future work includes multi-tenant Fabric channels, automated STIX/TAXII feed sharing, and continuous XGBoost retraining on analyst feedback.</p>
+
+  <h2>References</h2>
+  <div class="refs">
+    <p>[1] Wazuh, Inc., "Wazuh Open Source Security Platform Documentation," v4.x, 2025. Available: https://documentation.wazuh.com/</p>
+    <p>[2] Open Information Security Foundation (OISF), "Suricata User Guide &amp; Emerging Threats Open Ruleset," 2025.</p>
+    <p>[3] OASIS Cyber Threat Intelligence (CTI) TC, "STIX Version 2.1 Specification," OASIS Standard, 2021.</p>
+    <p>[4] E. Androulaki et al., "Hyperledger Fabric: A Distributed Operating System for Permissioned Blockchains," in <em>Proc. EuroSys</em>, 2018, pp. 1–15.</p>
+    <p>[5] J. Benet, "IPFS - Content Addressed, Versioned, P2P File System," arXiv:1407.3561, 2014.</p>
+    <p>[6] F. T. Liu, K. M. Ting, and Z.-H. Zhou, "Isolation Forest," in <em>Proc. IEEE ICDM</em>, 2008, pp. 413–422.</p>
+    <p>[7] T. Chen and C. Guestrin, "XGBoost: A Scalable Tree Boosting System," in <em>Proc. ACM SIGKDD</em>, 2016, pp. 785–794.</p>
+    <p>[8] K. Abdelaziz, "Wazuh &amp; SetChain Implementation Labs (Lab 1–3) &amp; Source Repository," GitHub, 2026. Available: https://github.com/Karim-A-37/Wazuh</p>
+  </div>
+
+</div>
+</body>
+</html>

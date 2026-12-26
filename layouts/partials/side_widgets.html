@@ -3,7 +3,11 @@
 {{- if not $isGraph -}}
 {{- $isArticle := and .IsPage (or (eq .Section "posts") (eq .Section "projects")) -}}
 {{- $notesCount := len (where site.RegularPages "Section" "posts") -}}
-{{- $projectsCount := len (where site.RegularPages "Section" "projects") -}}
+{{- $projectsSec := site.GetPage "section" "projects" -}}
+{{- $projectsCount := 0 -}}
+{{- if $projectsSec -}}
+  {{- $projectsCount = add (len $projectsSec.Sections) (len $projectsSec.RegularPages) -}}
+{{- end -}}
 {{- $seriesCount := len site.Taxonomies.series -}}
 {{- $tagsCount := len site.Taxonomies.tags -}}
 
@@ -43,10 +47,10 @@
       <span>Knowledge Base</span>
     </div>
     <div class="stats-grid">
-      <a href="/posts/" class="stat-box"><span class="stat-num">{{ $notesCount }}</span><span class="stat-lbl">Notes</span></a>
-      <a href="/projects/" class="stat-box"><span class="stat-num">{{ $projectsCount }}</span><span class="stat-lbl">Projects</span></a>
+      <a href="/posts/" class="stat-box"><span class="stat-num">{{ $notesCount }}</span><span class="stat-lbl">{{ if eq $notesCount 1 }}Note{{ else }}Notes{{ end }}</span></a>
+      <a href="/projects/" class="stat-box"><span class="stat-num">{{ $projectsCount }}</span><span class="stat-lbl">{{ if eq $projectsCount 1 }}Project{{ else }}Projects{{ end }}</span></a>
       <a href="/series/" class="stat-box"><span class="stat-num">{{ $seriesCount }}</span><span class="stat-lbl">Series</span></a>
-      <a href="/tags/" class="stat-box"><span class="stat-num">{{ $tagsCount }}</span><span class="stat-lbl">Tags</span></a>
+      <a href="/tags/" class="stat-box"><span class="stat-num">{{ $tagsCount }}</span><span class="stat-lbl">{{ if eq $tagsCount 1 }}Tag{{ else }}Tags{{ end }}</span></a>
     </div>
     <div class="widget-links">
       <a href="/projects/wazuh/research-paper/">📄 Research Paper</a>

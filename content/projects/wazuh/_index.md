@@ -1,6 +1,7 @@
 ---
 title: "Wazuh SIEM & XDR Labs"
 description: "Hands-on labs from basic IDS setup to an AI-powered automated threat detection pipeline with blockchain storage."
+summary: "Multi-VM Wazuh SIEM/XDR + Suricata labs & SetChain AI + Blockchain graduation research paper (3 Labs + 1 Research Paper)."
 layout: list
 ---
 
@@ -12,7 +13,9 @@ layout: list
   </p>
   <div class="research-callout-card__actions">
     <a class="research-callout-card__btn" href="/projects/wazuh/research-paper/">Read the Research Paper →</a>
-    <a class="research-callout-card__link" href="https://github.com/Karim-A-37/Wazuh" target="_blank" rel="noopener">View GitHub Repository ↗</a>
+    <a class="research-callout-card__link" href="/files/setchain-research-paper.pdf" target="_blank" rel="noopener">Download PDF ⬇</a>
+    <a class="research-callout-card__link" href="/files/setchain-research-paper.docx" target="_blank" rel="noopener">Download DOCX ⬇</a>
+    <a class="research-callout-card__link" href="https://github.com/Karim-A-37/Wazuh" target="_blank" rel="noopener">GitHub Repo ↗</a>
   </div>
 </div>
 

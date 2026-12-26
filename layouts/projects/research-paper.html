@@ -1,0 +1,100 @@
+{{- define "main" }}
+
+<article class="post-single paper-article">
+  <!-- ── arXiv / Google Scholar Top Access Bar ── -->
+  <div class="arxiv-header">
+    <div class="arxiv-header__meta">
+      <span class="arxiv-id">{{ .Params.paper_id | default "PREPRINT-2026-SETCHAIN" }}</span>
+      <span class="arxiv-sep">·</span>
+      <span class="arxiv-subj">{{ .Params.subjects | default "Cryptography and Security (cs.CR)" }}</span>
+      <span class="arxiv-sep">·</span>
+      <span class="arxiv-date">{{ .Date.Format "January 2, 2006" }}</span>
+    </div>
+    <div class="arxiv-header__actions">
+      <a class="arxiv-btn arxiv-btn--primary" href="/files/setchain-research-paper.pdf" target="_blank" rel="noopener">PDF (IEEE 2-Col)</a>
+      <a class="arxiv-btn" href="/files/setchain-research-paper.docx" target="_blank" rel="noopener">DOCX (Word)</a>
+      <button type="button" class="arxiv-btn" id="bibtex-toggle-btn">Cite (BibTeX)</button>
+      <a class="arxiv-btn" href="https://github.com/Karim-A-37/Wazuh" target="_blank" rel="noopener">Code ↗</a>
+      <a class="arxiv-btn" href="/projects/wazuh/">← Wazuh Labs</a>
+    </div>
+  </div>
+
+  <!-- ── Expandable BibTeX Citation Box ── -->
+  <div class="paper-bibtex" id="paper-bibtex" style="display:none;">
+    <div class="paper-bibtex__bar">
+      <span>BibTeX Citation (Google Scholar / IEEE)</span>
+      <button type="button" id="bibtex-copy-btn">Copy</button>
+    </div>
+    <pre id="bibtex-code">@misc{abdelaziz2026setchain,
+  title={SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Autonomous Threat Detection},
+  author={Abdelaziz, Karim},
+  year={2026},
+  month={June},
+  institution={Alexandria National University, Department of Cybersecurity},
+  url={https://karimabdelazizblog.tech/projects/wazuh/research-paper/}
+}</pre>
+  </div>
+
+  <!-- ── Keep Right-Side TOC + TOC Graph ── -->
+  {{- if (.Param "ShowToc") }}
+  <div class="toc-side-wrap">
+    {{- partial "toc.html" . }}
+    {{- partial "note_graph.html" . }}
+  </div>
+  {{- end }}
+
+  <!-- ── Formal Academic Paper Sheet ── -->
+  <div class="paper-sheet">
+    <header class="paper-header">
+      <div class="paper-preprint-tag">PREPRINT · {{ .Params.affiliation | default "Department of Cybersecurity, Alexandria National University" }}</div>
+      <h1 class="paper-title post-title">{{ .Title | replaceRE `^Research Paper\s*[—-]\s*` "" }}</h1>
+      <div class="paper-authors">{{ .Params.author | default "Karim Abdelaziz" }}</div>
+      <div class="paper-affiliation">{{ .Params.affiliation | default "Department of Cybersecurity, Faculty of Computer and Data Science, Alexandria National University, Alexandria, Egypt" }}</div>
+      <div class="paper-contact">
+        <span>karemabdelaziz082@gmail.com</span> ·
+        <a href="https://github.com/Karim-A-37/Wazuh" target="_blank" rel="noopener">github.com/Karim-A-37/Wazuh</a>
+      </div>
+    </header>
+
+    {{- with .Params.abstract }}
+    <section class="paper-abstract">
+      <p><strong><em>Abstract</em>—</strong>{{ . }}</p>
+      {{- with $.Params.keywords }}
+      <p class="paper-keywords"><strong><em>Index Terms</em>—</strong>{{ delimit . ", " }}.</p>
+      {{- end }}
+    </section>
+    {{- end }}
+
+    {{- if .Content }}
+    <div class="post-content md-content paper-body">
+      {{- if not (.Param "disableAnchoredHeadings") }}
+      {{- partial "anchored_headings.html" .Content -}}
+      {{- else }}{{ .Content }}{{ end }}
+    </div>
+    {{- end }}
+  </div>
+</article>
+
+<script>
+(function () {
+  var toggleBtn = document.getElementById('bibtex-toggle-btn');
+  var box = document.getElementById('paper-bibtex');
+  var copyBtn = document.getElementById('bibtex-copy-btn');
+  var codeEl = document.getElementById('bibtex-code');
+  if (toggleBtn && box) {
+    toggleBtn.addEventListener('click', function () {
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+  }
+  if (copyBtn && codeEl) {
+    copyBtn.addEventListener('click', function () {
+      navigator.clipboard.writeText(codeEl.textContent).then(function () {
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(function () { copyBtn.textContent = 'Copy'; }, 1600);
+      });
+    });
+  }
+})();
+</script>
+
+{{- end }}

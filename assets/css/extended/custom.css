@@ -532,7 +532,7 @@ html.intro-pending #intro-slash-overlay {
   position: absolute;
   inset: 0;
   background: #0b0d10;
-  transition: transform 0.68s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.55s ease;
+  transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.65s ease;
   will-change: transform;
 }
 [data-theme="light"] .intro-curtain {
@@ -1000,4 +1000,222 @@ html.intro-pending #intro-slash-overlay {
   #sakura-bg, #intro-slash-overlay, .side-widgets, .toc-side-wrap, #toc-mobile-btn, #reading-progress, .research-paper-actions, .header, .footer {
     display: none !important;
   }
+}
+
+/* ── arXiv / Google Scholar / IEEE Research Paper Theme ────── */
+.arxiv-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 10px;
+  background: var(--entry, #18181f);
+  border: 1px solid var(--border, #2a2a36);
+}
+.arxiv-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--secondary);
+}
+.arxiv-id {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  color: #22c55e;
+}
+.arxiv-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.arxiv-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.34rem 0.72rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--theme);
+  color: var(--primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.arxiv-btn:hover { border-color: #22c55e; color: #22c55e; }
+.arxiv-btn--primary {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #06120a !important;
+}
+.arxiv-btn--primary:hover { background: #16a34a; border-color: #16a34a; color: #06120a !important; }
+
+.paper-bibtex {
+  margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--entry);
+}
+.paper-bibtex__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--secondary);
+  border-bottom: 1px solid var(--border);
+}
+.paper-bibtex__bar button {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--theme);
+  color: #22c55e;
+  cursor: pointer;
+}
+.paper-bibtex pre {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.78rem;
+  overflow-x: auto;
+}
+
+.paper-sheet {
+  background: #16181d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 2.4rem 2.6rem;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+}
+[data-theme="light"] .paper-sheet {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.07);
+}
+@media (max-width: 680px) {
+  .paper-sheet { padding: 1.35rem 1.1rem; }
+}
+
+.paper-header {
+  text-align: center;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+}
+.paper-preprint-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #22c55e;
+  margin-bottom: 0.6rem;
+}
+h1.paper-title {
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif !important;
+  font-size: clamp(1.45rem, 3vw, 1.95rem) !important;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 auto 0.75rem !important;
+  max-width: 34ch;
+}
+.paper-authors {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+.paper-affiliation {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--secondary);
+  margin-top: 0.15rem;
+}
+.paper-contact {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  margin-top: 0.35rem;
+}
+.paper-contact a { color: #22c55e; }
+
+.paper-abstract {
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  text-align: justify;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.6rem;
+  border-top: 1.5px solid var(--primary);
+  border-bottom: 1.5px solid var(--primary);
+  background: rgba(128, 128, 128, 0.04);
+}
+.paper-abstract p { margin: 0 0 0.5rem; }
+.paper-abstract p:last-child { margin-bottom: 0; }
+.paper-keywords { font-size: 0.88rem; color: var(--secondary); }
+
+.paper-body {
+  font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+  font-size: 1.02rem;
+  line-height: 1.68;
+}
+.paper-body p {
+  text-align: justify;
+}
+.paper-body h2 {
+  font-family: "Source Serif 4", Georgia, serif !important;
+  font-size: 1.16rem !important;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 2rem 0 0.85rem !important;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+.paper-body h3 {
+  font-family: "Source Serif 4", Georgia, serif !important;
+  font-size: 1.02rem !important;
+  font-style: italic;
+  margin: 1.25rem 0 0.45rem !important;
+}
+.paper-body table {
+  font-family: "Inter", sans-serif;
+  font-size: 0.86rem;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.4rem;
+}
+.paper-body table th {
+  border-top: 2px solid var(--primary);
+  border-bottom: 1px solid var(--primary);
+  background: transparent;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+}
+.paper-body table td {
+  border: none;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.16);
+  padding: 0.45rem 0.65rem;
+}
+.paper-body table tbody tr:last-child td {
+  border-bottom: 2px solid var(--primary);
+}
+.paper-figure {
+  margin: 1.4rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.03);
+}
+.paper-figure figcaption {
+  font-size: 0.86rem;
+  color: var(--secondary);
+  text-align: center;
+  margin-top: 0.5rem;
 }
