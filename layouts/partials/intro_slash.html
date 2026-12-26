@@ -1,370 +1,435 @@
-{{- /* Auto-Typing Cybersecurity Terminal Intro -> 60fps Gargantua Black & Emerald-Green Simulator */ -}}
 <div id="intro-slash-overlay" aria-hidden="true">
   <canvas id="intro-bh-canvas"></canvas>
-  <div class="intro-term" id="intro-term-card" role="dialog" aria-label="Terminal Intro">
-    <div class="intro-term__bar">
-      <div class="intro-term__dots">
-        <span class="dot-r"></span>
-        <span class="dot-y"></span>
-        <span class="dot-g"></span>
-      </div>
-      <span class="intro-term__title">karim@sec-ops: ~</span>
-      <button type="button" class="intro-term__skip" id="intro-skip-btn">Skip [Esc]</button>
+  <div class="intro-term-card" id="intro-term-card">
+    <div class="intro-term-bar">
+      <span class="intro-dot intro-dot--r"></span>
+      <span class="intro-dot intro-dot--y"></span>
+      <span class="intro-dot intro-dot--g"></span>
+      <span class="intro-term-title">karim@cybersec:~$ ./whoami.sh</span>
+      <button type="button" class="intro-skip-btn" id="intro-skip-btn">Skip [Esc]</button>
     </div>
-    <div class="intro-term__body" id="intro-term-body"></div>
+    <div class="intro-term-body" id="intro-term-body"></div>
   </div>
 </div>
 
+<style>
+  #intro-slash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #060908;
+    overflow: hidden;
+    transition: opacity 0.45s ease;
+  }
+  #intro-slash-overlay.is-done {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #intro-bh-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  .intro-term-card {
+    position: relative;
+    z-index: 2;
+    width: min(620px, 92vw);
+    background: rgba(11, 16, 14, 0.94);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 12px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(34, 197, 94, 0.12);
+    overflow: hidden;
+    transform-origin: center center;
+    will-change: transform, opacity, filter;
+  }
+  .intro-term-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    background: rgba(18, 26, 22, 0.96);
+    border-bottom: 1px solid rgba(34, 197, 94, 0.18);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.74rem;
+    color: #9ca3af;
+  }
+  .intro-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .intro-dot--r { background: #ef4444; }
+  .intro-dot--y { background: #eab308; }
+  .intro-dot--g { background: #22c55e; }
+  .intro-term-title {
+    margin-left: 6px;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #a7f3d0;
+  }
+  .intro-skip-btn {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #4ade80;
+    font-family: inherit;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .intro-skip-btn:hover {
+    background: rgba(34, 197, 94, 0.25);
+  }
+  .intro-term-body {
+    padding: 18px 20px 22px;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: clamp(0.76rem, 1.5vw, 0.88rem);
+    line-height: 1.65;
+    color: #e5e7eb;
+    min-height: 188px;
+    white-space: pre-wrap;
+  }
+  .intro-prompt { color: #22c55e; font-weight: 700; }
+  .intro-key { color: #6ee7b7; }
+  .intro-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1.05em;
+    background: #22c55e;
+    vertical-align: -2px;
+    margin-left: 2px;
+    animation: introBlink 0.75s step-end infinite;
+  }
+  @keyframes introBlink {
+    50% { opacity: 0; }
+  }
+</style>
+
 <script>
 (function () {
-  var overlay = document.getElementById('intro-slash-overlay');
-  var termCard = document.getElementById('intro-term-card');
-  var bodyEl = document.getElementById('intro-term-body');
-  var skipBtn = document.getElementById('intro-skip-btn');
-  var bhCanvas = document.getElementById('intro-bh-canvas');
-  if (!overlay || !bodyEl || !termCard || !bhCanvas) {
-    document.documentElement.classList.remove('intro-pending', 'bh-reveal');
-    if (overlay) overlay.style.display = 'none';
+  var overlay = document.getElementById("intro-slash-overlay");
+  var canvas = document.getElementById("intro-bh-canvas");
+  var termCard = document.getElementById("intro-term-card");
+  var termBody = document.getElementById("intro-term-body");
+  var skipBtn = document.getElementById("intro-skip-btn");
+  if (!overlay || !canvas || !termCard || !termBody) return;
+
+  var STORAGE_KEY = "karim_intro_seen_v3";
+  var forceIntro = window.location.search.indexOf("intro=1") !== -1;
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function cleanupOverlay() {
+    if (overlay && overlay.parentNode) {
+      overlay.classList.add("is-done");
+      overlay.style.display = "none";
+    }
+    try { sessionStorage.setItem(STORAGE_KEY, "1"); } catch (e) {}
+  }
+
+  if (reducedMotion || (!forceIntro && (function () {
+    try { return sessionStorage.getItem(STORAGE_KEY) === "1"; } catch (e) { return false; }
+  })())) {
+    cleanupOverlay();
     return;
   }
 
-  var timers = [];
-  var watchdogId = null;
-  var collapsing = false;
-  var dismissed = false;
-  var rafId = null;
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) cleanupOverlay();
+  });
 
-  function clearTimers() {
-    while (timers.length) clearTimeout(timers.pop());
-    if (watchdogId) {
-      clearTimeout(watchdogId);
-      watchdogId = null;
-    }
+  var finished = false;
+  var rafId = 0;
+  var typeTimer = 0;
+  var globalWatchdog = 0;
+
+  function finishNow() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(typeTimer);
+    clearTimeout(globalWatchdog);
+    cancelAnimationFrame(rafId);
+    cleanupOverlay();
   }
 
-  function immediateDismiss() {
-    dismissed = true;
-    collapsing = false;
-    clearTimers();
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
-    document.documentElement.classList.remove('intro-pending', 'bh-reveal');
-    overlay.classList.remove('is-blackhole');
-    termCard.classList.remove('is-sucked');
-    overlay.style.display = 'none';
-  }
+  globalWatchdog = setTimeout(finishNow, 7000);
 
-  // Guard against bfcache / tab-restore black screen
-  window.addEventListener('pageshow', function (e) {
-    try {
-      if (e.persisted || sessionStorage.getItem('karim_intro_done') === '1') {
-        if (!collapsing) immediateDismiss();
-      }
-    } catch (err) {
-      immediateDismiss();
+  if (skipBtn) skipBtn.addEventListener("click", finishNow);
+  document.addEventListener("keydown", function onKey(e) {
+    if (e.key === "Escape") {
+      document.removeEventListener("keydown", onKey);
+      finishNow();
     }
   });
 
-  function buildGargantuaSprite(horizonR) {
-    var size = Math.ceil(horizonR * 8);
-    var sp = document.createElement('canvas');
-    sp.width = size;
-    sp.height = size;
-    var sctx = sp.getContext('2d');
-    var c = size * 0.5;
+  var lines = [
+    { prefix: "$ ", text: "whoami --profile", cls: "intro-prompt", speed: 22 },
+    { prefix: "  name   : ", text: "Karim Abdelaziz", cls: "intro-key", speed: 14 },
+    { prefix: "  degree : ", text: "B.Sc. Cybersecurity · CGPA 3.83 (Honors)", cls: "intro-key", speed: 12 },
+    { prefix: "  focus  : ", text: "SIEM/XDR · AI Threat Detection · Offensive Sec", cls: "intro-key", speed: 11 },
+    { prefix: "  paper  : ", text: "SetChain: 5-Layer AI & Blockchain SIEM/XDR", cls: "intro-key", speed: 11 },
+    { prefix: "$ ", text: "open ./karimabdelazizblog.tech --singularity", cls: "intro-prompt", speed: 18 }
+  ];
 
-    // Outer volumetric emerald nebula glow
-    var outer = sctx.createRadialGradient(c, c, horizonR * 0.9, c, c, horizonR * 3.8);
-    outer.addColorStop(0, 'rgba(167, 243, 208, 0.55)');
-    outer.addColorStop(0.22, 'rgba(34, 197, 94, 0.34)');
-    outer.addColorStop(0.55, 'rgba(16, 185, 129, 0.11)');
-    outer.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    sctx.fillStyle = outer;
-    sctx.beginPath();
-    sctx.arc(c, c, horizonR * 3.8, 0, Math.PI * 2);
-    sctx.fill();
+  var lineIdx = 0;
+  var charIdx = 0;
+  var rendered = [];
 
-    // Gravitationally lensed upper & lower arches (Gargantua signature)
-    sctx.save();
-    sctx.translate(c, c);
-    for (var k = 0; k < 4; k++) {
-      var lw = (4 - k) * (horizonR * 0.11);
-      var alpha = 0.14 + k * 0.12;
-      sctx.strokeStyle = k === 3 ? 'rgba(209, 250, 229, 0.72)' : 'rgba(34, 197, 94, ' + alpha + ')';
-      sctx.lineWidth = lw;
-      // Upper lensed arch
-      sctx.beginPath();
-      sctx.ellipse(0, -horizonR * 0.14, horizonR * 1.48, horizonR * 1.24, 0, Math.PI * 1.04, Math.PI * 1.96);
-      sctx.stroke();
-      // Lower lensed arch
-      sctx.beginPath();
-      sctx.ellipse(0, horizonR * 0.14, horizonR * 1.42, horizonR * 1.16, 0, Math.PI * 0.06, Math.PI * 0.94);
-      sctx.stroke();
+  function renderTerm() {
+    var html = "";
+    for (var i = 0; i < rendered.length; i++) {
+      html += rendered[i] + "\n";
     }
-    sctx.restore();
-    return sp;
+    if (lineIdx < lines.length) {
+      var cur = lines[lineIdx];
+      var typed = cur.text.slice(0, charIdx);
+      html += '<span class="' + cur.cls + '">' + cur.prefix + "</span>" + typed + '<span class="intro-cursor"></span>';
+    }
+    termBody.innerHTML = html;
+  }
+
+  function stepType() {
+    if (finished) return;
+    if (lineIdx >= lines.length) {
+      typeTimer = setTimeout(startBlackHoleTransition, 260);
+      return;
+    }
+    var cur = lines[lineIdx];
+    charIdx++;
+    renderTerm();
+    if (charIdx >= cur.text.length) {
+      rendered.push('<span class="' + cur.cls + '">' + cur.prefix + "</span>" + cur.text);
+      lineIdx++;
+      charIdx = 0;
+      typeTimer = setTimeout(stepType, 120);
+    } else {
+      typeTimer = setTimeout(stepType, cur.speed);
+    }
   }
 
   function startBlackHoleTransition() {
+    if (finished) return;
     try {
-      if (dismissed) return;
-      if (collapsing) {
-        immediateDismiss();
-        return;
-      }
-      collapsing = true;
-      clearTimers();
-      watchdogId = setTimeout(immediateDismiss, 3200);
-      try { sessionStorage.setItem('karim_intro_done', '1'); } catch (e) {}
+      var ctx = canvas.getContext("2d");
+      if (!ctx) { finishNow(); return; }
 
-      var ctx = bhCanvas.getContext('2d');
-      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      var W = window.innerWidth;
-      var H = window.innerHeight;
-      bhCanvas.width = W * dpr;
-      bhCanvas.height = H * dpr;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var W = window.innerWidth || 1280;
+      var H = window.innerHeight || 720;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       var cx = W * 0.5;
       var cy = H * 0.5;
-      var horizonR = Math.max(46, Math.min(82, Math.min(W, H) * 0.11));
-      var rInner = horizonR * 1.18;
-      var rSpan = horizonR * 2.85;
-      var maxRadius = Math.hypot(W, H) * 0.62;
-      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-      var backdropColor = isLight ? '#f3f6f4' : '#060908';
-      var tilt = -0.21; // -12 deg Gargantua tilt
+      var TAU = Math.PI * 2;
+      var maxDim = Math.max(W, H);
+      var baseR = Math.min(W, H) * 0.13;
 
-      var sprite = buildGargantuaSprite(horizonR);
-
-      // Keplerian accretion gas particles (550 particles, zero shadowBlur)
-      var gasParticles = [];
-      for (var i = 0; i < 550; i++) {
-        var r = rInner + Math.pow(Math.random(), 2) * rSpan;
-        var norm = (r - rInner) / rSpan;
-        var hue = Math.round(152 - norm * 16);
-        var light = Math.round(90 - norm * 52);
-        gasParticles.push({
+      var P = [];
+      for (var i = 0; i < 240; i++) {
+        var r = baseR * (1.1 + Math.pow(Math.random(), 1.7) * 3.1);
+        P.push({
           r: r,
-          a: Math.random() * Math.PI * 2,
-          color: 'hsl(' + hue + ' 96% ' + light + '%)'
+          a: Math.random() * TAU,
+          l: 0.15 + Math.random() * 0.55,
+          w: 0.8 + Math.random() * 3.2
         });
       }
 
-      // Paint exact backdrop on frame 0 before making CSS backdrop transparent
-      ctx.fillStyle = backdropColor;
-      ctx.fillRect(0, 0, W, H);
-      overlay.classList.add('is-blackhole');
-      termCard.classList.add('is-sucked');
-      document.documentElement.classList.add('bh-reveal');
-
-      var start = performance.now();
-      var collapseMs = 900;
-      var totalMs = 1680;
-
-      function easeInOutCubic(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      var Halo = [];
+      for (var j = 0; j < 70; j++) {
+        Halo.push({
+          r: baseR * (1.03 + Math.pow(Math.random(), 2) * 0.36),
+          a: Math.random() * TAU,
+          l: 0.3 + Math.random() * 1.0,
+          w: 0.8 + Math.random() * 2.5
+        });
       }
 
-      function drawGas(front, scale) {
-        for (var i = 0; i < gasParticles.length; i++) {
-          var p = gasParticles[i];
-          var s = Math.sin(p.a);
-          if ((s > 0) !== front) continue;
-          var rx = Math.cos(p.a) * p.r * scale;
-          var ry = s * p.r * 0.23 * scale;
-          ctx.fillStyle = p.color;
-          ctx.fillRect(rx - 1.5, ry - 1, 3, 2);
+      var Stars = [];
+      for (var s = 0; s < 140; s++) {
+        Stars.push([Math.random() * W, Math.random() * H, 0.7 + Math.random() * 1.5, Math.random() * TAU]);
+      }
+
+      function glow(gx, gy, rx, ry, stops) {
+        if (rx <= 0 || ry <= 0) return;
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.scale(1, ry / rx);
+        var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        for (var k = 0; k < stops.length; k++) {
+          g.addColorStop(stops[k][0], stops[k][1]);
         }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, TAU);
+        ctx.fill();
+        ctx.restore();
       }
+
+      function disk(front, scale) {
+        var s = Math.max(0.05, scale);
+        ctx.save();
+        ctx.translate(cx, cy + 4 * s);
+        ctx.rotate(-0.37);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.beginPath();
+        ctx.rect(-W, front ? 0 : -H, W * 2, H);
+        ctx.clip();
+
+        glow(0, 0, baseR * 4.4 * s, baseR * 0.56 * s, [
+          [0, "rgba(209, 250, 229, 0.75)"],
+          [0.45, "rgba(34, 197, 94, 0.58)"],
+          [0.75, "rgba(5, 150, 105, 0.28)"],
+          [1, "rgba(0, 0, 0, 0)"]
+        ]);
+
+        for (var i = 0; i < P.length; i++) {
+          var p = P[i];
+          var pr = p.r * s;
+          var k = (p.r - baseR * 1.1) / (baseR * 3.1);
+          var hue = 152 - k * 14;
+          var sat = 92 - k * 28;
+          var lit = 82 - k * 38;
+          var alp = Math.max(0.08, 0.58 - k * 0.42);
+          ctx.strokeStyle = "hsla(" + hue + "," + sat + "%," + lit + "%," + alp + ")";
+          ctx.lineWidth = Math.max(0.5, p.w * s);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pr, pr * 0.12, 0, p.a, p.a + p.l);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      var transitionWatchdog = setTimeout(finishNow, 3200);
+      var startTs = performance.now();
+      var PHASE_A = 1250;
+      var PHASE_B = 850;
+      var TOTAL = PHASE_A + PHASE_B;
 
       function frame(now) {
-        if (dismissed) return;
-        var elapsed = now - start;
+        if (finished) return;
+        try {
+          var elapsed = now - startTs;
+          if (elapsed >= TOTAL) {
+            clearTimeout(transitionWatchdog);
+            finishNow();
+            return;
+          }
 
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = backdropColor;
-        ctx.fillRect(0, 0, W, H);
+          for (var i = 0; i < P.length; i++) {
+            P[i].a = (P[i].a + 18 / Math.pow(P[i].r, 1.35)) % TAU;
+          }
+          for (var j = 0; j < Halo.length; j++) {
+            Halo[j].a = (Halo[j].a + 0.018) % TAU;
+          }
 
-        // Advance Keplerian orbital velocity
-        for (var i = 0; i < gasParticles.length; i++) {
-          var gp = gasParticles[i];
-          gp.a += 18 / Math.pow(gp.r, 1.5);
-        }
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#060908";
+          ctx.fillRect(0, 0, W, H);
 
-        if (elapsed < collapseMs) {
-          var p = elapsed / collapseMs;
-          var bhScale = 0.35 + 0.65 * Math.min(1, p * 1.35);
-          var curR = horizonR * bhScale;
+          var tSec = elapsed * 0.002;
+          for (var s = 0; s < Stars.length; s++) {
+            var st = Stars[s];
+            ctx.globalAlpha = 0.4 + 0.35 * Math.sin(st[3] + tSec);
+            ctx.fillStyle = "#d1fae5";
+            ctx.fillRect(st[0], st[1], st[2], st[2]);
+          }
+          ctx.globalAlpha = 1;
+
+          var bhScale = 1;
+          if (elapsed < PHASE_A) {
+            var pA = elapsed / PHASE_A;
+            var easeA = pA * pA * (3 - 2 * pA);
+            bhScale = 0.35 + easeA * 0.85;
+
+            var cardScale = Math.max(0.02, 1 - Math.pow(pA, 1.35));
+            var cardRot = pA * 22;
+            var cardOp = Math.max(0, 1 - Math.pow(pA, 1.6));
+            termCard.style.transform = "scale(" + cardScale + ") rotate(" + cardRot + "deg)";
+            termCard.style.opacity = String(cardOp);
+            if (pA > 0.72) termCard.style.pointerEvents = "none";
+          } else {
+            termCard.style.opacity = "0";
+            termCard.style.display = "none";
+            var pB = (elapsed - PHASE_A) / PHASE_B;
+            var easeB = pB * pB * (3 - 2 * pB);
+            bhScale = 1.2 + easeB * 0.55;
+          }
+
+          disk(false, bhScale);
+
+          var coreR = baseR * bhScale;
+          glow(cx, cy, coreR * 1.9, coreR * 1.9, [
+            [0, "#ecfdf5"],
+            [0.55, "rgba(187, 247, 208, 0.92)"],
+            [0.68, "rgba(52, 211, 153, 0.8)"],
+            [0.78, "rgba(5, 150, 105, 0.35)"],
+            [1, "rgba(0, 0, 0, 0)"]
+          ]);
 
           ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(tilt);
-
-          // 1. Pre-baked outer glow + lensed arches
-          var spSize = sprite.width * bhScale;
-          ctx.drawImage(sprite, -spSize * 0.5, -spSize * 0.5, spSize, spSize);
-
-          // 2. Back accretion disk
-          drawGas(false, bhScale);
-
-          // 3. Pure black event horizon sphere + crisp photon ring
-          ctx.fillStyle = '#000000';
-          ctx.strokeStyle = '#d1fae5';
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.arc(0, 0, curR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 4. Front accretion disk blazing across the event horizon
-          drawGas(true, bhScale);
-
-          ctx.restore();
-        } else {
-          // Phase B: Event horizon portal expands cleanly to unveil the live blog
-          var rp = Math.min(1, (elapsed - collapseMs) / (totalMs - collapseMs));
-          var portalR = horizonR + (maxRadius - horizonR) * easeInOutCubic(rp);
-
-          ctx.globalCompositeOperation = 'destination-out';
-          ctx.beginPath();
-          ctx.arc(cx, cy, portalR, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.globalCompositeOperation = 'source-over';
-          var rimAlpha = Math.max(0, 1 - rp * 1.15);
-          if (rimAlpha > 0.01) {
-            ctx.strokeStyle = 'rgba(74, 222, 128, ' + rimAlpha.toFixed(2) + ')';
-            ctx.lineWidth = Math.max(1.5, 5 * (1 - rp));
+          ctx.lineCap = "round";
+          for (var h = 0; h < Halo.length; h++) {
+            var hl = Halo[h];
+            ctx.strokeStyle = "rgba(209, 250, 229, 0.38)";
+            ctx.lineWidth = Math.max(0.5, hl.w * bhScale);
             ctx.beginPath();
-            ctx.arc(cx, cy, portalR, 0, Math.PI * 2);
+            ctx.arc(cx, cy, hl.r * bhScale, hl.a, hl.a + hl.l);
             ctx.stroke();
           }
-        }
+          ctx.restore();
 
-        if (elapsed < totalMs) {
+          ctx.fillStyle = "#060908";
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR, 0, TAU);
+          ctx.fill();
+
+          ctx.strokeStyle = "#bbf7d0";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR * 0.94, 0, TAU);
+          ctx.stroke();
+
+          disk(true, bhScale);
+
+          if (elapsed >= PHASE_A) {
+            var pPortal = (elapsed - PHASE_A) / PHASE_B;
+            var easeP = pPortal * pPortal;
+            var portalR = easeP * (maxDim * 0.88);
+            ctx.save();
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.beginPath();
+            ctx.arc(cx, cy, portalR, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+            overlay.style.background = "transparent";
+          }
+
           rafId = requestAnimationFrame(frame);
-        } else {
-          immediateDismiss();
+        } catch (err) {
+          clearTimeout(transitionWatchdog);
+          finishNow();
         }
       }
 
       rafId = requestAnimationFrame(frame);
-    } catch (err) {
-      immediateDismiss();
+    } catch (e) {
+      finishNow();
     }
   }
 
-  function onKey(e) {
-    if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      startBlackHoleTransition();
-    }
-  }
-
-  function runTerminalIntro(forceReplay) {
-    try {
-      if (!forceReplay && !document.documentElement.classList.contains('intro-pending')) {
-        overlay.style.display = 'none';
-        return;
-      }
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        immediateDismiss();
-        return;
-      }
-
-      clearTimers();
-      if (rafId) cancelAnimationFrame(rafId);
-      collapsing = false;
-      dismissed = false;
-      watchdogId = setTimeout(immediateDismiss, 7000);
-
-      document.documentElement.classList.add('intro-pending');
-      document.documentElement.classList.remove('bh-reveal');
-      overlay.classList.remove('is-blackhole');
-      termCard.classList.remove('is-sucked');
-      overlay.style.display = 'flex';
-      bodyEl.innerHTML = '';
-
-      var cursor = document.createElement('span');
-      cursor.className = 'intro-term__cursor';
-      cursor.textContent = '█';
-
-      function addPromptLine(cb, cmd) {
-        var line = document.createElement('div');
-        line.className = 'intro-term__line';
-        var prompt = document.createElement('span');
-        prompt.className = 'intro-term__prompt';
-        prompt.textContent = 'karim@sec-ops:~$ ';
-        var typed = document.createElement('span');
-        typed.className = 'intro-term__cmd';
-        line.appendChild(prompt);
-        line.appendChild(typed);
-        line.appendChild(cursor);
-        bodyEl.appendChild(line);
-
-        var idx = 0;
-        function typeChar() {
-          if (collapsing || dismissed) return;
-          if (idx < cmd.length) {
-            typed.textContent += cmd.charAt(idx++);
-            timers.push(setTimeout(typeChar, 22 + Math.random() * 16));
-          } else {
-            timers.push(setTimeout(cb, 120));
-          }
-        }
-        timers.push(setTimeout(typeChar, 70));
-      }
-
-      function addOutputLine(text, cls) {
-        var out = document.createElement('div');
-        out.className = 'intro-term__out' + (cls ? ' ' + cls : '');
-        out.textContent = text;
-        bodyEl.appendChild(out);
-      }
-
-      var profileLines = [
-        { text: 'degree   : B.Sc. Cybersecurity (CGPA 3.83 · Excellent with Honors)', cls: '' },
-        { text: 'focus    : Penetration Testing · SIEM/XDR · Threat Detection', cls: '' },
-        { text: 'research : SetChain (Wazuh + 5-Layer AI + Hyperledger Fabric)', cls: '' },
-        { text: 'certs    : CCNA Security · CCNAv7 · AWS Cloud Security', cls: '' },
-        { text: 'status   : [ONLINE] Open to Opportunities', cls: 'is-accent' }
-      ];
-
-      addPromptLine(function () {
-        addOutputLine('Karim Abdelaziz — Cybersecurity Engineer', 'is-strong');
-        addPromptLine(function () {
-          var i = 0;
-          function nextProfileLine() {
-            if (collapsing || dismissed) return;
-            if (i < profileLines.length) {
-              addOutputLine(profileLines[i].text, profileLines[i].cls);
-              i++;
-              timers.push(setTimeout(nextProfileLine, 85));
-            } else {
-              addPromptLine(function () {
-                addOutputLine('[+] Mounting knowledge base... OK', 'is-accent');
-                timers.push(setTimeout(startBlackHoleTransition, 480));
-              }, './launch_blog.sh');
-            }
-          }
-          nextProfileLine();
-        }, 'cat profile.conf');
-      }, 'whoami');
-    } catch (err) {
-      immediateDismiss();
-    }
-  }
-
-  if (skipBtn) skipBtn.addEventListener('click', startBlackHoleTransition);
-  window.addEventListener('keydown', onKey);
-  window.replayIntroSlash = function () { runTerminalIntro(true); };
-
-  runTerminalIntro(false);
+  renderTerm();
+  typeTimer = setTimeout(stepType, 180);
 })();
 </script>
-{{- /* End Terminal Intro */ -}}

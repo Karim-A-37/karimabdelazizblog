@@ -112,6 +112,29 @@
     <div class="clock-time" id="clock-time">--:--:--</div>
     <div class="clock-date" id="clock-date"></div>
     <div class="clock-tz" id="clock-tz"></div>
+    <div class="season-bar" role="group" aria-label="Season selector">
+      <div class="season-bar__track"></div>
+      <button type="button" class="season-pt is-active" data-season-mode="auto" title="Auto season">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Auto</span>
+      </button>
+      <button type="button" class="season-pt" data-season-mode="winter" title="Winter">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Win</span>
+      </button>
+      <button type="button" class="season-pt" data-season-mode="spring" title="Spring">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Spr</span>
+      </button>
+      <button type="button" class="season-pt" data-season-mode="summer" title="Summer">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Sum</span>
+      </button>
+      <button type="button" class="season-pt" data-season-mode="autumn" title="Autumn">
+        <span class="season-pt__dot"></span>
+        <span class="season-pt__lbl">Aut</span>
+      </button>
+    </div>
   </div>
 </aside>
 {{- end -}}
@@ -208,10 +231,47 @@
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
-  window.updateClockSeason = function (s) {
-    if (seasonEl) seasonEl.textContent = getSeasonName(s);
+  function syncSeasonButtons(activeMode) {
+    var btns = document.querySelectorAll(".season-pt");
+    for (var i = 0; i < btns.length; i++) {
+      var m = btns[i].getAttribute("data-season-mode");
+      if (m === activeMode) btns[i].classList.add("is-active");
+      else btns[i].classList.remove("is-active");
+    }
+  }
+
+  window.updateClockSeason = function (mode, resolvedSeason) {
+    var m = mode || "auto";
+    var s = resolvedSeason || m;
+    if (typeof mode === "object" && mode !== null) {
+      m = mode.mode || "auto";
+      s = mode.season || m;
+    }
+    if (seasonEl) {
+      var label = getSeasonName(s);
+      seasonEl.textContent = m === "auto" ? ("Auto · " + label) : label;
+    }
+    syncSeasonButtons(m);
   };
-  window.updateClockSeason(window.getBlogSeason ? window.getBlogSeason() : null);
+
+  var seasonBtns = document.querySelectorAll(".season-pt");
+  for (var sb = 0; sb < seasonBtns.length; sb++) {
+    seasonBtns[sb].addEventListener("click", function () {
+      var m = this.getAttribute("data-season-mode");
+      if (typeof window.setBlogSeason === "function") {
+        window.setBlogSeason(m);
+      }
+    });
+  }
+
+  var initialSeason = window.getBlogSeason ? window.getBlogSeason() : null;
+  if (initialSeason) {
+    window.updateClockSeason(initialSeason.mode, initialSeason.season);
+  } else {
+    var storedMode = "auto";
+    try { storedMode = localStorage.getItem("karim_season_mode") || "auto"; } catch (e) {}
+    window.updateClockSeason(storedMode, storedMode === "auto" ? getSeasonName(null) : storedMode);
+  }
 
   function updateClock() {
     if (document.hidden) return;
