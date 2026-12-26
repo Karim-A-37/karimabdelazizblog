@@ -41,7 +41,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
 <script>
   try {
-    if (!sessionStorage.getItem('karim_intro_done') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var forceIntro = window.location.search.indexOf('intro=1') !== -1;
+    if ((forceIntro || !sessionStorage.getItem('karim_intro_seen_v3')) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('intro-pending');
     }
   } catch (e) {}
@@ -223,6 +224,44 @@
   @keyframes introBlink {
     50% { opacity: 0; }
   }
+
+   
+  [data-theme="light"] #intro-slash-overlay {
+    background: #f4f7f5;
+  }
+  [data-theme="light"] .intro-term-card {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(22, 163, 74, 0.34);
+    box-shadow: 0 20px 56px rgba(15, 23, 42, 0.12), 0 0 32px rgba(22, 163, 74, 0.08);
+  }
+  [data-theme="light"] .intro-term-bar {
+    background: #eef5f0;
+    border-bottom-color: rgba(22, 163, 74, 0.18);
+    color: #475569;
+  }
+  [data-theme="light"] .intro-term-title {
+    color: #14532d;
+  }
+  [data-theme="light"] .intro-skip-btn {
+    background: rgba(22, 163, 74, 0.1);
+    border-color: rgba(22, 163, 74, 0.35);
+    color: #15803d;
+  }
+  [data-theme="light"] .intro-skip-btn:hover {
+    background: rgba(22, 163, 74, 0.2);
+  }
+  [data-theme="light"] .intro-term-body {
+    color: #0f172a;
+  }
+  [data-theme="light"] .intro-prompt {
+    color: #15803d;
+  }
+  [data-theme="light"] .intro-key {
+    color: #059669;
+  }
+  [data-theme="light"] .intro-cursor {
+    background: #16a34a;
+  }
 </style>
 
 <script>
@@ -388,17 +427,27 @@
         ctx.restore();
       }
 
-      function disk(front, scale) {
+      function isLightTheme() {
+        if (document.documentElement.getAttribute("data-theme") === "light") return true;
+        try { return localStorage.getItem("pref-theme") === "light"; } catch (e) { return false; }
+      }
+
+      function disk(front, scale, isLight) {
         var s = Math.max(0.05, scale);
         ctx.save();
         ctx.translate(cx, cy + 4 * s);
         ctx.rotate(-0.37);
-        ctx.globalCompositeOperation = "lighter";
+        ctx.globalCompositeOperation = isLight ? "source-over" : "lighter";
         ctx.beginPath();
         ctx.rect(-W, front ? 0 : -H, W * 2, H);
         ctx.clip();
 
-        glow(0, 0, baseR * 4.4 * s, baseR * 0.56 * s, [
+        glow(0, 0, baseR * 4.4 * s, baseR * 0.56 * s, isLight ? [
+          [0, "rgba(22, 163, 74, 0.62)"],
+          [0.45, "rgba(5, 150, 105, 0.38)"],
+          [0.78, "rgba(20, 83, 45, 0.14)"],
+          [1, "rgba(0, 0, 0, 0)"]
+        ] : [
           [0, "rgba(209, 250, 229, 0.75)"],
           [0.45, "rgba(34, 197, 94, 0.58)"],
           [0.75, "rgba(5, 150, 105, 0.28)"],
@@ -409,11 +458,18 @@
           var p = P[i];
           var pr = p.r * s;
           var k = (p.r - baseR * 1.1) / (baseR * 3.1);
-          var hue = 152 - k * 14;
-          var sat = 92 - k * 28;
-          var lit = 82 - k * 38;
-          var alp = Math.max(0.08, 0.58 - k * 0.42);
-          ctx.strokeStyle = "hsla(" + hue + "," + sat + "%," + lit + "%," + alp + ")";
+          if (isLight) {
+            var lHue = 150 - k * 12;
+            var lLit = 34 - k * 14;
+            var lAlp = Math.max(0.10, 0.75 - k * 0.46);
+            ctx.strokeStyle = "hsla(" + lHue + ",82%," + lLit + "%," + lAlp + ")";
+          } else {
+            var hue = 152 - k * 14;
+            var sat = 92 - k * 28;
+            var lit = 82 - k * 38;
+            var alp = Math.max(0.08, 0.58 - k * 0.42);
+            ctx.strokeStyle = "hsla(" + hue + "," + sat + "%," + lit + "%," + alp + ")";
+          }
           ctx.lineWidth = Math.max(0.5, p.w * s);
           ctx.beginPath();
           ctx.ellipse(0, 0, pr, pr * 0.12, 0, p.a, p.a + p.l);
@@ -438,6 +494,8 @@
             return;
           }
 
+          var isLight = isLightTheme();
+
           for (var i = 0; i < P.length; i++) {
             P[i].a = (P[i].a + 18 / Math.pow(P[i].r, 1.35)) % TAU;
           }
@@ -446,14 +504,16 @@
           }
 
           ctx.clearRect(0, 0, W, H);
-          ctx.fillStyle = "#060908";
+          ctx.fillStyle = isLight ? "#f4f7f5" : "#060908";
           ctx.fillRect(0, 0, W, H);
 
           var tSec = elapsed * 0.002;
           for (var s = 0; s < Stars.length; s++) {
             var st = Stars[s];
-            ctx.globalAlpha = 0.4 + 0.35 * Math.sin(st[3] + tSec);
-            ctx.fillStyle = "#d1fae5";
+            ctx.globalAlpha = isLight
+              ? (0.18 + 0.18 * Math.sin(st[3] + tSec))
+              : (0.4 + 0.35 * Math.sin(st[3] + tSec));
+            ctx.fillStyle = isLight ? "#15803d" : "#d1fae5";
             ctx.fillRect(st[0], st[1], st[2], st[2]);
           }
           ctx.globalAlpha = 1;
@@ -478,10 +538,16 @@
             bhScale = 1.2 + easeB * 0.55;
           }
 
-          disk(false, bhScale);
+          disk(false, bhScale, isLight);
 
           var coreR = baseR * bhScale;
-          glow(cx, cy, coreR * 1.9, coreR * 1.9, [
+          glow(cx, cy, coreR * 1.9, coreR * 1.9, isLight ? [
+            [0, "#059669"],
+            [0.55, "rgba(22, 163, 74, 0.76)"],
+            [0.72, "rgba(20, 83, 45, 0.34)"],
+            [0.85, "rgba(20, 83, 45, 0.10)"],
+            [1, "rgba(0, 0, 0, 0)"]
+          ] : [
             [0, "#ecfdf5"],
             [0.55, "rgba(187, 247, 208, 0.92)"],
             [0.68, "rgba(52, 211, 153, 0.8)"],
@@ -493,7 +559,7 @@
           ctx.lineCap = "round";
           for (var h = 0; h < Halo.length; h++) {
             var hl = Halo[h];
-            ctx.strokeStyle = "rgba(209, 250, 229, 0.38)";
+            ctx.strokeStyle = isLight ? "rgba(5, 150, 105, 0.48)" : "rgba(209, 250, 229, 0.38)";
             ctx.lineWidth = Math.max(0.5, hl.w * bhScale);
             ctx.beginPath();
             ctx.arc(cx, cy, hl.r * bhScale, hl.a, hl.a + hl.l);
@@ -506,13 +572,13 @@
           ctx.arc(cx, cy, coreR, 0, TAU);
           ctx.fill();
 
-          ctx.strokeStyle = "#bbf7d0";
+          ctx.strokeStyle = isLight ? "#22c55e" : "#bbf7d0";
           ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.arc(cx, cy, coreR * 0.94, 0, TAU);
           ctx.stroke();
 
-          disk(true, bhScale);
+          disk(true, bhScale, isLight);
 
           if (elapsed >= PHASE_A) {
             var pPortal = (elapsed - PHASE_A) / PHASE_B;
