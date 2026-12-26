@@ -10,7 +10,7 @@
 <meta name="description" content="Security notes, CTF writeups, and projects by Karim Abdelaziz">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/tags/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.528b0c9db70bb894a60d47b445124ee867f5c296210f861a5ecab42b3ad04e3f.css" integrity="sha256-UosMnbcLuJSmDUe0RRJO6Gf1wpYhD4YaXsq0KzrQTj8=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.974cbd3c41bcde27880b1aa286e77e717d823d6577018f13c962f8e3cf0a7d88.css" integrity="sha256-l0y9PEG83ieICxqihud&#43;cX2CPWV3AY8TyWL4488KfYg=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -100,7 +100,7 @@
       document.documentElement.classList.remove('intro-pending');
       overlay.classList.remove('is-exiting');
       overlay.style.display = 'none';
-    }, 450));
+    }, 920));
   }
 
   function onKey(e) {
@@ -186,7 +186,7 @@
           } else {
             addPromptLine(function () {
               addOutputLine('[+] Mounting knowledge base... OK', 'is-accent');
-              timers.push(setTimeout(finishIntro, 420));
+              timers.push(setTimeout(finishIntro, 650));
             }, './launch_blog.sh');
           }
         }
@@ -201,11 +201,11 @@
 
   runTerminalIntro(false);
 })();
-</script><canvas id="snow-bg" aria-hidden="true"></canvas>
+</script><canvas id="seasonal-bg" aria-hidden="true"></canvas>
 
 <script>
 (function () {
-  var canvas = document.getElementById('snow-bg');
+  var canvas = document.getElementById('seasonal-bg');
   if (!canvas) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     canvas.style.display = 'none';
@@ -214,12 +214,28 @@
 
   var ctx = canvas.getContext('2d');
   var W = 0, H = 0;
-  var flakes = [];
+  var particles = [];
   var count = window.innerWidth < 768 ? 10 : 18;
   var rafId = null;
 
   var isReadingPage = false;
   var leftLimit = 0, rightStart = 0;
+
+  function detectSeason() {
+    var m = new Date().getMonth(); 
+    if (m === 11 || m === 0 || m === 1) return 'winter';
+    if (m >= 2 && m <= 4) return 'spring';
+    if (m >= 5 && m <= 7) return 'summer';
+    return 'autumn';
+  }
+
+  var activeSeason = detectSeason();
+  window.getBlogSeason = function () { return activeSeason; };
+  window.setBlogSeason = function (s) {
+    activeSeason = (!s || s === 'auto') ? detectSeason() : s;
+    initParticles();
+    if (window.updateClockSeason) window.updateClockSeason(activeSeason);
+  };
 
   function updateGutters() {
     isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
@@ -249,7 +265,7 @@
     updateGutters();
   }
 
-  function makeFlake(randomY, forcedSide) {
+  function makeParticle(randomY, forcedSide) {
     var side = forcedSide || (Math.random() < 0.5 ? 'left' : 'right');
     var x;
     if (isReadingPage && leftLimit >= 36) {
@@ -259,63 +275,112 @@
     } else {
       x = Math.random() * (W + 120) - 60;
     }
+    var isSummer = activeSeason === 'summer';
     return {
       side: side,
       x: x,
-      y: randomY ? Math.random() * H : -25 - Math.random() * 60,
+      y: randomY ? Math.random() * H : (isSummer ? H + 20 : -25 - Math.random() * 60),
       size: 5 + Math.random() * 6,
       vx: -0.25 + Math.random() * 0.5,
-      vy: 0.35 + Math.random() * 0.55,
+      vy: isSummer ? -(0.22 + Math.random() * 0.38) : (0.38 + Math.random() * 0.55),
       angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.012,
+      spin: (Math.random() - 0.5) * 0.014,
       swayFreq: 0.006 + Math.random() * 0.01,
-      swayAmp: 0.25 + Math.random() * 0.4,
+      swayAmp: 0.25 + Math.random() * 0.45,
       phase: Math.random() * Math.PI * 2,
-      alpha: 0.20 + Math.random() * 0.22
+      flip: Math.random() * Math.PI,
+      alpha: 0.20 + Math.random() * 0.22,
+      colorIdx: Math.floor(Math.random() * 3)
     };
   }
 
-  function drawHexSnowflake(f, rgb) {
-    var r = f.size;
+  function drawWinterSnowflake(p, isLight) {
+    var r = p.size;
+    var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
     ctx.save();
-    ctx.translate(f.x, f.y);
-    ctx.rotate(f.angle);
-    ctx.strokeStyle = 'rgba(' + rgb + ', ' + f.alpha.toFixed(2) + ')';
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.strokeStyle = 'rgba(' + rgb + ', ' + p.alpha.toFixed(2) + ')';
     ctx.lineWidth = Math.max(0.9, r * 0.12);
     ctx.lineCap = 'round';
     ctx.beginPath();
-
-    
     for (var i = 0; i < 6; i++) {
       var a = (Math.PI / 3) * i;
       var cos = Math.cos(a), sin = Math.sin(a);
-      var ex = cos * r, ey = sin * r;
       ctx.moveTo(0, 0);
-      ctx.lineTo(ex, ey);
-
-      
+      ctx.lineTo(cos * r, sin * r);
       var bx = cos * r * 0.55, by = sin * r * 0.55;
       var bLen = r * 0.34;
-      var a1 = a + Math.PI * 0.28, a2 = a - Math.PI * 0.28;
       ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(a1) * bLen, by + Math.sin(a1) * bLen);
+      ctx.lineTo(bx + Math.cos(a + Math.PI * 0.28) * bLen, by + Math.sin(a + Math.PI * 0.28) * bLen);
       ctx.moveTo(bx, by);
-      ctx.lineTo(bx + Math.cos(a2) * bLen, by + Math.sin(a2) * bLen);
+      ctx.lineTo(bx + Math.cos(a - Math.PI * 0.28) * bLen, by + Math.sin(a - Math.PI * 0.28) * bLen);
     }
     ctx.stroke();
     ctx.restore();
   }
 
-  function initFlakes() {
+  function drawSpringSakura(p, isLight) {
+    var s = p.size;
+    var darkPal = ['rgba(249, 168, 212, 0.28)', 'rgba(244, 114, 182, 0.24)', 'rgba(251, 207, 232, 0.22)'];
+    var lightPal = ['rgba(219, 39, 119, 0.20)', 'rgba(236, 72, 153, 0.18)', 'rgba(190, 24, 93, 0.16)'];
+    var scaleY = 0.55 + 0.45 * Math.abs(Math.cos(p.flip));
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.scale(1, scaleY);
+    ctx.fillStyle = (isLight ? lightPal : darkPal)[p.colorIdx];
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.6);
+    ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
+    ctx.lineTo(0, -s * 0.38);
+    ctx.lineTo(s * 0.16, -s * 0.62);
+    ctx.bezierCurveTo(s * 0.65, -s * 0.7, s * 0.85, s * 0.2, 0, s * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSummerFirefly(p, isLight) {
+    var glow = 0.35 + 0.65 * Math.abs(Math.sin(p.phase * 1.4));
+    var r = p.size * 0.9;
+    var rgb = isLight ? '22, 163, 74' : '163, 230, 53';
+    var grad = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, r * 1.4);
+    grad.addColorStop(0, 'rgba(' + rgb + ', ' + (glow * 0.65).toFixed(2) + ')');
+    grad.addColorStop(1, 'rgba(' + rgb + ', 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawAutumnLeaf(p, isLight) {
+    var s = p.size * 1.05;
+    var darkPal = ['rgba(245, 158, 11, 0.30)', 'rgba(234, 88, 12, 0.26)', 'rgba(217, 119, 6, 0.28)'];
+    var lightPal = ['rgba(217, 119, 6, 0.24)', 'rgba(194, 65, 12, 0.22)', 'rgba(180, 83, 9, 0.22)'];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    ctx.fillStyle = (isLight ? lightPal : darkPal)[p.colorIdx];
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.8);
+    ctx.quadraticCurveTo(s * 0.75, -s * 0.1, 0, s * 0.8);
+    ctx.quadraticCurveTo(-s * 0.75, -s * 0.1, 0, -s * 0.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function initParticles() {
     updateGutters();
-    flakes = [];
-    for (var i = 0; i < count; i++) flakes.push(makeFlake(true, i % 2 === 0 ? 'left' : 'right'));
+    particles = [];
+    for (var i = 0; i < count; i++) particles.push(makeParticle(true, i % 2 === 0 ? 'left' : 'right'));
   }
 
   resize();
-  initFlakes();
+  initParticles();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFlakes);
+    document.addEventListener('DOMContentLoaded', initParticles);
   }
   window.addEventListener('resize', resize);
 
@@ -333,7 +398,6 @@
     }
 
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    var rgb = isLight ? '15, 23, 42' : '255, 255, 255';
 
     ctx.save();
     if (isReadingPage) {
@@ -343,21 +407,27 @@
       ctx.clip();
     }
 
-    for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      f.phase += f.swayFreq;
-      f.x += f.vx + Math.sin(f.phase) * f.swayAmp;
-      f.y += f.vy;
-      f.angle += f.spin;
+    for (var i = 0; i < particles.length; i++) {
+      var p = particles[i];
+      p.phase += p.swayFreq;
+      p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
+      p.y += p.vy;
+      p.angle += p.spin;
+      p.flip += 0.015;
 
-      var outOfSide = isReadingPage && (
-        (f.side === 'left' && f.x > leftLimit) ||
-        (f.side === 'right' && f.x < rightStart)
+      var outY = activeSeason === 'summer' ? (p.y < -30) : (p.y > H + 30);
+      var outSide = isReadingPage && (
+        (p.side === 'left' && p.x > leftLimit) ||
+        (p.side === 'right' && p.x < rightStart)
       );
-      if (f.y > H + 30 || f.x < -80 || f.x > W + 80 || outOfSide) {
-        flakes[i] = makeFlake(false, f.side);
+      if (outY || p.x < -80 || p.x > W + 80 || outSide) {
+        particles[i] = makeParticle(false, p.side);
       }
-      drawHexSnowflake(f, rgb);
+
+      if (activeSeason === 'winter') drawWinterSnowflake(p, isLight);
+      else if (activeSeason === 'spring') drawSpringSakura(p, isLight);
+      else if (activeSeason === 'summer') drawSummerFirefly(p, isLight);
+      else drawAutumnLeaf(p, isLight);
     }
     ctx.restore();
     rafId = requestAnimationFrame(tick);
@@ -530,6 +600,16 @@
       <a href="/tags/siem/" class="topic-chip">#Siem</a>
     </div>
   </div>
+
+  <div class="widget-card clock-widget">
+    <div class="widget-card__header">
+      <span>Local Time</span>
+      <span class="clock-season" id="clock-season"></span>
+    </div>
+    <div class="clock-time" id="clock-time">--:--:--</div>
+    <div class="clock-date" id="clock-date"></div>
+    <div class="clock-tz" id="clock-tz"></div>
+  </div>
 </aside><script>
 (function () {
   var dataEl = document.getElementById('side-cal-posts');
@@ -605,6 +685,48 @@
   });
 
   renderCal();
+})();
+
+(function () {
+  var timeEl = document.getElementById('clock-time');
+  var dateEl = document.getElementById('clock-date');
+  var tzEl = document.getElementById('clock-tz');
+  var seasonEl = document.getElementById('clock-season');
+  if (!timeEl) return;
+
+  function getSeasonName(s) {
+    if (!s) {
+      var m = new Date().getMonth();
+      s = (m === 11 || m === 0 || m === 1) ? 'winter' : (m <= 4 ? 'spring' : (m <= 7 ? 'summer' : 'autumn'));
+    }
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  window.updateClockSeason = function (s) {
+    if (seasonEl) seasonEl.textContent = getSeasonName(s);
+  };
+  window.updateClockSeason(window.getBlogSeason ? window.getBlogSeason() : null);
+
+  function updateClock() {
+    if (document.hidden) return;
+    var now = new Date();
+    timeEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    dateEl.textContent = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var offMin = -now.getTimezoneOffset();
+    var sign = offMin >= 0 ? '+' : '-';
+    var absH = Math.floor(Math.abs(offMin) / 60);
+    var absM = Math.abs(offMin) % 60;
+    var utcStr = 'UTC' + sign + absH + (absM ? ':' + String(absM).padStart(2, '0') : '');
+    tzEl.textContent = tz ? (tz + ' · ' + utcStr) : utcStr;
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) updateClock();
+  });
 })();
 </script><main class="main">
 <header class="page-header">
