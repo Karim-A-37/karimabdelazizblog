@@ -21,7 +21,7 @@
       <description>Setting up Wazuh SIEM with Suricata NIDS to detect port scans, SQL injection, XSS, and Tor connections using Emerging Threats rules.</description>
     </item>
     <item>
-      <title>Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Threat Detection</title>
+      <title>SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Autonomous Threat Detection</title>
       <link>https://karimabdelazizblog.tech/projects/wazuh/research-paper/</link>
       <pubDate>Mon, 15 Jun 2026 00:00:00 +0000</pubDate>
       <guid>https://karimabdelazizblog.tech/projects/wazuh/research-paper/</guid>

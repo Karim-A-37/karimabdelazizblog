@@ -26,7 +26,7 @@ FTP(File Transfer Protocol on port 21 TCP) is a protocol used to transfer files 
 To do this we will use auxiliary modules inside Metasploit:">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/posts/ejpt/day-6/enumeration/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.001498058700a4f1c993b47d20d1ee2ea58296b6359e54ef4f7333cbe2dc29ac.css" integrity="sha256-ABSYBYcApPHJk7R9INHuLqWClrY1nlTvT3Mzy&#43;LcKaw=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.0a0f7ec8868c9e3632a8e532dd66fc8c40a326fa1e841a7e312fdbf1f7831fd5.css" integrity="sha256-Cg9&#43;yIaMnjYyqOUy3Wb8jECjJvoehBp&#43;MS/b8feDH9U=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -54,7 +54,7 @@ To do this we will use auxiliary modules inside Metasploit:">
 <meta name="theme-color" content="#1a1a2e" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
 <script>
   try {
     if (!sessionStorage.getItem('karim_intro_done') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -221,8 +221,9 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     var sparks = [];
-    var slashDuration = 420;
-    var totalDuration = 1250;
+    var slashDuration = 780;
+    var splitDelay = 180;
+    var totalDuration = 1980;
     var start = performance.now();
     var splitTriggered = false;
 
@@ -265,7 +266,7 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
       if (p < 1) {
         spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
         seamGlow.style.opacity = String(0.35 + 0.65 * eased);
-      } else if (!splitTriggered) {
+      } else if (!splitTriggered && elapsed >= slashDuration + splitDelay) {
         splitTriggered = true;
         spawnSparks(W * 0.92, H * 0.08, 18);
         overlay.classList.add('is-splitting');
@@ -328,6 +329,9 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
   var count = window.innerWidth < 768 ? 9 : 16;
   var rafId = null;
 
+  var isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
+  var leftLimit = 0, rightStart = 0;
+
   var darkColors = [
     'rgba(34, 197, 94, 0.28)',
     'rgba(74, 222, 128, 0.22)',
@@ -341,6 +345,23 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
     'rgba(21, 128, 61, 0.16)'
   ];
 
+  function updateGutters() {
+    if (!isReadingPage) {
+      leftLimit = W;
+      rightStart = W;
+      return;
+    }
+    var mainEl = document.querySelector('main.main');
+    if (!mainEl) {
+      leftLimit = 0;
+      rightStart = W;
+      return;
+    }
+    var rect = mainEl.getBoundingClientRect();
+    leftLimit = Math.max(0, Math.floor(rect.left - 24));
+    rightStart = Math.min(W, Math.ceil(rect.right + 24));
+  }
+
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
@@ -348,11 +369,22 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateGutters();
   }
 
-  function makePetal(randomY) {
+  function makePetal(randomY, forcedSide) {
+    var side = forcedSide || (Math.random() < 0.5 ? 'left' : 'right');
+    var x;
+    if (isReadingPage && leftLimit >= 36) {
+      x = side === 'left'
+        ? Math.random() * Math.max(10, leftLimit - 8)
+        : rightStart + 8 + Math.random() * Math.max(10, W - rightStart - 16);
+    } else {
+      x = Math.random() * (W + 120) - 60;
+    }
     return {
-      x: Math.random() * (W + 120) - 60,
+      side: side,
+      x: x,
       y: randomY ? Math.random() * H : -25 - Math.random() * 60,
       size: 6 + Math.random() * 6,
       vx: -0.35 + Math.random() * 0.75,
@@ -376,7 +408,6 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
     ctx.scale(1, scaleY);
     ctx.fillStyle = color;
     ctx.beginPath();
-    
     ctx.moveTo(0, s * 0.6);
     ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
     ctx.lineTo(0, -s * 0.38);
@@ -388,7 +419,7 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
   }
 
   resize();
-  for (var i = 0; i < count; i++) petals.push(makePetal(true));
+  for (var i = 0; i < count; i++) petals.push(makePetal(true, i % 2 === 0 ? 'left' : 'right'));
   window.addEventListener('resize', resize);
 
   function tick() {
@@ -396,10 +427,25 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
       rafId = null;
       return;
     }
+    updateGutters();
+    ctx.clearRect(0, 0, W, H);
+
+    if (isReadingPage && leftLimit < 36) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
     var palette = isLight ? lightColors : darkColors;
 
-    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (isReadingPage) {
+      ctx.beginPath();
+      ctx.rect(0, 0, leftLimit, H);
+      ctx.rect(rightStart, 0, Math.max(0, W - rightStart), H);
+      ctx.clip();
+    }
+
     for (var i = 0; i < petals.length; i++) {
       var p = petals[i];
       p.phase += p.swayFreq;
@@ -408,11 +454,16 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
       p.angle += p.spin;
       p.flip += 0.015;
 
-      if (p.y > H + 30 || p.x < -80 || p.x > W + 80) {
-        petals[i] = makePetal(false);
+      var outOfSide = isReadingPage && (
+        (p.side === 'left' && p.x > leftLimit) ||
+        (p.side === 'right' && p.x < rightStart)
+      );
+      if (p.y > H + 30 || p.x < -80 || p.x > W + 80 || outOfSide) {
+        petals[i] = makePetal(false, p.side);
       }
       drawSakuraPetal(p, palette[p.colorIdx]);
     }
+    ctx.restore();
     rafId = requestAnimationFrame(tick);
   }
 
@@ -492,7 +543,7 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
     </nav>
 </header>
 <script id="side-cal-posts" type="application/json">
-[{"date":"2026-05-01","title":"Introduction to information gathering","url":"/posts/ejpt/day-0/introduction-to-information-gathering/","section":"posts"},{"date":"2025-10-31","title":"Lab 1 - Wazuh + Suricata IDS Setup","url":"/projects/wazuh/wazuh-lab-1-ids-setup/","section":"projects"},{"date":"2026-05-08","title":"Active Reconnaissance","url":"/posts/ejpt/day-1/active-reconnaissance/","section":"posts"},{"date":"2025-12-09","title":"Lab 2 - Malware Detection with Wazuh","url":"/projects/wazuh/wazuh-lab-2-malware-detection/","section":"projects"},{"date":"2026-05-25","title":"Lab 3 - SetChain: AI + Blockchain Threat Detection","url":"/projects/wazuh/wazuh-lab-3-setchain/","section":"projects"},{"date":"2026-05-01","title":"Passive Reconnaissance","url":"/posts/ejpt/day-1/passive-reconnaissance/","section":"posts"},{"date":"2026-05-14","title":"Network Primer","url":"/posts/ejpt/day-2/network-primer/","section":"posts"},{"date":"2026-05-30","title":"Host Discovery","url":"/posts/ejpt/day-3/host-discovery/","section":"posts"},{"date":"2026-06-04","title":"Port Scanning","url":"/posts/ejpt/day-4/port-scanning/","section":"posts"},{"date":"2026-06-13","title":"Scanning Optimization","url":"/posts/ejpt/day-5/scanning-optimization/","section":"posts"},{"date":"2026-08-27","title":"Enumeration","url":"/posts/ejpt/day-6/enumeration/","section":"posts"},{"date":"2026-06-15","title":"Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection","url":"/projects/wazuh/research-paper/","section":"projects"}]
+[{"date":"2026-05-01","title":"Introduction to information gathering","url":"/posts/ejpt/day-0/introduction-to-information-gathering/","section":"posts"},{"date":"2025-10-31","title":"Lab 1 - Wazuh + Suricata IDS Setup","url":"/projects/wazuh/wazuh-lab-1-ids-setup/","section":"projects"},{"date":"2026-05-08","title":"Active Reconnaissance","url":"/posts/ejpt/day-1/active-reconnaissance/","section":"posts"},{"date":"2025-12-09","title":"Lab 2 - Malware Detection with Wazuh","url":"/projects/wazuh/wazuh-lab-2-malware-detection/","section":"projects"},{"date":"2026-05-25","title":"Lab 3 - SetChain: AI + Blockchain Threat Detection","url":"/projects/wazuh/wazuh-lab-3-setchain/","section":"projects"},{"date":"2026-05-01","title":"Passive Reconnaissance","url":"/posts/ejpt/day-1/passive-reconnaissance/","section":"posts"},{"date":"2026-05-14","title":"Network Primer","url":"/posts/ejpt/day-2/network-primer/","section":"posts"},{"date":"2026-05-30","title":"Host Discovery","url":"/posts/ejpt/day-3/host-discovery/","section":"posts"},{"date":"2026-06-04","title":"Port Scanning","url":"/posts/ejpt/day-4/port-scanning/","section":"posts"},{"date":"2026-06-13","title":"Scanning Optimization","url":"/posts/ejpt/day-5/scanning-optimization/","section":"posts"},{"date":"2026-08-27","title":"Enumeration","url":"/posts/ejpt/day-6/enumeration/","section":"posts"},{"date":"2026-06-15","title":"SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Autonomous Threat Detection","url":"/projects/wazuh/research-paper/","section":"projects"}]
 </script>
 
 
@@ -521,7 +572,7 @@ Network Enumeration –» trying to find number of active hosts and IPs by using
     </div>
     <div class="stats-grid">
       <a href="/posts/" class="stat-box"><span class="stat-num">8</span><span class="stat-lbl">Notes</span></a>
-      <a href="/projects/" class="stat-box"><span class="stat-num">4</span><span class="stat-lbl">Projects</span></a>
+      <a href="/projects/" class="stat-box"><span class="stat-num">1</span><span class="stat-lbl">Project</span></a>
       <a href="/series/" class="stat-box"><span class="stat-num">2</span><span class="stat-lbl">Series</span></a>
       <a href="/tags/" class="stat-box"><span class="stat-num">24</span><span class="stat-lbl">Tags</span></a>
     </div>

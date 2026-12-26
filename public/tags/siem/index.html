@@ -10,7 +10,7 @@
 <meta name="description" content="Security notes, CTF writeups, and projects by Karim Abdelaziz">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/tags/siem/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.001498058700a4f1c993b47d20d1ee2ea58296b6359e54ef4f7333cbe2dc29ac.css" integrity="sha256-ABSYBYcApPHJk7R9INHuLqWClrY1nlTvT3Mzy&#43;LcKaw=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.0a0f7ec8868c9e3632a8e532dd66fc8c40a326fa1e841a7e312fdbf1f7831fd5.css" integrity="sha256-Cg9&#43;yIaMnjYyqOUy3Wb8jECjJvoehBp&#43;MS/b8feDH9U=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -39,7 +39,7 @@
 <meta name="theme-color" content="#1a1a2e" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
 <script>
   try {
     if (!sessionStorage.getItem('karim_intro_done') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -129,8 +129,9 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     var sparks = [];
-    var slashDuration = 420;
-    var totalDuration = 1250;
+    var slashDuration = 780;
+    var splitDelay = 180;
+    var totalDuration = 1980;
     var start = performance.now();
     var splitTriggered = false;
 
@@ -173,7 +174,7 @@
       if (p < 1) {
         spawnSparks((sx / 1000) * W, (sy / 1000) * H, 4);
         seamGlow.style.opacity = String(0.35 + 0.65 * eased);
-      } else if (!splitTriggered) {
+      } else if (!splitTriggered && elapsed >= slashDuration + splitDelay) {
         splitTriggered = true;
         spawnSparks(W * 0.92, H * 0.08, 18);
         overlay.classList.add('is-splitting');
@@ -236,6 +237,9 @@
   var count = window.innerWidth < 768 ? 9 : 16;
   var rafId = null;
 
+  var isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
+  var leftLimit = 0, rightStart = 0;
+
   var darkColors = [
     'rgba(34, 197, 94, 0.28)',
     'rgba(74, 222, 128, 0.22)',
@@ -249,6 +253,23 @@
     'rgba(21, 128, 61, 0.16)'
   ];
 
+  function updateGutters() {
+    if (!isReadingPage) {
+      leftLimit = W;
+      rightStart = W;
+      return;
+    }
+    var mainEl = document.querySelector('main.main');
+    if (!mainEl) {
+      leftLimit = 0;
+      rightStart = W;
+      return;
+    }
+    var rect = mainEl.getBoundingClientRect();
+    leftLimit = Math.max(0, Math.floor(rect.left - 24));
+    rightStart = Math.min(W, Math.ceil(rect.right + 24));
+  }
+
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
@@ -256,11 +277,22 @@
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    updateGutters();
   }
 
-  function makePetal(randomY) {
+  function makePetal(randomY, forcedSide) {
+    var side = forcedSide || (Math.random() < 0.5 ? 'left' : 'right');
+    var x;
+    if (isReadingPage && leftLimit >= 36) {
+      x = side === 'left'
+        ? Math.random() * Math.max(10, leftLimit - 8)
+        : rightStart + 8 + Math.random() * Math.max(10, W - rightStart - 16);
+    } else {
+      x = Math.random() * (W + 120) - 60;
+    }
     return {
-      x: Math.random() * (W + 120) - 60,
+      side: side,
+      x: x,
       y: randomY ? Math.random() * H : -25 - Math.random() * 60,
       size: 6 + Math.random() * 6,
       vx: -0.35 + Math.random() * 0.75,
@@ -284,7 +316,6 @@
     ctx.scale(1, scaleY);
     ctx.fillStyle = color;
     ctx.beginPath();
-    
     ctx.moveTo(0, s * 0.6);
     ctx.bezierCurveTo(-s * 0.85, s * 0.2, -s * 0.65, -s * 0.7, -s * 0.16, -s * 0.62);
     ctx.lineTo(0, -s * 0.38);
@@ -296,7 +327,7 @@
   }
 
   resize();
-  for (var i = 0; i < count; i++) petals.push(makePetal(true));
+  for (var i = 0; i < count; i++) petals.push(makePetal(true, i % 2 === 0 ? 'left' : 'right'));
   window.addEventListener('resize', resize);
 
   function tick() {
@@ -304,10 +335,25 @@
       rafId = null;
       return;
     }
+    updateGutters();
+    ctx.clearRect(0, 0, W, H);
+
+    if (isReadingPage && leftLimit < 36) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
     var isLight = document.documentElement.getAttribute('data-theme') === 'light';
     var palette = isLight ? lightColors : darkColors;
 
-    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    if (isReadingPage) {
+      ctx.beginPath();
+      ctx.rect(0, 0, leftLimit, H);
+      ctx.rect(rightStart, 0, Math.max(0, W - rightStart), H);
+      ctx.clip();
+    }
+
     for (var i = 0; i < petals.length; i++) {
       var p = petals[i];
       p.phase += p.swayFreq;
@@ -316,11 +362,16 @@
       p.angle += p.spin;
       p.flip += 0.015;
 
-      if (p.y > H + 30 || p.x < -80 || p.x > W + 80) {
-        petals[i] = makePetal(false);
+      var outOfSide = isReadingPage && (
+        (p.side === 'left' && p.x > leftLimit) ||
+        (p.side === 'right' && p.x < rightStart)
+      );
+      if (p.y > H + 30 || p.x < -80 || p.x > W + 80 || outOfSide) {
+        petals[i] = makePetal(false, p.side);
       }
       drawSakuraPetal(p, palette[p.colorIdx]);
     }
+    ctx.restore();
     rafId = requestAnimationFrame(tick);
   }
 
@@ -400,7 +451,7 @@
     </nav>
 </header>
 <script id="side-cal-posts" type="application/json">
-[{"date":"2026-05-01","title":"Introduction to information gathering","url":"/posts/ejpt/day-0/introduction-to-information-gathering/","section":"posts"},{"date":"2025-10-31","title":"Lab 1 - Wazuh + Suricata IDS Setup","url":"/projects/wazuh/wazuh-lab-1-ids-setup/","section":"projects"},{"date":"2026-05-08","title":"Active Reconnaissance","url":"/posts/ejpt/day-1/active-reconnaissance/","section":"posts"},{"date":"2025-12-09","title":"Lab 2 - Malware Detection with Wazuh","url":"/projects/wazuh/wazuh-lab-2-malware-detection/","section":"projects"},{"date":"2026-05-25","title":"Lab 3 - SetChain: AI + Blockchain Threat Detection","url":"/projects/wazuh/wazuh-lab-3-setchain/","section":"projects"},{"date":"2026-05-01","title":"Passive Reconnaissance","url":"/posts/ejpt/day-1/passive-reconnaissance/","section":"posts"},{"date":"2026-05-14","title":"Network Primer","url":"/posts/ejpt/day-2/network-primer/","section":"posts"},{"date":"2026-05-30","title":"Host Discovery","url":"/posts/ejpt/day-3/host-discovery/","section":"posts"},{"date":"2026-06-04","title":"Port Scanning","url":"/posts/ejpt/day-4/port-scanning/","section":"posts"},{"date":"2026-06-13","title":"Scanning Optimization","url":"/posts/ejpt/day-5/scanning-optimization/","section":"posts"},{"date":"2026-08-27","title":"Enumeration","url":"/posts/ejpt/day-6/enumeration/","section":"posts"},{"date":"2026-06-15","title":"Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Threat Detection","url":"/projects/wazuh/research-paper/","section":"projects"}]
+[{"date":"2026-05-01","title":"Introduction to information gathering","url":"/posts/ejpt/day-0/introduction-to-information-gathering/","section":"posts"},{"date":"2025-10-31","title":"Lab 1 - Wazuh + Suricata IDS Setup","url":"/projects/wazuh/wazuh-lab-1-ids-setup/","section":"projects"},{"date":"2026-05-08","title":"Active Reconnaissance","url":"/posts/ejpt/day-1/active-reconnaissance/","section":"posts"},{"date":"2025-12-09","title":"Lab 2 - Malware Detection with Wazuh","url":"/projects/wazuh/wazuh-lab-2-malware-detection/","section":"projects"},{"date":"2026-05-25","title":"Lab 3 - SetChain: AI + Blockchain Threat Detection","url":"/projects/wazuh/wazuh-lab-3-setchain/","section":"projects"},{"date":"2026-05-01","title":"Passive Reconnaissance","url":"/posts/ejpt/day-1/passive-reconnaissance/","section":"posts"},{"date":"2026-05-14","title":"Network Primer","url":"/posts/ejpt/day-2/network-primer/","section":"posts"},{"date":"2026-05-30","title":"Host Discovery","url":"/posts/ejpt/day-3/host-discovery/","section":"posts"},{"date":"2026-06-04","title":"Port Scanning","url":"/posts/ejpt/day-4/port-scanning/","section":"posts"},{"date":"2026-06-13","title":"Scanning Optimization","url":"/posts/ejpt/day-5/scanning-optimization/","section":"posts"},{"date":"2026-08-27","title":"Enumeration","url":"/posts/ejpt/day-6/enumeration/","section":"posts"},{"date":"2026-06-15","title":"SetChain: Integrated SIEM/XDR, 5-Layer AI \u0026 Blockchain Autonomous Threat Detection","url":"/projects/wazuh/research-paper/","section":"projects"}]
 </script>
 
 
@@ -429,7 +480,7 @@
     </div>
     <div class="stats-grid">
       <a href="/posts/" class="stat-box"><span class="stat-num">8</span><span class="stat-lbl">Notes</span></a>
-      <a href="/projects/" class="stat-box"><span class="stat-num">4</span><span class="stat-lbl">Projects</span></a>
+      <a href="/projects/" class="stat-box"><span class="stat-num">1</span><span class="stat-lbl">Project</span></a>
       <a href="/series/" class="stat-box"><span class="stat-num">2</span><span class="stat-lbl">Series</span></a>
       <a href="/tags/" class="stat-box"><span class="stat-num">24</span><span class="stat-lbl">Tags</span></a>
     </div>
@@ -593,15 +644,17 @@ It is totally free tool. Wazuh enhances threat detection, incident response, and
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Threat Detection
+    <h2 class="entry-hint-parent">SetChain: Integrated SIEM/XDR, 5-Layer AI &amp; Blockchain Autonomous Threat Detection
     </h2>
   </header>
   <div class="entry-content">
-    <p> GRADUATION RESEARCH PAPER · 2026 Author: Karim Abdelaziz  ·  Affiliation: Dept. of Cybersecurity, Alexandria National University  ·  Repository: github.com/Karim-A-37/Wazuh 🖨️ Print / Save Paper PDF ← All Wazuh Labs 📋Abstract Modern Security Operations Centers (SOCs) face three compounding challenges: overwhelming alert fatigue from noisy network sensors, fragmented visibility between perimeter intrusion detection and endpoint telemetry, and mutable audit logs that can be tampered with after a breach. This paper presents SetChain, an end-to-end automated threat detection, triage, and immutable response architecture built atop Wazuh SIEM/XDR and Suricata NIDS. Across three progressive implementation phases—network intrusion detection, multi-layered endpoint malware defense, and autonomous AI-blockchain orchestration—SetChain filters low-value telemetry at the Wazuh Manager, evaluates high-signal events through a 5-layer AI pipeline (Isolation Forest anomaly detection, XGBoost classification, MITRE/CVE enrichment, LLM playbook synthesis, and a RAG-enabled SOC analyst assistant), packages indicators in STIX 2.1, stores forensic artifacts on IPFS, anchors cryptographic hashes onto a Hyperledger Fabric permissioned ledger, and triggers automated Wazuh Active Response containment.
+    <p>I. Introduction Enterprise security monitoring frequently suffers from disconnected tooling: network intrusion detection systems (NIDS) emit thousands of alerts per hour without host context, while endpoint agents record file and process events in isolation. Moreover, traditional centralized SIEM databases remain vulnerable to privileged log alteration, undermining forensic provenance during incident response.
+SetChain addresses four concrete operational gaps observed in real SOC deployments:
+Alert Fatigue: High-volume Suricata rules (such as ET INFO HTTP parameter rules) flood analysts unless rate-limited before orchestration. Perimeter–Endpoint Blindness: Network alerts must be correlated with host-level File Integrity Monitoring (FIM), Sysmon process trees, and malware hash lookups. Slow Manual Triage: Translating raw JSON alerts into actionable containment commands introduces critical dwell time. Log Mutability: Security teams need tamper-evident provenance proving when an indicator was observed and what automated action was executed. II. System Architecture &amp; Testbed Topology SetChain unifies network sensing, endpoint telemetry, SOAR workflow automation, AI triage, and permissioned blockchain immutability into a single closed-loop pipeline. Telemetry from Suricata NIDS and Wazuh Agents converges at the Wazuh Manager, where a custom Smart Alert Filter enforces rate limits before forwarding high-signal events to n8n.
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2026-06-15 00:00:00 +0000 UTC'>June 15, 2026</span>&nbsp;·&nbsp;<span>6 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
-  <a class="entry-link" aria-label="post link to Research Paper — SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Threat Detection" href="https://karimabdelazizblog.tech/projects/wazuh/research-paper/"></a>
+  <footer class="entry-footer"><span title='2026-06-15 00:00:00 +0000 UTC'>June 15, 2026</span>&nbsp;·&nbsp;<span>5 min</span>&nbsp;·&nbsp;<span>Karim Abdelaziz</span></footer>
+  <a class="entry-link" aria-label="post link to SetChain: Integrated SIEM/XDR, 5-Layer AI & Blockchain Autonomous Threat Detection" href="https://karimabdelazizblog.tech/projects/wazuh/research-paper/"></a>
 </article>
     </main>
     
