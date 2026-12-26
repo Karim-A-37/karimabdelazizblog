@@ -38,7 +38,7 @@
       document.documentElement.classList.remove('intro-pending');
       overlay.classList.remove('is-exiting');
       overlay.style.display = 'none';
-    }, 450));
+    }, 920));
   }
 
   function onKey(e) {
@@ -124,7 +124,7 @@
           } else {
             addPromptLine(function () {
               addOutputLine('[+] Mounting knowledge base... OK', 'is-accent');
-              timers.push(setTimeout(finishIntro, 420));
+              timers.push(setTimeout(finishIntro, 650));
             }, './launch_blog.sh');
           }
         }

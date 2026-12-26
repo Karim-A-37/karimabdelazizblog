@@ -103,6 +103,16 @@
       {{- end }}
     </div>
   </div>
+
+  <div class="widget-card clock-widget">
+    <div class="widget-card__header">
+      <span>Local Time</span>
+      <span class="clock-season" id="clock-season"></span>
+    </div>
+    <div class="clock-time" id="clock-time">--:--:--</div>
+    <div class="clock-date" id="clock-date"></div>
+    <div class="clock-tz" id="clock-tz"></div>
+  </div>
 </aside>
 {{- end -}}
 
@@ -181,6 +191,48 @@
   });
 
   renderCal();
+})();
+
+(function () {
+  var timeEl = document.getElementById('clock-time');
+  var dateEl = document.getElementById('clock-date');
+  var tzEl = document.getElementById('clock-tz');
+  var seasonEl = document.getElementById('clock-season');
+  if (!timeEl) return;
+
+  function getSeasonName(s) {
+    if (!s) {
+      var m = new Date().getMonth();
+      s = (m === 11 || m === 0 || m === 1) ? 'winter' : (m <= 4 ? 'spring' : (m <= 7 ? 'summer' : 'autumn'));
+    }
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  window.updateClockSeason = function (s) {
+    if (seasonEl) seasonEl.textContent = getSeasonName(s);
+  };
+  window.updateClockSeason(window.getBlogSeason ? window.getBlogSeason() : null);
+
+  function updateClock() {
+    if (document.hidden) return;
+    var now = new Date();
+    timeEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    dateEl.textContent = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var offMin = -now.getTimezoneOffset();
+    var sign = offMin >= 0 ? '+' : '-';
+    var absH = Math.floor(Math.abs(offMin) / 60);
+    var absM = Math.abs(offMin) % 60;
+    var utcStr = 'UTC' + sign + absH + (absM ? ':' + String(absM).padStart(2, '0') : '');
+    tzEl.textContent = tz ? (tz + ' · ' + utcStr) : utcStr;
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) updateClock();
+  });
 })();
 </script>
 {{- end -}}
