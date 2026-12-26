@@ -10,7 +10,7 @@
 <meta name="description" content="Verified certifications &amp; credentials — visually organized by security, networking, cloud, and quantum domains.">
 <meta name="author" content="Karim Abdelaziz">
 <link rel="canonical" href="https://karimabdelazizblog.tech/certs/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.c9774e8758056d231ee65f8b99bfce88e785508c28b12f8f7b19014a65b671e1.css" integrity="sha256-yXdOh1gFbSMe5l&#43;Lmb/OiOeFUIwosS&#43;PexkBSmW2ceE=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.67bee044808436a5b80cda946ff83a8ba3dcda14d7b3770cc396d4a4af7e49fd.css" integrity="sha256-Z77gRICENqW4DNqUb/g6i6Pc2hTXs3cMw5bUpK9&#43;Sf0=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://karimabdelazizblog.tech/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://karimabdelazizblog.tech/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://karimabdelazizblog.tech/favicon-32x32.png">
@@ -1529,9 +1529,19 @@
   rafId = requestAnimationFrame(tick);
 })();
 </script>
-<div id="cc-dot" aria-hidden="true"></div>
-<div id="cc-ring" aria-hidden="true"></div>
-<div id="cc-label" aria-hidden="true"></div>
+<div id="cc-aura" aria-hidden="true"></div>
+<div id="cc-pointer" aria-hidden="true">
+  <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path class="cc-ptr-body" d="M3 2.5L21 11.2L12.6 13.6L9.4 22.2L3 2.5Z" stroke-width="1.55" stroke-linejoin="round"/>
+    <path class="cc-ptr-spine" d="M4.6 4.4L11.5 12.2" stroke-width="1.15" stroke-linecap="round"/>
+    <circle class="cc-ptr-tip" cx="3" cy="2.5" r="1.45"/>
+  </svg>
+</div>
+<div id="cc-ibeam" aria-hidden="true"></div>
+<div id="cc-hud" aria-hidden="true">
+  <span class="cc-hud__tag" id="cc-hud-tag"></span>
+  <span class="cc-hud__sub" id="cc-hud-sub"></span>
+</div>
 <div id="cc-fx" aria-hidden="true"></div>
 
 <script>
@@ -1539,19 +1549,23 @@
   if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var dot = document.getElementById('cc-dot');
-  var ring = document.getElementById('cc-ring');
-  var labelEl = document.getElementById('cc-label');
+  var aura = document.getElementById('cc-aura');
+  var ptr = document.getElementById('cc-pointer');
+  var ibeam = document.getElementById('cc-ibeam');
+  var hud = document.getElementById('cc-hud');
+  var hudTag = document.getElementById('cc-hud-tag');
+  var hudSub = document.getElementById('cc-hud-sub');
   var fxLayer = document.getElementById('cc-fx');
-  if (!dot || !ring || !labelEl || !fxLayer) return;
+  if (!aura || !ptr || !ibeam || !hud || !hudTag || !hudSub || !fxLayer) return;
 
   var active = false;
   var visible = false;
   var mx = -100, my = -100;
-  var rx = -100, ry = -100;
+  var ax = -100, ay = -100;
   var lastX = -100, lastY = -100;
   var curState = '';
-  var curLabel = '';
+  var curTag = '';
+  var curSub = '';
   var hoverEl = null;
   var sparkPool = [];
   var sparkIdx = 0;
@@ -1563,6 +1577,12 @@
     sparkPool.push(sp);
   }
 
+  function trimText(str, max) {
+    var s = (str || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    return s.length > max ? s.slice(0, max - 1) + '\u2026' : s;
+  }
+
   function showCursor() {
     if (!active) {
       active = true;
@@ -1570,110 +1590,310 @@
     }
     if (!visible) {
       visible = true;
-      dot.style.opacity = '1';
-      ring.style.opacity = '1';
+      ptr.style.opacity = '1';
     }
   }
 
   function hideCursor() {
     visible = false;
-    dot.style.opacity = '0';
-    ring.style.opacity = '0';
-    labelEl.classList.remove('is-shown');
+    ptr.style.opacity = '0';
+    aura.style.opacity = '0';
+    ibeam.style.opacity = '0';
+    hud.classList.remove('is-shown');
   }
 
   function resolveHoverContext(target) {
-    if (!target || !target.closest) return { state: '', label: '', mag: null };
+    if (!target || !target.closest) return { state: '', tag: '', sub: '', mag: null };
 
     var themeBtn = target.closest('#theme-toggle');
     if (themeBtn) {
       var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-      return { state: 'is-action', label: isDark ? 'Light \u2600' : 'Dark \u263E', mag: themeBtn };
+      return {
+        state: 'is-action',
+        tag: '> THEME',
+        sub: isDark ? 'Switch to Light Mode \u2600' : 'Switch to Dark Mode \u263E',
+        mag: themeBtn
+      };
     }
 
     var seasonBtn = target.closest('.season-pt');
     if (seasonBtn) {
       var m = seasonBtn.getAttribute('data-season-mode');
-      var map = {
-        auto: 'Auto',
-        winter: 'Winter \u2744',
-        spring: 'Spring \u273F',
-        summer: 'Summer \u2600',
-        autumn: 'Autumn \uD83C\uDF42'
+      var smap = {
+        auto: ['> SEASON \u00B7 AUTO', 'Matches current calendar season'],
+        winter: ['> SEASON \u00B7 WINTER \u2744', 'Snowflakes & diamond frost crystals'],
+        spring: ['> SEASON \u00B7 SPRING \u273F', 'Fluttering butterflies & sakura petals'],
+        summer: ['> SEASON \u00B7 SUMMER \u2600', 'Gliding dragonflies & dandelion seeds'],
+        autumn: ['> SEASON \u00B7 AUTUMN \uD83C\uDF42', '5-lobed maple & wind-swept oak leaves']
       };
-      return { state: 'is-action', label: map[m] || 'Season', mag: seasonBtn };
+      var pair = smap[m] || ['> SEASON', 'Select background season'];
+      return { state: 'is-action', tag: pair[0], sub: pair[1], mag: seasonBtn };
     }
 
     var calDay = target.closest('.cal-day.has-post');
-    if (calDay) return { state: 'is-action', label: 'Posts \u2022', mag: calDay };
+    if (calDay) {
+      var calInfo = calDay.getAttribute('title') || calDay.getAttribute('data-date') || 'View posts from this day';
+      return { state: 'is-action', tag: '> PUBLISH DATE', sub: trimText(calInfo, 42), mag: calDay };
+    }
+
+    var calNav = target.closest('.cal-nav button');
+    if (calNav) {
+      var isPrev = calNav.id === 'cal-prev' || /prev|</i.test((calNav.textContent || '') + (calNav.getAttribute('aria-label') || ''));
+      return { state: 'is-action', tag: '> CALENDAR', sub: isPrev ? 'Previous Month' : 'Next Month', mag: calNav };
+    }
 
     var copyBtn = target.closest('.copy-code');
-    if (copyBtn) return { state: 'is-action', label: 'Copy Code', mag: copyBtn };
+    if (copyBtn) return { state: 'is-action', tag: '> CLIPBOARD', sub: 'Copy code snippet', mag: copyBtn };
 
     var paperLink = target.closest('.featured-paper-link');
-    if (paperLink) return { state: 'is-card', label: 'Research Paper \u2192', mag: null };
+    if (paperLink) {
+      return {
+        state: 'is-card',
+        tag: '> PREPRINT \u00B7 SETCHAIN',
+        sub: 'SIEM/XDR \u00B7 5-Layer AI & Blockchain Paper',
+        mag: null
+      };
+    }
 
     var postEntry = target.closest('.post-entry');
-    if (postEntry) return { state: 'is-card', label: 'Read \u2192', mag: null };
+    if (postEntry) {
+      var titleEl = postEntry.querySelector('.entry-header h2');
+      var footerEl = postEntry.querySelector('.entry-footer');
+      var title = titleEl ? titleEl.textContent : 'Article';
+      var footerTxt = footerEl ? footerEl.textContent : '';
+      var minMatch = footerTxt.match(/\d+\s*min/i);
+      return {
+        state: 'is-card',
+        tag: minMatch ? ('> READ \u00B7 ' + minMatch[0].toUpperCase()) : '> OPEN ARTICLE',
+        sub: trimText(title, 44),
+        mag: null
+      };
+    }
 
     var certCard = target.closest('.cert-card');
-    if (certCard) return { state: 'is-card', label: 'Certificate \u2197', mag: null };
+    if (certCard) {
+      var verEl = certCard.querySelector('.cert-card__verified');
+      var domEl = certCard.querySelector('.cert-card__domain');
+      var issEl = certCard.querySelector('.cert-card__issuer');
+      var cTitleEl = certCard.querySelector('.cert-card__title');
+      var meta = (verEl ? verEl.textContent : (domEl ? domEl.textContent : 'VERIFIED'));
+      var subTxt = issEl ? issEl.textContent : (cTitleEl ? cTitleEl.textContent : 'View Credential');
+      return {
+        state: 'is-card',
+        tag: '> CERT \u00B7 ' + trimText(meta, 24).toUpperCase(),
+        sub: trimText(subTxt, 44),
+        mag: null
+      };
+    }
 
-    var dlLink = target.closest('a[href$=".pdf"], a[href$=".docx"]');
-    if (dlLink) return { state: 'is-action', label: 'Download \u2193', mag: dlLink };
+    var seriesPill = target.closest('.series-pill');
+    if (seriesPill) {
+      var cntEl = seriesPill.querySelector('.series-pill__cnt');
+      var cnt = cntEl ? cntEl.textContent.trim() : '';
+      var sName = seriesPill.textContent.replace(cnt, '').trim();
+      return {
+        state: 'is-link',
+        tag: cnt ? ('> SERIES \u00B7 ' + cnt + ' NOTES') : '> SERIES',
+        sub: 'Explore ' + trimText(sName, 26) + ' series',
+        mag: null
+      };
+    }
 
-    var zoomImg = target.closest('.post-content img');
-    if (zoomImg) return { state: 'is-action', label: 'Zoom', mag: null };
+    var topicChip = target.closest('.topic-chip');
+    if (topicChip) {
+      return {
+        state: 'is-link',
+        tag: '> TOPIC TAG',
+        sub: 'Filter posts tagged ' + trimText(topicChip.textContent, 28),
+        mag: null
+      };
+    }
 
-    var graphCanvas = target.closest('#knowledge-graph, #toc-graph-canvas, .graph-canvas-wrap canvas');
-    if (graphCanvas) return { state: 'is-graph', label: 'Explore Graph', mag: null };
+    var kbLink = target.closest('.kb-link');
+    if (kbLink) {
+      var isPdf = /\.pdf/i.test(kbLink.getAttribute('href') || '');
+      return {
+        state: 'is-link',
+        tag: isPdf ? '> DOWNLOAD \u00B7 PDF' : '> QUICK JUMP',
+        sub: trimText(kbLink.textContent, 36),
+        mag: null
+      };
+    }
 
-    var inputEl = target.closest('input, textarea');
-    if (inputEl) return { state: 'is-text', label: 'Type', mag: null };
+    var menuLink = target.closest('#menu a');
+    if (menuLink) {
+      var mLabel = trimText(menuLink.textContent, 24);
+      var navMap = {
+        notes: 'eJPT, Pentesting & Security Write-ups',
+        projects: 'Wazuh SIEM/XDR Labs & SetChain Research',
+        graph: 'Interactive Knowledge Graph Explorer',
+        search: 'Instant Full-Text Note Search',
+        archive: 'Timeline of All Published Notes',
+        certs: 'Verified Security & Cloud Credentials',
+        about: 'Karim Abdelaziz \u00B7 B.Sc. Cybersecurity'
+      };
+      var mKey = mLabel.toLowerCase();
+      return {
+        state: 'is-link',
+        tag: '> NAV \u00B7 ' + mLabel.toUpperCase(),
+        sub: navMap[mKey] || ('Open ' + mLabel),
+        mag: null
+      };
+    }
+
+    var logoLink = target.closest('.logo a');
+    if (logoLink) {
+      return { state: 'is-link', tag: '> ROOT \u00B7 HOME', sub: "Return to Karim's Blog", mag: null };
+    }
+
+    var socialLink = target.closest('.social-icons a');
+    if (socialLink) {
+      var sHint = socialLink.getAttribute('title') || socialLink.getAttribute('aria-label') || '';
+      if (!sHint && socialLink.href) {
+        try { sHint = new URL(socialLink.href).hostname.replace(/^www\./, ''); } catch (e) {}
+      }
+      return {
+        state: 'is-link',
+        tag: '> PROFILE \u2197',
+        sub: 'Open ' + trimText(sHint || 'Profile', 30),
+        mag: socialLink
+      };
+    }
 
     var tocLink = target.closest('#TableOfContents a, .toc a');
-    if (tocLink) return { state: 'is-link', label: 'Jump \u2193', mag: null };
+    if (tocLink) {
+      return { state: 'is-link', tag: '> JUMP SECTION \u2193', sub: trimText(tocLink.textContent, 42), mag: null };
+    }
+
+    var seriesNav = target.closest('.series-nav__item a, .series-nav__btn');
+    if (seriesNav) {
+      return { state: 'is-link', tag: '> SERIES STEP', sub: trimText(seriesNav.textContent, 42), mag: null };
+    }
+
+    var dlLink = target.closest('a[href$=".pdf"], a[href$=".docx"]');
+    if (dlLink) {
+      var isDocx = /\.docx$/i.test(dlLink.getAttribute('href') || '');
+      return {
+        state: 'is-action',
+        tag: isDocx ? '> DOWNLOAD \u00B7 DOCX' : '> DOWNLOAD \u00B7 PDF',
+        sub: trimText(dlLink.textContent || 'Document', 42),
+        mag: dlLink
+      };
+    }
+
+    var zoomImg = target.closest('.post-content img');
+    if (zoomImg) {
+      return {
+        state: 'is-action',
+        tag: '> INSPECT IMAGE',
+        sub: zoomImg.alt ? ('Zoom: ' + trimText(zoomImg.alt, 36)) : 'Click to expand lightbox',
+        mag: null
+      };
+    }
+
+    var graphCanvas = target.closest('#knowledge-graph, #toc-graph-canvas, .graph-canvas-wrap canvas');
+    if (graphCanvas) {
+      return {
+        state: 'is-graph',
+        tag: '> GRAPH ENGINE',
+        sub: 'Drag nodes \u00B7 Scroll to zoom \u00B7 Click to open',
+        mag: null
+      };
+    }
+
+    var inputEl = target.closest('input, textarea');
+    if (inputEl) {
+      var ph = inputEl.getAttribute('placeholder');
+      return {
+        state: 'is-text',
+        tag: '> INPUT',
+        sub: ph ? trimText(ph, 36) : 'Click to type',
+        mag: null
+      };
+    }
 
     var extLink = target.closest('a[target="_blank"]');
     if (extLink) {
-      var isSmall = extLink.offsetWidth < 72 && extLink.offsetHeight < 52;
-      return { state: 'is-link', label: 'External \u2197', mag: isSmall ? extLink : null };
+      var host = '';
+      try { host = new URL(extLink.href).hostname.replace(/^www\./, ''); } catch (e) {}
+      var extTxt = trimText(extLink.textContent, 26);
+      return {
+        state: 'is-link',
+        tag: '> EXTERNAL \u2197',
+        sub: host ? (host + (extTxt ? ' \u00B7 ' + extTxt : '')) : (extTxt || 'Open external link'),
+        mag: (extLink.offsetWidth < 72 && extLink.offsetHeight < 52) ? extLink : null
+      };
     }
 
     var linkEl = target.closest('a[href]');
     if (linkEl) {
-      var smallLink = linkEl.offsetWidth < 72 && linkEl.offsetHeight < 52;
-      return { state: 'is-link', label: 'Open \u2192', mag: smallLink ? linkEl : null };
+      var lTxt = trimText(linkEl.textContent || linkEl.getAttribute('aria-label') || 'Navigate', 40);
+      return {
+        state: 'is-link',
+        tag: '> OPEN LINK \u2192',
+        sub: lTxt,
+        mag: (linkEl.offsetWidth < 72 && linkEl.offsetHeight < 52) ? linkEl : null
+      };
     }
 
     var summaryEl = target.closest('summary');
-    if (summaryEl) return { state: 'is-action', label: 'Toggle', mag: null };
+    if (summaryEl) {
+      return { state: 'is-action', tag: '> TOGGLE PANEL', sub: trimText(summaryEl.textContent, 36), mag: null };
+    }
 
     var btnEl = target.closest('button, [role="button"]');
     if (btnEl) {
-      var smallBtn = btnEl.offsetWidth < 90 && btnEl.offsetHeight < 52;
-      return { state: 'is-action', label: 'Click', mag: smallBtn ? btnEl : null };
+      var bTxt = trimText(btnEl.textContent || btnEl.getAttribute('aria-label') || 'Click', 36);
+      return {
+        state: 'is-action',
+        tag: '> ACTION',
+        sub: bTxt,
+        mag: (btnEl.offsetWidth < 90 && btnEl.offsetHeight < 52) ? btnEl : null
+      };
     }
 
-    var codeEl = target.closest('pre, code');
-    if (codeEl) return { state: 'is-code', label: '', mag: null };
+    var preEl = target.closest('pre');
+    if (preEl) {
+      var codeChild = preEl.querySelector('code');
+      var lang = codeChild ? (codeChild.getAttribute('data-lang') || '') : '';
+      if (!lang && codeChild && codeChild.className) {
+        var lm = codeChild.className.match(/language-([a-z0-9_-]+)/i);
+        if (lm) lang = lm[1];
+      }
+      return {
+        state: 'is-code',
+        tag: lang ? ('> CODE \u00B7 ' + lang.toUpperCase()) : '> CODE BLOCK',
+        sub: 'Highlight to copy or use Copy button',
+        mag: null
+      };
+    }
 
-    return { state: '', label: '', mag: null };
+    return { state: '', tag: '', sub: '', mag: null };
   }
 
   function applyContext(ctx) {
     if (ctx.state !== curState) {
-      if (curState) ring.classList.remove(curState);
-      if (ctx.state) ring.classList.add(ctx.state);
+      if (curState) {
+        ptr.classList.remove(curState);
+        aura.classList.remove(curState);
+      }
+      if (ctx.state) {
+        ptr.classList.add(ctx.state);
+        aura.classList.add(ctx.state);
+      }
       curState = ctx.state;
+      ibeam.style.opacity = (visible && curState === 'is-text') ? '1' : '0';
+      if (visible) ptr.style.opacity = (curState === 'is-text') ? '0' : '1';
     }
-    if (ctx.label !== curLabel) {
-      curLabel = ctx.label;
-      if (curLabel) {
-        labelEl.textContent = curLabel;
-        labelEl.classList.add('is-shown');
+    if (ctx.tag !== curTag || ctx.sub !== curSub) {
+      curTag = ctx.tag;
+      curSub = ctx.sub;
+      if (curTag || curSub) {
+        hudTag.textContent = curTag;
+        hudSub.textContent = curSub;
+        hud.classList.add('is-shown');
       } else {
-        labelEl.classList.remove('is-shown');
+        hud.classList.remove('is-shown');
       }
     }
     hoverEl = ctx.mag;
@@ -1710,7 +1930,7 @@
     my = e.clientY;
 
     var speed = Math.hypot(mx - lastX, my - lastY);
-    if (lastX > 0 && speed > 18) {
+    if (lastX > 0 && speed > 22) {
       spawnSpark(mx, my);
     }
     lastX = mx;
@@ -1722,14 +1942,14 @@
   document.addEventListener('pointerdown', function (e) {
     if (e.pointerType !== 'mouse') return;
     showCursor();
-    dot.classList.add('is-down');
-    ring.classList.add('is-down');
+    ptr.classList.add('is-down');
+    aura.classList.add('is-down');
     spawnRipple(e.clientX, e.clientY);
   }, { passive: true });
 
   document.addEventListener('pointerup', function () {
-    dot.classList.remove('is-down');
-    ring.classList.remove('is-down');
+    ptr.classList.remove('is-down');
+    aura.classList.remove('is-down');
   }, { passive: true });
 
   document.addEventListener('mouseleave', hideCursor);
@@ -1737,34 +1957,36 @@
 
   function frame() {
     if (visible) {
-      dot.style.transform = 'translate3d(' + mx + 'px, ' + my + 'px, 0) translate(-50%, -50%) rotate(45deg)';
+      ptr.style.transform = 'translate3d(' + (mx - 3) + 'px, ' + (my - 2.5) + 'px, 0)';
+      if (curState === 'is-text') {
+        ibeam.style.transform = 'translate3d(' + mx + 'px, ' + my + 'px, 0) translate(-50%, -50%)';
+      }
 
       var tx = mx;
       var ty = my;
       if (hoverEl && document.contains(hoverEl)) {
         var r = hoverEl.getBoundingClientRect();
-        var cx = r.left + r.width * 0.5;
-        var cy = r.top + r.height * 0.5;
-        tx = mx + (cx - mx) * 0.22;
-        ty = my + (cy - my) * 0.22;
+        tx = mx + (r.left + r.width * 0.5 - mx) * 0.24;
+        ty = my + (r.top + r.height * 0.5 - my) * 0.24;
       }
 
-      rx += (tx - rx) * 0.2;
-      ry += (ty - ry) * 0.2;
-      ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px, ' + ry.toFixed(1) + 'px, 0) translate(-50%, -50%)';
+      ax += (tx - ax) * 0.22;
+      ay += (ty - ay) * 0.22;
+      aura.style.transform = 'translate3d(' + ax.toFixed(1) + 'px, ' + ay.toFixed(1) + 'px, 0) translate(-50%, -50%)';
+      aura.style.opacity = (curState && curState !== 'is-text') ? '1' : '0';
 
-      if (curLabel) {
+      if (curTag || curSub) {
         var vw = window.innerWidth;
         var vh = window.innerHeight;
-        var lx = mx + 18;
-        var ly = my + 18;
-        var flipX = lx > vw - 140;
-        var flipY = ly > vh - 48;
+        var lx = mx + 22;
+        var ly = my + 24;
+        var flipX = lx > vw - 250;
+        var flipY = ly > vh - 76;
         var txPct = flipX ? '-100%' : '0%';
         var tyPct = flipY ? '-100%' : '0%';
         if (flipX) lx = mx - 14;
         if (flipY) ly = my - 14;
-        labelEl.style.transform = 'translate3d(' + lx + 'px, ' + ly + 'px, 0) translate(' + txPct + ', ' + tyPct + ')';
+        hud.style.transform = 'translate3d(' + lx + 'px, ' + ly + 'px, 0) translate(' + txPct + ', ' + tyPct + ')';
       }
     }
     requestAnimationFrame(frame);
