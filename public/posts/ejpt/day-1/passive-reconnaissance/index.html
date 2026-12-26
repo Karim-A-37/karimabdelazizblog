@@ -318,7 +318,7 @@ host tool → DNS lookup utility, we use to convert names into IPs and vice vers
   var count = window.innerWidth < 768 ? 9 : 16;
   var rafId = null;
 
-  var isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
+  var isReadingPage = false;
   var leftLimit = 0, rightStart = 0;
 
   var darkColors = [
@@ -335,6 +335,7 @@ host tool → DNS lookup utility, we use to convert names into IPs and vice vers
   ];
 
   function updateGutters() {
+    isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
     if (!isReadingPage) {
       leftLimit = W;
       rightStart = W;
@@ -407,8 +408,17 @@ host tool → DNS lookup utility, we use to convert names into IPs and vice vers
     ctx.restore();
   }
 
+  function initPetals() {
+    updateGutters();
+    petals = [];
+    for (var i = 0; i < count; i++) petals.push(makePetal(true, i % 2 === 0 ? 'left' : 'right'));
+  }
+
   resize();
-  for (var i = 0; i < count; i++) petals.push(makePetal(true, i % 2 === 0 ? 'left' : 'right'));
+  initPetals();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPetals);
+  }
   window.addEventListener('resize', resize);
 
   function tick() {

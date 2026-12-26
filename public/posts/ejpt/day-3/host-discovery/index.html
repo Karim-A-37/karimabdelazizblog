@@ -328,7 +328,7 @@ Concept 1: [Network Mapping] What it is: Network mapping encapsulates active rec
   var count = window.innerWidth < 768 ? 9 : 16;
   var rafId = null;
 
-  var isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
+  var isReadingPage = false;
   var leftLimit = 0, rightStart = 0;
 
   var darkColors = [
@@ -345,6 +345,7 @@ Concept 1: [Network Mapping] What it is: Network mapping encapsulates active rec
   ];
 
   function updateGutters() {
+    isReadingPage = !document.body.classList.contains('list') && !!document.querySelector('.post-single, .paper-sheet');
     if (!isReadingPage) {
       leftLimit = W;
       rightStart = W;
@@ -417,8 +418,17 @@ Concept 1: [Network Mapping] What it is: Network mapping encapsulates active rec
     ctx.restore();
   }
 
+  function initPetals() {
+    updateGutters();
+    petals = [];
+    for (var i = 0; i < count; i++) petals.push(makePetal(true, i % 2 === 0 ? 'left' : 'right'));
+  }
+
   resize();
-  for (var i = 0; i < count; i++) petals.push(makePetal(true, i % 2 === 0 ? 'left' : 'right'));
+  initPetals();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPetals);
+  }
   window.addEventListener('resize', resize);
 
   function tick() {
