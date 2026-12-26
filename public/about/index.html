@@ -244,6 +244,7 @@
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function cleanupOverlay() {
+    document.documentElement.classList.remove("intro-pending");
     if (overlay && overlay.parentNode) {
       overlay.classList.add("is-done");
       overlay.style.display = "none";
