@@ -10,3 +10,6 @@ dashboard/.edge-profile/
 dashboard/.runtime.json
 dashboard/__pycache__/
 scripts/__pycache__/
+dashboard/.venv/
+dashboard/.webview-data/
+dashboard/config.json

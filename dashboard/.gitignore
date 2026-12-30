@@ -1,3 +1,6 @@
 .edge-profile/
+.webview-data/
+.venv/
 .runtime.json
+config.json
 __pycache__/

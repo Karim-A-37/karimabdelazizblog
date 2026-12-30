@@ -15,6 +15,7 @@ DEFAULTS = {
     "live": "https://karimabdelazizblog.tech",
     "repo": "Karim-A-37/karimabdelazizblog",
     "edge": r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "github_token": "",
 }
 CFG_FILE = ROOT / "config.json"
 RUNTIME = ROOT / ".runtime.json"
@@ -73,8 +74,40 @@ def iso(v):
     return str(v)[:10] if v else ""
 
 
+GH_TOKEN_CACHE = [None]
+
+
+def github_token():
+    t = (cfg().get("github_token") or "").strip()
+    if t:
+        return t
+    if GH_TOKEN_CACHE[0] is not None:
+        return GH_TOKEN_CACHE[0]
+    gh_candidates = [
+        r"C:\Users\DELL\.gemini\config\plugins\github\skills\github\scripts\gh.cmd",
+        "gh",
+    ]
+    for gh in gh_candidates:
+        if gh != "gh" and not Path(gh).is_file():
+            continue
+        try:
+            r = subprocess.run([gh, "auth", "token"], capture_output=True, text=True, timeout=5, creationflags=NOFLASH)
+            if r.returncode == 0 and r.stdout.strip():
+                GH_TOKEN_CACHE[0] = r.stdout.strip()
+                return GH_TOKEN_CACHE[0]
+        except Exception:
+            pass
+    GH_TOKEN_CACHE[0] = ""
+    return ""
+
+
 def http_json(url, timeout=8):
-    req = urllib.request.Request(url, headers={"User-Agent": "BlogDashboard/1.0", "Accept": "application/json"})
+    headers = {"User-Agent": "BlogDashboard/1.0", "Accept": "application/json"}
+    if url.startswith("https://api.github.com/"):
+        tok = github_token()
+        if tok:
+            headers["Authorization"] = "Bearer " + tok
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
 
@@ -800,12 +833,15 @@ class H(BaseHTTPRequestHandler):
 
     def _send(self, code, data, ctype="application/json; charset=utf-8"):
         b = data if isinstance(data, bytes) else json.dumps(data).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(b)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(b)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(b)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(b)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
 
     def _host_ok(self):
         h = (self.headers.get("Host") or "").lower()
@@ -948,6 +984,14 @@ def existing_instance():
         return r
     except Exception:
         return None
+
+
+def start_inprocess(port=0):
+    global PORT
+    PORT = port or free_port()
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, PORT, TOKEN
 
 
 def main():

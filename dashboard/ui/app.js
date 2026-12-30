@@ -58,17 +58,17 @@ function readFileB64(file){
 
 const R={};
 R.overview=async()=>{
- const [o,s]=await Promise.all([api('overview'),api('live')]);
+ const o=await api('overview');
  const today=new Date();const cells=[];for(let i=181;i>=0;i--){const d=new Date(today-i*864e5).toISOString().slice(0,10);const n=o.heat[d]||0;cells.push(`<span class="${n>=4?'l3':n>=2?'l2':n?'l1':''}" title="${d}: ${n}"></span>`)}
  const st=[['notes','Notes'],['projects','Projects'],['words','Words'],['minutes','Reading min'],['series','Series'],['tags','Tags'],['images','Images'],['unpublished','Unpublished notes']];
  $('#view').innerHTML=`<div class="grid g4">${st.map(x=>`<div class="card stat"><b>${o[x[0]].toLocaleString()}</b><span>${x[1]}</span></div>`).join('')}</div>
  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Quick actions</h3><div class="row"><button class="btn" id="qa1">Deploy now</button><button class="ghost" id="qa2">Sync + verify</button><button class="ghost" id="qa3">Open blog</button><button class="ghost" id="qa4">Open Obsidian</button><button class="ghost" id="qa5">Repo folder</button></div><div id="qaOut" style="margin-top:12px"></div></div>
- <div class="card"><h3>Live site &amp; CI</h3><div class="mono">HTTP ${s.code||'down'} · ${s.ms} ms</div><div style="margin-top:10px">${(s.ci||[]).map(c=>`<div class="row" style="margin-bottom:4px"><span class="dot ${c.conclusion==='success'?'ok':c.status!=='completed'?'running':'error'}"></span><span class="sp">${esc(c.title)}</span><a class="muted" href="#" data-u="${c.url}">${c.conclusion||c.status}</a></div>`).join('')||'<span class="muted">CI info unavailable offline</span>'}</div></div></div>
+ <div class="card"><h3>Live site &amp; CI</h3><div id="liveBox" class="muted mono">Checking live site &amp; CI...</div></div></div>
  <div class="grid g2" style="margin-top:14px"><div class="card"><h3>Activity · 26 weeks</h3><div class="heat">${cells.join('')}</div></div>
  <div class="card"><h3>Recent commits</h3>${o.commits.slice(0,8).map(c=>`<div class="row" style="margin-bottom:5px"><span class="chip">${c.hash}</span><span class="sp">${esc(c.msg)}</span><span class="muted mono" style="font-size:11px">${new Date(c.ts*1000).toLocaleDateString()}</span></div>`).join('')}</div></div>`;
  $('#qa1').onclick=()=>runJob('deploy',{},$('#qaOut'));$('#qa2').onclick=()=>runJob('sync',{},$('#qaOut'));
  $('#qa3').onclick=()=>open('url','https://karimabdelazizblog.tech');$('#qa4').onclick=()=>open('vault');$('#qa5').onclick=()=>open('repo');
- $$('[data-u]').forEach(a=>a.onclick=e=>{e.preventDefault();open('url',a.dataset.u)});
+ api('live').then(s=>{const box=$('#liveBox');if(!box)return;box.className='';box.innerHTML=`<div class="mono">HTTP ${s.code||'down'} · ${s.ms} ms</div><div style="margin-top:10px">${(s.ci||[]).map(c=>`<div class="row" style="margin-bottom:4px"><span class="dot ${c.conclusion==='success'?'ok':c.status!=='completed'?'running':'error'}"></span><span class="sp">${esc(c.title)}</span><a class="muted" href="#" data-u="${c.url}">${c.conclusion||c.status}</a></div>`).join('')||'<span class="muted">CI info unavailable offline</span>'}</div>`;$$('[data-u]',box).forEach(a=>a.onclick=e=>{e.preventDefault();open('url',a.dataset.u)});}).catch(()=>{});
 };
 
 R.publish=async()=>{
