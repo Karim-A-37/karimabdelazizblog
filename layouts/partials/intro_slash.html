@@ -22,7 +22,7 @@
     justify-content: center;
     background: #060908;
     overflow: hidden;
-    will-change: opacity;
+    transition: opacity 0.45s ease;
   }
   #intro-slash-overlay.is-done {
     opacity: 0;
@@ -40,26 +40,19 @@
     position: relative;
     z-index: 2;
     width: min(620px, 92vw);
-    background: rgba(11, 16, 14, 0.92);
-    border: 1px solid rgba(34, 197, 94, 0.36);
-    border-radius: 14px;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 48px rgba(34, 197, 94, 0.14);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: rgba(11, 16, 14, 0.94);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 12px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(34, 197, 94, 0.12);
     overflow: hidden;
     transform-origin: center center;
-    will-change: transform, opacity;
-    animation: introCardEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  @keyframes introCardEnter {
-    from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
-    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    will-change: transform, opacity, filter;
   }
   .intro-term-bar {
     display: flex;
     align-items: center;
     gap: 7px;
-    padding: 11px 15px;
+    padding: 10px 14px;
     background: rgba(18, 26, 22, 0.96);
     border-bottom: 1px solid rgba(34, 197, 94, 0.18);
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -89,22 +82,21 @@
     color: #4ade80;
     font-family: inherit;
     font-size: 0.7rem;
-    padding: 2px 9px;
-    border-radius: 6px;
+    padding: 2px 8px;
+    border-radius: 5px;
     cursor: pointer;
-    transition: background 0.18s ease, transform 0.15s ease;
+    transition: background 0.18s ease;
   }
   .intro-skip-btn:hover {
     background: rgba(34, 197, 94, 0.25);
-    transform: translateY(-1px);
   }
   .intro-term-body {
-    padding: 20px 22px 24px;
+    padding: 18px 20px 22px;
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     font-size: clamp(0.76rem, 1.5vw, 0.88rem);
-    line-height: 1.68;
+    line-height: 1.65;
     color: #e5e7eb;
-    min-height: 192px;
+    min-height: 188px;
     white-space: pre-wrap;
   }
   .intro-prompt { color: #22c55e; font-weight: 700; }
@@ -127,9 +119,9 @@
     background: #f4f7f5;
   }
   [data-theme="light"] .intro-term-card {
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.96);
     border-color: rgba(22, 163, 74, 0.34);
-    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.12), 0 0 36px rgba(22, 163, 74, 0.08);
+    box-shadow: 0 20px 56px rgba(15, 23, 42, 0.12), 0 0 32px rgba(22, 163, 74, 0.08);
   }
   [data-theme="light"] .intro-term-bar {
     background: #eef5f0;
@@ -198,19 +190,17 @@
   var rafId = 0;
   var typeTimer = 0;
   var globalWatchdog = 0;
-  var transitionWatchdog = 0;
 
   function finishNow() {
     if (finished) return;
     finished = true;
     clearTimeout(typeTimer);
     clearTimeout(globalWatchdog);
-    clearTimeout(transitionWatchdog);
     cancelAnimationFrame(rafId);
     cleanupOverlay();
   }
 
-  globalWatchdog = setTimeout(finishNow, 11000);
+  globalWatchdog = setTimeout(finishNow, 7000);
 
   if (skipBtn) skipBtn.addEventListener("click", finishNow);
   document.addEventListener("keydown", function onKey(e) {
@@ -219,301 +209,6 @@
       finishNow();
     }
   });
-
-  function isLightTheme() {
-    if (document.documentElement.getAttribute("data-theme") === "light") return true;
-    try { return localStorage.getItem("pref-theme") === "light"; } catch (e) { return false; }
-  }
-
-  function smootherstep(x) {
-    var t = Math.max(0, Math.min(1, x));
-    return t * t * t * (t * (t * 6 - 15) + 10);
-  }
-
-  // Continuous single-loop canvas engine (ambient stars from frame 0 -> smooth singularity -> feathered portal unveil)
-  var ctx = null;
-  var W = window.innerWidth || 1280;
-  var H = window.innerHeight || 720;
-  var cx = W * 0.5;
-  var cy = H * 0.5;
-  var TAU = Math.PI * 2;
-  var maxDim = Math.max(W, H);
-  var baseR = Math.min(W, H) * 0.13;
-  var P = [];
-  var Halo = [];
-  var Stars = [];
-
-  var phase = "typing"; // typing -> collapse -> portal
-  var collapseStart = 0;
-  var PHASE_A = 1500;
-  var PHASE_B = 1100;
-  var TOTAL = PHASE_A + PHASE_B;
-  var bootTs = performance.now();
-  var lastFrameTs = bootTs;
-
-  try {
-    ctx = canvas.getContext("2d");
-    if (ctx) {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(W * dpr);
-      canvas.height = Math.floor(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      overlay.style.background = "transparent";
-
-      for (var i = 0; i < 200; i++) {
-        var r = baseR * (1.1 + Math.pow(Math.random(), 1.7) * 3.1);
-        P.push({
-          r: r,
-          a: Math.random() * TAU,
-          l: 0.15 + Math.random() * 0.55,
-          w: 0.8 + Math.random() * 3.0
-        });
-      }
-      for (var j = 0; j < 58; j++) {
-        Halo.push({
-          r: baseR * (1.03 + Math.pow(Math.random(), 2) * 0.36),
-          a: Math.random() * TAU,
-          l: 0.3 + Math.random() * 1.0,
-          w: 0.8 + Math.random() * 2.4
-        });
-      }
-      for (var s = 0; s < 120; s++) {
-        Stars.push([Math.random() * W, Math.random() * H, 0.7 + Math.random() * 1.4, Math.random() * TAU]);
-      }
-    }
-  } catch (e) {
-    ctx = null;
-  }
-
-  function glow(gx, gy, rx, ry, stops) {
-    if (!ctx || rx <= 0 || ry <= 0) return;
-    ctx.save();
-    ctx.translate(gx, gy);
-    ctx.scale(1, ry / rx);
-    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-    for (var k = 0; k < stops.length; k++) g.addColorStop(stops[k][0], stops[k][1]);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, rx, 0, TAU);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function disk(front, scale, isLight) {
-    var s = Math.max(0.05, scale);
-    ctx.save();
-    ctx.translate(cx, cy + 4 * s);
-    ctx.rotate(-0.37);
-    ctx.globalCompositeOperation = isLight ? "source-over" : "lighter";
-    ctx.beginPath();
-    ctx.rect(-W, front ? 0 : -H, W * 2, H);
-    ctx.clip();
-
-    glow(0, 0, baseR * 4.4 * s, baseR * 0.56 * s, isLight ? [
-      [0, "rgba(22, 163, 74, 0.62)"],
-      [0.45, "rgba(5, 150, 105, 0.38)"],
-      [0.78, "rgba(20, 83, 45, 0.14)"],
-      [1, "rgba(0, 0, 0, 0)"]
-    ] : [
-      [0, "rgba(209, 250, 229, 0.75)"],
-      [0.45, "rgba(34, 197, 94, 0.58)"],
-      [0.75, "rgba(5, 150, 105, 0.28)"],
-      [1, "rgba(0, 0, 0, 0)"]
-    ]);
-
-    for (var i = 0; i < P.length; i++) {
-      var p = P[i];
-      var pr = p.r * s;
-      var k = (p.r - baseR * 1.1) / (baseR * 3.1);
-      if (isLight) {
-        ctx.strokeStyle = "hsla(" + (150 - k * 12) + ",82%," + (34 - k * 14) + "%," + Math.max(0.10, 0.75 - k * 0.46) + ")";
-      } else {
-        ctx.strokeStyle = "hsla(" + (152 - k * 14) + "," + (92 - k * 28) + "%," + (82 - k * 38) + "%," + Math.max(0.08, 0.58 - k * 0.42) + ")";
-      }
-      ctx.lineWidth = Math.max(0.5, p.w * s);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, pr, pr * 0.12, 0, p.a, p.a + p.l);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function renderFrame(now) {
-    if (finished) return;
-    try {
-      if (!ctx) {
-        if (phase !== "typing") finishNow();
-        return;
-      }
-
-      var dt = Math.min(40, Math.max(4, now - lastFrameTs));
-      lastFrameTs = now;
-      var kdt = dt / 16.67;
-      var isLight = isLightTheme();
-      var age = now - bootTs;
-      var tSec = age * 0.0018;
-
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = isLight ? "#f4f7f5" : "#060908";
-      ctx.fillRect(0, 0, W, H);
-
-      // Gentle ambient cosmic field from frame 0
-      var starPresence = smootherstep(age / 550);
-      for (var s = 0; s < Stars.length; s++) {
-        var st = Stars[s];
-        var baseAlpha = isLight
-          ? (0.16 + 0.16 * Math.sin(st[3] + tSec))
-          : (0.34 + 0.32 * Math.sin(st[3] + tSec));
-        ctx.globalAlpha = baseAlpha * starPresence;
-        ctx.fillStyle = isLight ? "#15803d" : "#d1fae5";
-        ctx.fillRect(st[0], st[1], st[2], st[2]);
-      }
-      ctx.globalAlpha = 1;
-
-      if (phase === "typing") {
-        // Subtle breathing emerald singularity aura behind the terminal card
-        var pulse = 0.88 + 0.12 * Math.sin(tSec * 1.4);
-        glow(cx, cy, baseR * 3.1 * pulse, baseR * 2.1 * pulse, isLight ? [
-          [0, "rgba(22, 163, 74, 0.11)"],
-          [0.55, "rgba(5, 150, 105, 0.045)"],
-          [1, "rgba(0, 0, 0, 0)"]
-        ] : [
-          [0, "rgba(34, 197, 94, 0.14)"],
-          [0.55, "rgba(5, 150, 105, 0.05)"],
-          [1, "rgba(0, 0, 0, 0)"]
-        ]);
-        rafId = requestAnimationFrame(renderFrame);
-        return;
-      }
-
-      var elapsed = now - collapseStart;
-      if (elapsed >= TOTAL) {
-        finishNow();
-        return;
-      }
-
-      // Smoothly accelerate orbital spin as collapse intensifies
-      var spinBoost = 1 + smootherstep(elapsed / TOTAL) * 0.85;
-      for (var i = 0; i < P.length; i++) {
-        P[i].a = (P[i].a + (18 / Math.pow(P[i].r, 1.35)) * kdt * spinBoost) % TAU;
-      }
-      for (var j = 0; j < Halo.length; j++) {
-        Halo[j].a = (Halo[j].a + 0.018 * kdt * spinBoost) % TAU;
-      }
-
-      var bhScale = 1;
-      if (elapsed < PHASE_A) {
-        var pA = elapsed / PHASE_A;
-        var easeA = smootherstep(pA);
-        bhScale = 0.28 + easeA * 0.92;
-
-        // Smooth gravitational pull into the singularity after brief anticipation
-        var pull = pA < 0.14 ? 0 : (pA - 0.14) / 0.86;
-        var pullE = smootherstep(pull);
-        var cardScale = Math.max(0.015, 1 - pullE * 0.985);
-        var cardRot = pullE * 28;
-        var cardOp = Math.max(0, 1 - Math.pow(pullE, 1.35));
-        termCard.style.animation = "none";
-        termCard.style.transform = "translate3d(0," + (-pullE * 8) + "px,0) scale(" + cardScale + ") rotate(" + cardRot + "deg)";
-        termCard.style.opacity = String(cardOp);
-        if (pA > 0.65) termCard.style.pointerEvents = "none";
-      } else {
-        termCard.style.opacity = "0";
-        termCard.style.display = "none";
-        var pB = (elapsed - PHASE_A) / PHASE_B;
-        bhScale = 1.2 + smootherstep(pB) * 0.65;
-      }
-
-      var bhFade = smootherstep(elapsed / 560);
-      ctx.globalAlpha = bhFade;
-      disk(false, bhScale, isLight);
-
-      var coreR = baseR * bhScale;
-      glow(cx, cy, coreR * 1.9, coreR * 1.9, isLight ? [
-        [0, "#059669"],
-        [0.55, "rgba(22, 163, 74, 0.76)"],
-        [0.72, "rgba(20, 83, 45, 0.34)"],
-        [0.85, "rgba(20, 83, 45, 0.10)"],
-        [1, "rgba(0, 0, 0, 0)"]
-      ] : [
-        [0, "#ecfdf5"],
-        [0.55, "rgba(187, 247, 208, 0.92)"],
-        [0.68, "rgba(52, 211, 153, 0.8)"],
-        [0.78, "rgba(5, 150, 105, 0.35)"],
-        [1, "rgba(0, 0, 0, 0)"]
-      ]);
-
-      ctx.save();
-      ctx.lineCap = "round";
-      for (var h = 0; h < Halo.length; h++) {
-        var hl = Halo[h];
-        ctx.strokeStyle = isLight ? "rgba(5, 150, 105, 0.48)" : "rgba(209, 250, 229, 0.38)";
-        ctx.lineWidth = Math.max(0.5, hl.w * bhScale);
-        ctx.beginPath();
-        ctx.arc(cx, cy, hl.r * bhScale, hl.a, hl.a + hl.l);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      ctx.fillStyle = "#060908";
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, TAU);
-      ctx.fill();
-
-      ctx.strokeStyle = isLight ? "#22c55e" : "#bbf7d0";
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR * 0.94, 0, TAU);
-      ctx.stroke();
-
-      disk(true, bhScale, isLight);
-      ctx.globalAlpha = 1;
-
-      // Phase B: feathered relativistic lens aperture + glowing emerald shockwave ring
-      if (elapsed >= PHASE_A) {
-        var pPortal = (elapsed - PHASE_A) / PHASE_B;
-        var easeP = smootherstep(pPortal);
-        var portalR = Math.max(1, easeP * (maxDim * 0.95));
-
-        // Feathered destination-out reveal
-        ctx.save();
-        ctx.globalCompositeOperation = "destination-out";
-        var mask = ctx.createRadialGradient(cx, cy, portalR * 0.68, cx, cy, portalR);
-        mask.addColorStop(0, "rgba(0,0,0,1)");
-        mask.addColorStop(0.82, "rgba(0,0,0,0.92)");
-        mask.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = mask;
-        ctx.beginPath();
-        ctx.arc(cx, cy, portalR, 0, TAU);
-        ctx.fill();
-        ctx.restore();
-
-        // Luminous lensing rim expanding along the portal edge
-        var rimAlpha = Math.max(0, (1 - pPortal) * 0.72);
-        if (rimAlpha > 0.01) {
-          ctx.save();
-          ctx.strokeStyle = isLight
-            ? "rgba(22, 163, 74, " + rimAlpha.toFixed(3) + ")"
-            : "rgba(74, 222, 128, " + rimAlpha.toFixed(3) + ")";
-          ctx.lineWidth = Math.max(1, (1 - pPortal) * 5.5);
-          ctx.beginPath();
-          ctx.arc(cx, cy, portalR * 0.88, 0, TAU);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Silky opacity taper over final 26% so zero abrupt snap occurs
-        if (pPortal > 0.74) {
-          var fadeOut = 1 - smootherstep((pPortal - 0.74) / 0.26);
-          overlay.style.opacity = String(fadeOut);
-        }
-      }
-
-      rafId = requestAnimationFrame(renderFrame);
-    } catch (err) {
-      finishNow();
-    }
-  }
 
   var lines = [
     { prefix: "$ ", text: "whoami --profile", cls: "intro-prompt", speed: 22 },
@@ -530,10 +225,13 @@
 
   function renderTerm() {
     var html = "";
-    for (var i = 0; i < rendered.length; i++) html += rendered[i] + "\n";
+    for (var i = 0; i < rendered.length; i++) {
+      html += rendered[i] + "\n";
+    }
     if (lineIdx < lines.length) {
       var cur = lines[lineIdx];
-      html += '<span class="' + cur.cls + '">' + cur.prefix + "</span>" + cur.text.slice(0, charIdx) + '<span class="intro-cursor"></span>';
+      var typed = cur.text.slice(0, charIdx);
+      html += '<span class="' + cur.cls + '">' + cur.prefix + "</span>" + typed + '<span class="intro-cursor"></span>';
     }
     termBody.innerHTML = html;
   }
@@ -541,12 +239,7 @@
   function stepType() {
     if (finished) return;
     if (lineIdx >= lines.length) {
-      typeTimer = setTimeout(function () {
-        if (finished) return;
-        phase = "collapse";
-        collapseStart = performance.now();
-        transitionWatchdog = setTimeout(finishNow, 4800);
-      }, 240);
+      typeTimer = setTimeout(startBlackHoleTransition, 260);
       return;
     }
     var cur = lines[lineIdx];
@@ -556,17 +249,253 @@
       rendered.push('<span class="' + cur.cls + '">' + cur.prefix + "</span>" + cur.text);
       lineIdx++;
       charIdx = 0;
-      typeTimer = setTimeout(stepType, 115);
+      typeTimer = setTimeout(stepType, 120);
     } else {
-      var jitter = 0.65 + Math.random() * 0.8;
-      var lastCh = cur.text.charAt(charIdx - 1);
-      var beat = (lastCh === " " || lastCh === "\u00B7" || lastCh === ",") ? 34 : 0;
-      typeTimer = setTimeout(stepType, cur.speed * jitter + beat);
+      typeTimer = setTimeout(stepType, cur.speed);
+    }
+  }
+
+  function startBlackHoleTransition() {
+    if (finished) return;
+    try {
+      var ctx = canvas.getContext("2d");
+      if (!ctx) { finishNow(); return; }
+
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var W = window.innerWidth || 1280;
+      var H = window.innerHeight || 720;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var cx = W * 0.5;
+      var cy = H * 0.5;
+      var TAU = Math.PI * 2;
+      var maxDim = Math.max(W, H);
+      var baseR = Math.min(W, H) * 0.13;
+
+      var P = [];
+      for (var i = 0; i < 240; i++) {
+        var r = baseR * (1.1 + Math.pow(Math.random(), 1.7) * 3.1);
+        P.push({
+          r: r,
+          a: Math.random() * TAU,
+          l: 0.15 + Math.random() * 0.55,
+          w: 0.8 + Math.random() * 3.2
+        });
+      }
+
+      var Halo = [];
+      for (var j = 0; j < 70; j++) {
+        Halo.push({
+          r: baseR * (1.03 + Math.pow(Math.random(), 2) * 0.36),
+          a: Math.random() * TAU,
+          l: 0.3 + Math.random() * 1.0,
+          w: 0.8 + Math.random() * 2.5
+        });
+      }
+
+      var Stars = [];
+      for (var s = 0; s < 140; s++) {
+        Stars.push([Math.random() * W, Math.random() * H, 0.7 + Math.random() * 1.5, Math.random() * TAU]);
+      }
+
+      function glow(gx, gy, rx, ry, stops) {
+        if (rx <= 0 || ry <= 0) return;
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.scale(1, ry / rx);
+        var g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        for (var k = 0; k < stops.length; k++) {
+          g.addColorStop(stops[k][0], stops[k][1]);
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function isLightTheme() {
+        if (document.documentElement.getAttribute("data-theme") === "light") return true;
+        try { return localStorage.getItem("pref-theme") === "light"; } catch (e) { return false; }
+      }
+
+      function disk(front, scale, isLight) {
+        var s = Math.max(0.05, scale);
+        ctx.save();
+        ctx.translate(cx, cy + 4 * s);
+        ctx.rotate(-0.37);
+        ctx.globalCompositeOperation = isLight ? "source-over" : "lighter";
+        ctx.beginPath();
+        ctx.rect(-W, front ? 0 : -H, W * 2, H);
+        ctx.clip();
+
+        glow(0, 0, baseR * 4.4 * s, baseR * 0.56 * s, isLight ? [
+          [0, "rgba(22, 163, 74, 0.62)"],
+          [0.45, "rgba(5, 150, 105, 0.38)"],
+          [0.78, "rgba(20, 83, 45, 0.14)"],
+          [1, "rgba(0, 0, 0, 0)"]
+        ] : [
+          [0, "rgba(209, 250, 229, 0.75)"],
+          [0.45, "rgba(34, 197, 94, 0.58)"],
+          [0.75, "rgba(5, 150, 105, 0.28)"],
+          [1, "rgba(0, 0, 0, 0)"]
+        ]);
+
+        for (var i = 0; i < P.length; i++) {
+          var p = P[i];
+          var pr = p.r * s;
+          var k = (p.r - baseR * 1.1) / (baseR * 3.1);
+          if (isLight) {
+            var lHue = 150 - k * 12;
+            var lLit = 34 - k * 14;
+            var lAlp = Math.max(0.10, 0.75 - k * 0.46);
+            ctx.strokeStyle = "hsla(" + lHue + ",82%," + lLit + "%," + lAlp + ")";
+          } else {
+            var hue = 152 - k * 14;
+            var sat = 92 - k * 28;
+            var lit = 82 - k * 38;
+            var alp = Math.max(0.08, 0.58 - k * 0.42);
+            ctx.strokeStyle = "hsla(" + hue + "," + sat + "%," + lit + "%," + alp + ")";
+          }
+          ctx.lineWidth = Math.max(0.5, p.w * s);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pr, pr * 0.12, 0, p.a, p.a + p.l);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      var transitionWatchdog = setTimeout(finishNow, 3200);
+      var startTs = performance.now();
+      var PHASE_A = 1250;
+      var PHASE_B = 850;
+      var TOTAL = PHASE_A + PHASE_B;
+
+      function frame(now) {
+        if (finished) return;
+        try {
+          var elapsed = now - startTs;
+          if (elapsed >= TOTAL) {
+            clearTimeout(transitionWatchdog);
+            finishNow();
+            return;
+          }
+
+          var isLight = isLightTheme();
+
+          for (var i = 0; i < P.length; i++) {
+            P[i].a = (P[i].a + 18 / Math.pow(P[i].r, 1.35)) % TAU;
+          }
+          for (var j = 0; j < Halo.length; j++) {
+            Halo[j].a = (Halo[j].a + 0.018) % TAU;
+          }
+
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = isLight ? "#f4f7f5" : "#060908";
+          ctx.fillRect(0, 0, W, H);
+
+          var tSec = elapsed * 0.002;
+          for (var s = 0; s < Stars.length; s++) {
+            var st = Stars[s];
+            ctx.globalAlpha = isLight
+              ? (0.18 + 0.18 * Math.sin(st[3] + tSec))
+              : (0.4 + 0.35 * Math.sin(st[3] + tSec));
+            ctx.fillStyle = isLight ? "#15803d" : "#d1fae5";
+            ctx.fillRect(st[0], st[1], st[2], st[2]);
+          }
+          ctx.globalAlpha = 1;
+
+          var bhScale = 1;
+          if (elapsed < PHASE_A) {
+            var pA = elapsed / PHASE_A;
+            var easeA = pA * pA * (3 - 2 * pA);
+            bhScale = 0.35 + easeA * 0.85;
+
+            var cardScale = Math.max(0.02, 1 - Math.pow(pA, 1.35));
+            var cardRot = pA * 22;
+            var cardOp = Math.max(0, 1 - Math.pow(pA, 1.6));
+            termCard.style.transform = "scale(" + cardScale + ") rotate(" + cardRot + "deg)";
+            termCard.style.opacity = String(cardOp);
+            if (pA > 0.72) termCard.style.pointerEvents = "none";
+          } else {
+            termCard.style.opacity = "0";
+            termCard.style.display = "none";
+            var pB = (elapsed - PHASE_A) / PHASE_B;
+            var easeB = pB * pB * (3 - 2 * pB);
+            bhScale = 1.2 + easeB * 0.55;
+          }
+
+          disk(false, bhScale, isLight);
+
+          var coreR = baseR * bhScale;
+          glow(cx, cy, coreR * 1.9, coreR * 1.9, isLight ? [
+            [0, "#059669"],
+            [0.55, "rgba(22, 163, 74, 0.76)"],
+            [0.72, "rgba(20, 83, 45, 0.34)"],
+            [0.85, "rgba(20, 83, 45, 0.10)"],
+            [1, "rgba(0, 0, 0, 0)"]
+          ] : [
+            [0, "#ecfdf5"],
+            [0.55, "rgba(187, 247, 208, 0.92)"],
+            [0.68, "rgba(52, 211, 153, 0.8)"],
+            [0.78, "rgba(5, 150, 105, 0.35)"],
+            [1, "rgba(0, 0, 0, 0)"]
+          ]);
+
+          ctx.save();
+          ctx.lineCap = "round";
+          for (var h = 0; h < Halo.length; h++) {
+            var hl = Halo[h];
+            ctx.strokeStyle = isLight ? "rgba(5, 150, 105, 0.48)" : "rgba(209, 250, 229, 0.38)";
+            ctx.lineWidth = Math.max(0.5, hl.w * bhScale);
+            ctx.beginPath();
+            ctx.arc(cx, cy, hl.r * bhScale, hl.a, hl.a + hl.l);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.fillStyle = "#060908";
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR, 0, TAU);
+          ctx.fill();
+
+          ctx.strokeStyle = isLight ? "#22c55e" : "#bbf7d0";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR * 0.94, 0, TAU);
+          ctx.stroke();
+
+          disk(true, bhScale, isLight);
+
+          if (elapsed >= PHASE_A) {
+            var pPortal = (elapsed - PHASE_A) / PHASE_B;
+            var easeP = pPortal * pPortal;
+            var portalR = easeP * (maxDim * 0.88);
+            ctx.save();
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.beginPath();
+            ctx.arc(cx, cy, portalR, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+            overlay.style.background = "transparent";
+          }
+
+          rafId = requestAnimationFrame(frame);
+        } catch (err) {
+          clearTimeout(transitionWatchdog);
+          finishNow();
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    } catch (e) {
+      finishNow();
     }
   }
 
   renderTerm();
-  if (ctx) rafId = requestAnimationFrame(renderFrame);
-  typeTimer = setTimeout(stepType, 200);
+  typeTimer = setTimeout(stepType, 180);
 })();
 </script>
