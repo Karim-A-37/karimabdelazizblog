@@ -5,3 +5,7 @@ sync.log
 _archive/
 .tools/
 
+.deploy.lock
+dashboard/.edge-profile/
+dashboard/.runtime.json
+dashboard/__pycache__/

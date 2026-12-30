@@ -200,7 +200,7 @@
     cleanupOverlay();
   }
 
-  globalWatchdog = setTimeout(finishNow, 7000);
+  globalWatchdog = setTimeout(finishNow, 10500);
 
   if (skipBtn) skipBtn.addEventListener("click", finishNow);
   document.addEventListener("keydown", function onKey(e) {
@@ -251,7 +251,10 @@
       charIdx = 0;
       typeTimer = setTimeout(stepType, 120);
     } else {
-      typeTimer = setTimeout(stepType, cur.speed);
+      var jitter = 0.65 + Math.random() * 0.85;
+      var lastCh = cur.text.charAt(charIdx - 1);
+      var beat = (lastCh === " " || lastCh === "\u00B7" || lastCh === ",") ? 38 : 0;
+      typeTimer = setTimeout(stepType, cur.speed * jitter + beat);
     }
   }
 
@@ -367,10 +370,10 @@
         ctx.restore();
       }
 
-      var transitionWatchdog = setTimeout(finishNow, 3200);
+      var transitionWatchdog = setTimeout(finishNow, 4600);
       var startTs = performance.now();
-      var PHASE_A = 1250;
-      var PHASE_B = 850;
+      var PHASE_A = 1550;
+      var PHASE_B = 1050;
       var TOTAL = PHASE_A + PHASE_B;
 
       function frame(now) {
@@ -385,11 +388,14 @@
 
           var isLight = isLightTheme();
 
+          var dt = Math.min(48, now - (frame.last || now));
+          frame.last = now;
+          var kdt = dt / 16.67;
           for (var i = 0; i < P.length; i++) {
-            P[i].a = (P[i].a + 18 / Math.pow(P[i].r, 1.35)) % TAU;
+            P[i].a = (P[i].a + (18 / Math.pow(P[i].r, 1.35)) * kdt) % TAU;
           }
           for (var j = 0; j < Halo.length; j++) {
-            Halo[j].a = (Halo[j].a + 0.018) % TAU;
+            Halo[j].a = (Halo[j].a + 0.018 * kdt) % TAU;
           }
 
           ctx.clearRect(0, 0, W, H);
@@ -410,13 +416,15 @@
           var bhScale = 1;
           if (elapsed < PHASE_A) {
             var pA = elapsed / PHASE_A;
-            var easeA = pA * pA * (3 - 2 * pA);
-            bhScale = 0.35 + easeA * 0.85;
+            var easeA = pA * pA * pA * (pA * (pA * 6 - 15) + 10);
+            bhScale = 0.3 + easeA * 0.9;
 
-            var cardScale = Math.max(0.02, 1 - Math.pow(pA, 1.35));
-            var cardRot = pA * 22;
-            var cardOp = Math.max(0, 1 - Math.pow(pA, 1.6));
-            termCard.style.transform = "scale(" + cardScale + ") rotate(" + cardRot + "deg)";
+            var pull = pA < 0.18 ? 0 : (pA - 0.18) / 0.82;
+            var pullE = pull * pull * (3 - 2 * pull);
+            var cardScale = Math.max(0.02, 1 - pullE * 0.98);
+            var cardRot = pullE * 26;
+            var cardOp = Math.max(0, 1 - Math.pow(pullE, 1.5));
+            termCard.style.transform = "translate3d(0," + (-pullE * 6) + "px,0) scale(" + cardScale + ") rotate(" + cardRot + "deg)";
             termCard.style.opacity = String(cardOp);
             if (pA > 0.72) termCard.style.pointerEvents = "none";
           } else {
@@ -427,6 +435,8 @@
             bhScale = 1.2 + easeB * 0.55;
           }
 
+          var bhFade = Math.min(1, elapsed / 520);
+          ctx.globalAlpha = bhFade * bhFade * (3 - 2 * bhFade);
           disk(false, bhScale, isLight);
 
           var coreR = baseR * bhScale;
@@ -468,6 +478,7 @@
           ctx.stroke();
 
           disk(true, bhScale, isLight);
+          ctx.globalAlpha = 1;
 
           if (elapsed >= PHASE_A) {
             var pPortal = (elapsed - PHASE_A) / PHASE_B;

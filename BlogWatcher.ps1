@@ -78,8 +78,14 @@ function Invoke-BlogDeploy {
         return
     }
 
+    $lockFile = Join-Path $HugoSitePath ".deploy.lock"
+    if ((Test-Path $lockFile) -and (((Get-Date) - (Get-Item $lockFile).LastWriteTime).TotalMinutes -lt 10)) {
+        Write-Log "Dashboard deploy in progress (.deploy.lock) - skipped." "WARN"
+        return
+    }
     $global:IsDeploying = $true
     $global:LastDeploy  = [DateTime]::Now
+    Set-Content -Path $lockFile -Value ("{`"pid`":$PID,`"by`":`"watcher`"}") -Encoding UTF8
 
     try {
         Write-Log "====== DEPLOY START ======" "INFO"
@@ -122,6 +128,7 @@ function Invoke-BlogDeploy {
         Write-Log "DEPLOY FAILED: $_" "ERROR"
     } finally {
         $global:IsDeploying = $false
+        Remove-Item (Join-Path $HugoSitePath ".deploy.lock") -Force -ErrorAction SilentlyContinue
         Pop-Location -ErrorAction SilentlyContinue
     }
 }
