@@ -9,3 +9,4 @@ _archive/
 dashboard/.edge-profile/
 dashboard/.runtime.json
 dashboard/__pycache__/
+scripts/__pycache__/

@@ -1,4 +1,4 @@
-import argparse, json, os, re, secrets, shutil, socket, subprocess, sys, threading, time, urllib.request, uuid
+import argparse, base64, json, os, re, secrets, shutil, socket, subprocess, sys, threading, time, urllib.request, uuid
 from datetime import date, datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -214,6 +214,8 @@ def all_notes():
                 "series": series, "date": iso(fm.get("date")), "words": w, "min": max(1, round(w / 200)), "tags": tags,
                 "images": len(so.RE_OBS_IMG.findall(body)) + len(so.RE_MD_IMG.findall(body)),
                 "draft": fm.get("draft") is True or fm.get("publish") is False,
+                "weight": int(fm["weight"]) if str(fm.get("weight", "")).isdigit() else 999,
+                "description": str(fm.get("description") or ""),
                 "url": "/" + "/".join([section, *sub, slug]) + "/",
             })
     return out
@@ -611,6 +613,8 @@ def open_target(what, arg=""):
     c = cfg()
     if what == "obsidian":
         os.startfile("obsidian://open?path=" + urllib.request.quote(str(safe_vault_path(arg))))
+    elif what == "vault":
+        os.startfile("obsidian://open?path=" + urllib.request.quote(str(vault())))
     elif what == "url":
         if arg.startswith(("https://", "http://")):
             os.startfile(arg)
@@ -618,6 +622,148 @@ def open_target(what, arg=""):
         os.startfile(str(SITE))
     elif what == "log":
         os.startfile(str(WATCHER_LOG))
+
+
+def upload_files(files):
+    if not isinstance(files, list) or not files:
+        raise ValueError("no files provided")
+    dest_dir = vault() / "Notes" / "_Uploads"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    uploaded, mds = [], []
+    allowed = {".md"} | so.IMAGE_EXTS
+    for item in files:
+        raw_name = os.path.basename(str(item.get("name") or "")).strip()
+        clean = re.sub(r'[\\/:*?"<>|]', "_", raw_name)
+        ext = Path(clean).suffix.lower()
+        if not clean or ext not in allowed:
+            raise ValueError("unsupported file: " + raw_name)
+        dst = (dest_dir / clean).resolve()
+        if not inside(dst, dest_dir):
+            raise ValueError("invalid upload path")
+        data = base64.b64decode(item.get("b64") or "")
+        if len(data) > 25 * 1024 * 1024:
+            raise ValueError("file too large (>25 MB): " + clean)
+        dst.write_bytes(data)
+        rel = str(dst.relative_to(vault())).replace("\\", "/")
+        uploaded.append(rel)
+        if ext == ".md":
+            mds.append(rel)
+    return {"uploaded": uploaded, "md": mds}
+
+
+def edit_library_note(d):
+    p = safe_vault_path(d["path"])
+    fm, body = so.split_frontmatter(read(p))
+    if d.get("title"):
+        fm["title"] = str(d["title"]).strip()
+    if d.get("date"):
+        fm["date"] = str(d["date"]).strip()[:10]
+    if "description" in d:
+        desc = str(d["description"]).strip()
+        if desc:
+            fm["description"] = desc
+        else:
+            fm.pop("description", None)
+    if "tags" in d:
+        tags = [str(t).strip() for t in (d["tags"] or []) if str(t).strip()]
+        if tags:
+            fm["tags"] = tags
+        else:
+            fm.pop("tags", None)
+    if "series" in d:
+        ser = [str(s).strip() for s in (d["series"] or []) if str(s).strip()]
+        if ser:
+            fm["series"] = ser
+        else:
+            fm.pop("series", None)
+    if str(d.get("weight", "")).strip().isdigit():
+        fm["weight"] = int(d["weight"])
+    p.write_text(so.dump_frontmatter(fm) + "\n" + body.lstrip("\r\n"), encoding="utf-8", newline="\n")
+    return {"ok": True}
+
+
+def series_plan():
+    groups = {}
+    for n in all_notes():
+        for s in n["series"]:
+            groups.setdefault(s, []).append(n)
+    out = []
+    for name in sorted(groups.keys()):
+        items = sorted(groups[name], key=lambda x: (x["weight"], x["date"], x["title"]))
+        out.append({
+            "name": name,
+            "words": sum(x["words"] for x in items),
+            "minutes": sum(x["min"] for x in items),
+            "notes": [{"path": x["path"], "title": x["title"], "weight": x["weight"], "words": x["words"], "date": x["date"]} for x in items],
+        })
+    return out
+
+
+def reorder_series(paths):
+    if not isinstance(paths, list) or not paths:
+        raise ValueError("paths required")
+    for idx, rel in enumerate(paths, start=1):
+        p = safe_vault_path(rel)
+        fm, body = so.split_frontmatter(read(p))
+        fm["weight"] = idx
+        p.write_text(so.dump_frontmatter(fm) + "\n" + body.lstrip("\r\n"), encoding="utf-8", newline="\n")
+    return {"updated": len(paths)}
+
+
+def images_audit():
+    img_dir = SITE / "static" / "images"
+    if not img_dir.is_dir():
+        return {"count": 0, "total_kb": 0, "heavy": [], "orphans": []}
+    corpus_parts = []
+    for folder in (SITE / "content", SITE / "layouts", SITE / "scripts"):
+        if folder.is_dir():
+            for ext in ("*.md", "*.html"):
+                for f in folder.rglob(ext):
+                    try:
+                        corpus_parts.append(read(f))
+                    except Exception:
+                        pass
+    corpus = "\n".join(corpus_parts)
+    total, count, heavy, orphans = 0, 0, [], []
+    for p in sorted(img_dir.rglob("*.*")):
+        if not p.is_file():
+            continue
+        sz = p.stat().st_size
+        total += sz
+        count += 1
+        rel = "/" + str(p.relative_to(SITE / "static")).replace("\\", "/")
+        kb = sz // 1024
+        if sz > 400 * 1024:
+            heavy.append({"file": rel, "kb": kb})
+        if rel not in corpus and urllib.request.quote(rel) not in corpus:
+            orphans.append({"file": rel, "kb": kb})
+    heavy.sort(key=lambda x: -x["kb"])
+    orphans.sort(key=lambda x: -x["kb"])
+    return {"count": count, "total_kb": total // 1024, "heavy": heavy[:40], "orphans": orphans[:60]}
+
+
+def clean_orphan_images(files):
+    img_dir = (SITE / "static" / "images").resolve()
+    removed = []
+    for rel in (files or []):
+        p = (SITE / "static" / str(rel).lstrip("/")).resolve()
+        if not inside(p, img_dir) or not p.is_file():
+            continue
+        p.unlink()
+        removed.append(rel)
+    return {"removed": len(removed)}
+
+
+def build_doc_job(kind):
+    script = "generate_cv.py" if kind == "cv" else "generate_research_paper.py"
+    label = "Rebuild 1-Page ATS CV (PDF)" if kind == "cv" else "Rebuild SetChain Research Paper (PDF + DOCX)"
+    def fn(job):
+        job.step(label)
+        rc = run(job, [PY, str(SITE / "scripts" / script)])
+        if rc != 0:
+            raise RuntimeError(script + " exited with code %d" % rc)
+        job.done(True, {"script": script})
+    return fn
 
 
 def watcher_ctl(action):
@@ -719,12 +865,29 @@ class H(BaseHTTPRequestHandler):
             return preflight(d)
         if path == "/api/publish":
             return {"job": start_job("Publish", job_publish(d, bool(d.get("dry")))).id}
+        if path == "/api/upload":
+            return upload_files(d.get("files"))
         if path == "/api/library":
             return all_notes()
+        if path == "/api/library/edit":
+            return edit_library_note(d)
         if path == "/api/library/toggle":
             return {"state": toggle_draft(d["path"])}
         if path == "/api/library/unpublish":
             return {"moved": unpublish(d["path"])}
+        if path == "/api/series":
+            return series_plan()
+        if path == "/api/series/reorder":
+            return reorder_series(d.get("paths"))
+        if path == "/api/images/audit":
+            return images_audit()
+        if path == "/api/images/clean":
+            return clean_orphan_images(d.get("files"))
+        if path == "/api/build-doc":
+            kind = d.get("kind")
+            if kind not in ("cv", "paper"):
+                raise ValueError("kind must be cv or paper")
+            return {"job": start_job("Build " + kind, build_doc_job(kind)).id}
         if path == "/api/sync":
             dry = bool(d.get("dry"))
             return {"job": start_job("Sync", lambda j: (j.step("Dry run" if dry else "Sync + verify"), j.done(run(j, sync_cmd(dry=dry)) == 0))).id}
